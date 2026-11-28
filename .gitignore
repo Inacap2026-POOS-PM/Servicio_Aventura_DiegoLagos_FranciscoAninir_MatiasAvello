@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Base de datos SQLite local y sus archivos auxiliares
+datos_locales/
+
+# Certificado local para verificar la conexión con Supabase
+certificados/supabase-ca.crt
