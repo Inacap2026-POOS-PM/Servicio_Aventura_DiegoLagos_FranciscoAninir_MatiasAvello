@@ -1,90 +1,78 @@
-# 04 · BPMN — Reserva y pago
+# 04 · BPMN — Reserva y pago completo
 
-Un carril por participante (agente arriba, sistema abajo). Los rombos son **compuertas exclusivas**.
+Agente de ventas. Una reserva corresponde a una salida y a un cliente. Hay un carril por participante: **Vendedor** arriba y **Sistema** abajo.
 
-1. **Acceso:** el agente inicia sesión y el sistema valida la contraseña con bcrypt. Tras 3 intentos fallidos la cuenta se bloquea.
-2. **Reserva:** el sistema muestra solo las salidas disponibles (no vencidas y con cupos). El agente busca al cliente por RUT o lo registra, y elige la salida y la cantidad de personas. El sistema valida los datos y guarda la reserva **dentro de una transacción**: si se superó el cupo hace rollback y el agente elige otra salida; si no, la reserva queda en estado *pendiente de pago*.
-3. **Pago:** el agente registra el pago (monto y método). Si cubre el total, la reserva pasa a *confirmada*. Si es un abono, queda con saldo pendiente. En ambos casos se entrega el código y el comprobante al cliente.
-4. **Sin conexión:** si Supabase no responde, la operación se guarda en SQLite local y se encola para sincronizarla después.
+1. **Acceso:** el vendedor ingresa sus credenciales. Si fallan, el sistema registra el fallo y bloquea la cuenta al tercer intento consecutivo.
+2. **Elección:** el sistema lista solo las salidas vigentes con cupos. El vendedor elige una, revisa el precio en pesos e ingresa al cliente, la cantidad y el medio de pago.
+3. **Confirmación:** el sistema inicia la transacción y revalida los cupos. Si no alcanzan, revierte e informa. Si alcanzan, guarda el pago, la reserva y la operación pendiente de sincronizar. El código se muestra **solo después del commit**.
+4. **Último cupo:** si dos vendedores piden el último cupo, gana la primera transacción que confirma. La segunda revalida, ve que no alcanza, revierte y muestra otras alternativas.
 
 ```mermaid
 flowchart LR
-    subgraph AGE["Agente"]
+    subgraph VEN["Vendedor"]
         direction LR
-        INI((Cliente pide<br/>una reserva))
-        T1[Iniciar sesión]
-        T4[Buscar o registrar<br/>cliente]
-        T5[Elegir salida y<br/>cantidad de personas]
-        T10[Registrar pago<br/>monto y método]
-        T14[Entregar código<br/>y comprobante]
-        FIN(((Reserva<br/>registrada)))
+        INI((Inicio))
+        T1[Ingresar<br/>credenciales]
+        T5[Elegir salida y revisar<br/>precio en pesos]
+        T6[Ingresar cliente, cantidad<br/>y medio de pago]
+        T14[Consultar historial<br/>de reservas]
+        FIN(((Fin)))
     end
 
     subgraph SIS["Sistema"]
         direction LR
-        T2[Validar credenciales<br/>bcrypt]
-        G1{¿Credenciales<br/>válidas?}
-        T3[Mostrar salidas<br/>disponibles]
-        T6[Validar RUT, correo<br/>y cantidad]
-        G2{¿Datos<br/>válidos?}
-        T7[Guardar reserva<br/>transacción]
-        G3{¿Se superó el<br/>cupo máximo?}
-        T8[Rollback e informar<br/>sin cupos]
-        T9[Commit: reserva<br/>pendiente de pago]
-        T11[Validar monto]
-        G4{¿Pago cubre<br/>el total?}
-        T12[Reserva<br/>confirmada]
-        T13[Reserva con<br/>saldo pendiente]
-        G5{¿Hay conexión<br/>con Supabase?}
-        T15[Guardar en SQLite<br/>y encolar sincronización]
-        T16[Guardar en<br/>Supabase]
+        T2[Verificar<br/>credenciales]
+        G1{¿Acceso<br/>válido?}
+        T3[Registrar fallo y aplicar<br/>bloqueo si corresponde]
+        G2{¿Cuenta<br/>bloqueada?}
+        DEN(((Acceso<br/>denegado)))
+        T4[Listar salidas vigentes<br/>con cupos]
+        T7[Validar cliente, cantidad<br/>y medio de pago]
+        T8[Iniciar transacción y<br/>revalidar cupos]
+        G3{¿Alcanzan?}
+        T9[Revertir e informar<br/>cupos insuficientes]
+        T10[Guardar pago, reserva<br/>y operación pendiente]
+        G4{¿Guardado<br/>correcto?}
+        T11[Revertir e informar<br/>que no se confirmó]
+        SIN(((Sin<br/>reserva)))
+        T12[Confirmar cambios<br/>y mostrar código]
     end
 
     INI --> T1
     T1 --> T2
     T2 --> G1
-    G1 -- "No: mostrar error · 3 intentos = bloqueo" --> T1
-    G1 -- Sí --> T3
-    T3 --> T4
+    G1 -- No --> T3
+    T3 --> G2
+    G2 -- Sí --> DEN
+    G2 -- "No · reintentar" --> T1
+    G1 -- Sí --> T4
     T4 --> T5
     T5 --> T6
-    T6 --> G2
-    G2 -- "No: corregir datos" --> T4
-    G2 -- Sí --> T7
-    T7 --> G3
-    G3 -- Sí --> T8
-    T8 -- "elegir otra salida" --> T3
+    T6 --> T7
+    T7 --> T8
+    T8 --> G3
     G3 -- No --> T9
-    T9 --> T10
-    T10 --> T11
-    T11 --> G4
+    T9 --> T4
+    G3 -- Sí --> T10
+    T10 --> G4
+    G4 -- No --> T11
+    T11 --> SIN
     G4 -- Sí --> T12
-    G4 -- "No: abono" --> T13
-    T12 --> G5
-    T13 --> G5
-    G5 -- Sí --> T16
-    G5 -- No --> T15
-    T16 --> T14
-    T15 --> T14
+    T12 --> T14
     T14 --> FIN
 
     classDef start fill:#fff,stroke:#5aa13a,stroke-width:2px
-    classDef endev fill:#fff,stroke:#c0392b,stroke-width:3px
+    classDef endev fill:#fff,stroke:#1f2d3d,stroke-width:3px
     classDef gw fill:#fff3cd,stroke:#e0a800
-    classDef err fill:#fff,stroke:#c0392b
     class INI start
-    class FIN endev
-    class G1,G2,G3,G4,G5 gw
-    class T8 err
+    class FIN,DEN,SIN endev
+    class G1,G2,G3,G4 gw
 ```
 
-## Pasos y dónde van en el código
+## Sin conexión
 
-| Paso | Clase / método |
-|---|---|
-| Validar credenciales y bloqueo | `ServicioAcceso.iniciar_sesion()` + `Seguridad.verificar()` |
-| Mostrar salidas disponibles | `ServicioCatalogo.listar_salidas_disponibles()` |
-| Buscar o registrar cliente | `ServicioClientes` |
-| Guardar reserva con transacción | `RepositorioReservas.registrar_con_cupos()` |
-| Registrar y validar pago | `ServicioReservas.registrar_pago()` + `Pago.validar_monto()` |
-| Guardar sin conexión | `Sincronizacion.encolar()` → `ConexionSQL` |
+La venta se confirma igual en SQLite, porque es la base autorizada para escribir. La operación pendiente queda guardada con un ID único en la misma transacción. Al volver la red, `Sincronizacion` la envía a Supabase, que la aplica una sola vez aunque se reintente. El mensaje para el vendedor es: *"Reserva confirmada. Se enviará a la agencia cuando vuelva la conexión."*
+
+## Trazabilidad
+
+RF01, RF16, RF19–RF21, RF24 y RN03–RN06. El bloqueo de acceso se activa tras tres fallos consecutivos y el aviso de inicio de sesión no revela si la cuenta existe.

@@ -1,133 +1,166 @@
 # 05 · Modelo relacional
 
-Las tablas siguen el orden de los scripts de `supabase/sql/`:
+El modelo tiene **11 tablas de negocio** y una tabla de soporte para la sincronización. `paquete` describe el recorrido y `salida` conserva sus condiciones de venta. Cada reserva se vincula a una salida concreta, a un cliente y al vendedor. `pago`, `cancelacion` y `devolucion` conservan el historial financiero.
 
-| Script | Tablas |
+| Script de `supabase/sql/` | Tablas |
 |---|---|
 | `01_usuarios_y_clientes.sql` | `usuario`, `cliente` |
-| `02_destinos_paquetes_y_salidas.sql` | `destino`, `paquete`, `paquete_destino`, `salida` |
+| `02_destinos_paquetes_y_salidas.sql` | `destino`, `paquete`, `paquete_destino`, `guia`, `salida` |
 | `03_reservas_y_pagos.sql` | `reserva`, `pago` |
 | `04_cancelaciones_y_devoluciones.sql` | `cancelacion`, `devolucion` |
 | `05_operaciones_sincronizadas.sql` | `operacion_sincronizada` |
 
-- `paquete_destino` resuelve la relación muchos a muchos entre paquetes y destinos.
-- Los cupos libres de una salida **no se guardan**: se calculan como `cupo_maximo` menos las personas de las reservas activas.
-- El saldo de una reserva tampoco se guarda: es `monto_total` menos la suma de sus pagos.
-- `usuario` guarda solo el hash de la contraseña (60 caracteres, formato de bcrypt).
-- `operacion_sincronizada` es la cola de operaciones hechas sin conexión, que se envían a Supabase después. `sqlite/esquema_local.sql` tiene las mismas tablas.
+- Los campos terminados en `_cif` se guardan **cifrados**. Los terminados en `_idx` son un **índice HMAC** que permite buscar el RUT o el correo normalizado sin descifrar.
+- Los importes se guardan en **pesos enteros** (`_clp`).
+- Los cupos libres no se guardan: se calculan como `cupo_maximo` menos los cupos vigentes (confirmados menos cancelaciones aprobadas).
+- `operacion_sincronizada` guarda en SQLite la operación pendiente con un ID único. Supabase registra ese ID para aplicar cada operación una sola vez.
 
 ```mermaid
 erDiagram
-    USUARIO ||--o{ RESERVA : "registra"
-    CLIENTE ||--o{ RESERVA : "tiene"
-    PAQUETE ||--|{ PAQUETE_DESTINO : "incluye"
     DESTINO ||--o{ PAQUETE_DESTINO : "está en"
+    PAQUETE ||--|{ PAQUETE_DESTINO : "incluye"
     PAQUETE ||--o{ SALIDA : "se programa en"
+    GUIA ||--o{ SALIDA : "guía"
     SALIDA ||--o{ RESERVA : "recibe"
-    RESERVA ||--o{ PAGO : "se paga con"
-    RESERVA ||--o| CANCELACION : "se cancela con"
-    USUARIO ||--o{ CANCELACION : "registra"
-    CANCELACION ||--o| DEVOLUCION : "genera"
-
-    USUARIO {
-        INT id_usuario PK
-        VARCHAR(80) nombre
-        VARCHAR(15) telefono
-        VARCHAR(100) correo
-        VARCHAR(40) nombre_usuario UK
-        CHAR(60) hash_contrasena
-        VARCHAR(20) rol "agente / administrador / superadministrador"
-        BOOLEAN activo
-        INT intentos_fallidos
-    }
-
-    CLIENTE {
-        INT id_cliente PK
-        VARCHAR(12) rut UK
-        VARCHAR(80) nombre
-        VARCHAR(15) telefono
-        VARCHAR(100) correo
-    }
+    USUARIO ||--o{ RESERVA : "vende"
+    CLIENTE ||--o{ RESERVA : "compra"
+    RESERVA ||--|| PAGO : "se paga con"
+    RESERVA ||--o{ CANCELACION : "puede tener"
+    USUARIO ||--o{ CANCELACION : "solicita / resuelve"
+    CANCELACION ||--o| DEVOLUCION : "origina"
+    PAGO ||--o{ DEVOLUCION : "se devuelve por"
 
     DESTINO {
-        INT id_destino PK
-        VARCHAR(80) nombre
-        VARCHAR(200) descripcion
-        VARCHAR(100) ubicacion
-        DECIMAL(10_2) costo_entrada
+        INTEGER id_destino PK
+        TEXT nombre
+        TEXT descripcion
+        TEXT ubicacion
         BOOLEAN disponible
-    }
-
-    PAQUETE {
-        INT id_paquete PK
-        VARCHAR(80) nombre
-        VARCHAR(200) descripcion
-        DECIMAL(10_2) margen
+        INTEGER entrada_clp
     }
 
     PAQUETE_DESTINO {
-        INT id_paquete PK, FK
-        INT id_destino PK, FK
+        INTEGER id_paquete PK, FK
+        INTEGER id_destino PK, FK
+        INTEGER orden_visita
+    }
+
+    PAQUETE {
+        INTEGER id_paquete PK
+        TEXT nombre
+        TEXT descripcion
+        BOOLEAN activo
+    }
+
+    GUIA {
+        INTEGER id_guia PK
+        TEXT nombre_cif
+        TEXT telefono_cif
+        TEXT correo_cif
+        TEXT dias_habilitados
     }
 
     SALIDA {
-        INT id_salida PK
-        INT id_paquete FK
-        DATE fecha_inicio
-        DATE fecha_termino
-        VARCHAR(100) punto_encuentro
-        INT cupo_maximo
-        VARCHAR(80) guia
-        VARCHAR(15) estado
+        INTEGER id_salida PK
+        INTEGER id_paquete FK
+        INTEGER id_guia FK
+        DATE inicio
+        DATE termino
+        TEXT lugar
+        INTEGER cupo_maximo
+        TEXT estado
+        INTEGER entradas_clp "unitario"
+        INTEGER gasto_var_clp "unitario"
+        INTEGER gasto_fijo_clp "por salida"
+        INTEGER pax_previstos
+        REAL margen_pct
+        INTEGER precio_clp "unitario"
+    }
+
+    USUARIO {
+        INTEGER id_usuario PK
+        TEXT nombre_usuario UK
+        TEXT nombre_cif
+        TEXT telefono_cif
+        TEXT correo_cif
+        TEXT correo_idx UK
+        TEXT hash_clave
+        TEXT rol "vendedor / administrador / superadministrador"
+        BOOLEAN activo
+        INTEGER fallos
+        DATETIME bloqueo_hasta
+    }
+
+    CLIENTE {
+        INTEGER id_cliente PK
+        TEXT nombre_cif
+        TEXT apellido_cif
+        TEXT rut_cif
+        TEXT rut_idx UK
+        TEXT telefono_cif
+        TEXT correo_cif
     }
 
     RESERVA {
-        INT id_reserva PK
-        VARCHAR(12) codigo UK
-        INT id_salida FK
-        INT id_cliente FK
-        INT id_usuario FK
-        INT cantidad_personas
-        VARCHAR(200) observaciones
-        BOOLEAN movilizacion
-        DECIMAL(10_2) monto_total
-        DATETIME fecha_reserva
-        VARCHAR(20) estado "pendiente_pago / confirmada / cancelada"
-    }
-
-    PAGO {
-        INT id_pago PK
-        INT id_reserva FK
-        DECIMAL(10_2) monto
-        VARCHAR(20) metodo "efectivo / debito / credito / transferencia"
-        DATETIME fecha_pago
+        INTEGER id_reserva PK
+        INTEGER id_salida FK
+        INTEGER id_cliente FK
+        INTEGER id_vendedor FK "USUARIO"
+        TEXT codigo UK
+        INTEGER cantidad_inicial
+        DATETIME fecha
+        INTEGER precio_unit_clp
+        TEXT estado
+        TEXT observaciones_cif
+        BOOLEAN movilizacion "pendiente de confirmar"
     }
 
     CANCELACION {
-        INT id_cancelacion PK
-        INT id_reserva FK, UK
-        INT id_usuario FK
-        VARCHAR(200) motivo
-        DATETIME fecha_cancelacion
+        INTEGER id_cancelacion PK
+        INTEGER id_reserva FK
+        INTEGER solicitado_por FK "USUARIO"
+        INTEGER resuelto_por FK "USUARIO"
+        INTEGER cantidad
+        TEXT tipo "parcial / total"
+        TEXT estado "pendiente / aprobada / rechazada"
+        TEXT motivo_cif
+        DATETIME fecha
+    }
+
+    PAGO {
+        INTEGER id_pago PK
+        INTEGER id_reserva FK, UK
+        INTEGER monto_clp
+        TEXT medio
+        DATETIME fecha
     }
 
     DEVOLUCION {
-        INT id_devolucion PK
-        INT id_cancelacion FK, UK
-        DECIMAL(10_2) monto
-        VARCHAR(20) metodo
-        DATETIME fecha_devolucion
-        VARCHAR(15) estado "pendiente / pagada"
+        INTEGER id_devolucion PK
+        INTEGER id_cancelacion FK, UK
+        INTEGER id_pago FK
+        INTEGER monto_clp
+        DATETIME fecha
     }
 
     OPERACION_SINCRONIZADA {
-        INT id_operacion PK
-        VARCHAR(40) tabla
-        VARCHAR(10) operacion "INSERT / UPDATE / DELETE"
+        TEXT id_evento PK "ID único"
+        TEXT tipo
         TEXT datos_json
-        DATETIME fecha_operacion
-        BOOLEAN sincronizada
+        DATETIME fecha
+        TEXT estado "pendiente / enviada"
+        INTEGER intentos
     }
 ```
 
-> **Leyenda:** PK = clave primaria · FK = clave foránea · UK = valor único. `DECIMAL(10_2)` equivale a `DECIMAL(10,2)` (Mermaid no permite la coma dentro del tipo).
+> **Leyenda:** PK = clave primaria · FK = clave foránea · UK = valor único.
+
+## Integridad de las reservas y los reportes
+
+| Control | Regla y ejemplo |
+|---|---|
+| Venta completa | Cantidad y precio unitario positivos. El monto pagado coincide con su producto. |
+| Cancelación parcial | Con 3 cupos a $20.000, devolver 1 registra un reembolso de $20.000 al medio original y deja 2 cupos activos. |
+| Cancelación total | Mientras está pendiente, los cupos siguen activos. Al aprobarla se registra la devolución y se liberan los cupos vigentes. Un rechazo conserva la reserva. |
+| Ocupación | Con 2 cupos activos de 10, la ocupación es del 20 %. |
+| Resultado del período | Ingresos netos = pagos − devoluciones. |

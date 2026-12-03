@@ -1,29 +1,27 @@
-# Diagramas — Servicio Aventura
+# Diagramas — Viajes Aventura
 
 **TI3021 · Programación Orientada a Objeto Seguro · ES4**
 
-Diagramas del sistema para la agencia de viajes, alineados con la estructura del proyecto (`dominio/`, `aplicacion/`, `infraestructura/`, `presentacion/`, `supabase/sql/`). Están escritos en Markdown con [Mermaid](https://mermaid.js.org/), así que GitHub los dibuja directamente al abrir cada archivo.
+Diagramas del modelado de la solución, según el informe integrado del equipo (sección 8). Están escritos en Markdown con [Mermaid](https://mermaid.js.org/), así que GitHub los dibuja directamente al abrir cada archivo.
 
 | # | Diagrama | Archivo |
 |---|---|---|
 | 01 | Casos de uso | [01_casos_de_uso.md](01_casos_de_uso.md) |
 | 02 | Diagrama de clases (dominio + servicios e infraestructura) | [02_diagrama_de_clases.md](02_diagrama_de_clases.md) |
-| 03 | BPMN — Gestión de paquetes | [03_gestion_de_paquetes_bpmn.md](03_gestion_de_paquetes_bpmn.md) |
-| 04 | BPMN — Reserva y pago | [04_reserva_y_pago_bpmn.md](04_reserva_y_pago_bpmn.md) |
+| 03 | BPMN — Creación de un paquete y su salida | [03_gestion_de_paquetes_bpmn.md](03_gestion_de_paquetes_bpmn.md) |
+| 04 | BPMN — Reserva y pago completo | [04_reserva_y_pago_bpmn.md](04_reserva_y_pago_bpmn.md) |
 | 05 | Modelo relacional | [05_modelo_relacional.md](05_modelo_relacional.md) |
 
-## ⚠️ Propuestas para revisar en grupo
+## Diferencias con las figuras del informe
 
-Cuando se armaron estos diagramas los archivos del proyecto todavía estaban vacíos, así que estos detalles son **propuestas** y hay que confirmarlos:
+Para que los diagramas calcen con el texto del informe y con las carpetas del proyecto, hay cuatro ajustes respecto de las figuras:
 
-1. **Salida:** es una fecha concreta de un paquete, con su cupo y su guía. Un paquete puede tener varias salidas, y se reserva una salida, no el paquete.
-2. **Guía:** no hay `dominio/guia.py`, así que el guía quedó como un campo de `Salida`. El choque de fechas se revisa con `Salida.se_cruza_con()`. Si se quiere una clase `Guia`, hay que agregar el archivo.
-3. **Persona:** se propone una clase abstracta `Persona` (heredada por `Cliente` y `Usuario`) para cumplir el pilar de herencia. Habría que agregar `dominio/persona.py`.
-4. **RepositorioBase:** clase abstracta para los 6 repositorios. Puede ir en `infraestructura/repositorio_base.py`.
-5. **Pagos:** una reserva puede pagarse en partes (abono y saldo). Estados de la reserva: `pendiente_pago`, `confirmada` y `cancelada`. Métodos de pago: efectivo, débito, crédito y transferencia.
-6. **Devoluciones:** el porcentaje a devolver depende de los días de anticipación con que se cancela (`Cancelacion.porcentaje_devolucion()`). Falta definir la política, por ejemplo: 15 días o más devuelve el 100 %, de 7 a 14 días el 50 % y menos de 7 días nada.
-7. **Sin conexión:** si Supabase no responde, la operación se guarda en SQLite y se encola en `operacion_sincronizada`.
-8. **Rol "agente":** reemplaza al "vendedor" del informe.
+1. **Clases de servicios e infraestructura (2.2):** se usan las clases de `aplicacion/`, `infraestructura/` y `sqlite/`, con cifrado, HMAC y sincronización. La Figura 4 del informe todavía muestra la versión anterior (`ConexionBD` y cuatro DAO).
+2. **Modelo relacional:** se agrega la tabla `operacion_sincronizada`, que el informe describe en RNF08, RN04 y la sección 8.4.
+3. **BPMN de reserva:** los carriles son los participantes (Vendedor y Sistema), con los mismos pasos que la Figura 5.
+4. **Casos de uso:** se agrega "Cerrar sesión", que aparece en la tabla de trazabilidad (RF02).
+
+**Pendiente:** confirmar con el docente el significado del indicador de movilización de RF19.
 
 ## Cómo editar un diagrama
 
