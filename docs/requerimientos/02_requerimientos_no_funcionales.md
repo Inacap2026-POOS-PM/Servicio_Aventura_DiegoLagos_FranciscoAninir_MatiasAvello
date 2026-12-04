@@ -1,7 +1,7 @@
 # Requerimientos no funcionales y reglas de negocio
 
 **Proyecto:** Viajes Aventura · TI3021 · Programación Orientada a Objeto Seguro · ES4  
-**Fuente:** Informe integrado RN02, informe base del 2 de diciembre de 2026 (secciones 5, 5.1, 6 y 8.4).  
+**Fuente:** Informe integrado de Viajes Aventura (secciones 5, 5.1, 6 y 8.4).  
 **Responsable:** Matías Avello · [Issue #2](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/2) · Criterio ES4 4.1.1
 
 ## 1. Requerimientos no funcionales
@@ -63,7 +63,7 @@ Las reglas del levantamiento se precisan con los acuerdos de la agencia sobre pa
 | RN01 | Costo base del paquete = suma de los costos de entrada de sus destinos (por ejemplo, Mina de Lota + un museo). | RF13 | Con entradas de $5.000 y $7.000, verificar costo base de $12.000. |
 | RN02 | El precio por persona cubre las entradas y los gastos previstos. Para un margen sobre el precio de venta, dividir el costo unitario por (1 − margen). Redondear al peso. El precio incluye las entradas de todos los destinos del paquete. Antes de confirmar, el vendedor le muestra al cliente el detalle con la entrada de cada destino y el precio final. | RF14 | Con costo unitario de $15.000 y margen del 25 %, verificar $20.000 por persona y el detalle de cada entrada antes de confirmar. |
 | RN03 | Cupos libres de una salida = capacidad − cupos vendidos vigentes. Los cupos vendidos vigentes son los confirmados menos las cantidades de cancelaciones aprobadas. El saldo mínimo es cero. | RF16, RF20 | Con capacidad 10, cinco cupos confirmados y dos cancelados con aprobación, verificar siete cupos libres; con diez cupos vigentes, verificar saldo cero. |
-| RN04 | Una reserva únicamente podrá confirmarse cuando existan cupos suficientes y el cliente haya realizado el pago completo. Si dos clientes solicitan el último cupo, tendrá prioridad quien confirme primero su compra. Las reservas no confirmadas no descontarán cupos. | RF20 |
+| RN04 | Una reserva únicamente podrá confirmarse cuando existan cupos suficientes y el cliente haya realizado el pago completo. Si dos clientes solicitan el último cupo, tendrá prioridad quien confirme primero su compra. Las reservas no confirmadas no descontarán cupos. | RF20 | Intentar confirmar una reserva con pago incompleto o cupos insuficientes y verificar que se rechaza sin descontar cupos. Con dos solicitudes para el último cupo en la misma base, comprobar que solo una se confirma. |
 | RN05 | Una cancelación aprobada libera solo los cupos devueltos. El sistema registra el reembolso al precio unitario original y por el mismo medio de pago. Una solicitud pendiente conserva los cupos activos. | RF23 | Cancelar un cupo de una reserva de tres a $20.000; verificar dos activos y un registro de devolución de $20.000 al medio original. Una solicitud pendiente no libera cupos. |
 | RN06 | Una salida agotada, vencida o ya iniciada se mantiene en el historial y se excluye del catálogo de ventas. | RF16, RF18 | Consultar oferta e historial con salidas agotadas, vencidas o iniciadas; no deben estar en venta y sí deben conservarse en historial. |
 | RN07 | Cada salida tiene un guía habilitado. No puede haber dos asignaciones simultáneas para el mismo guía. | RF10 | Intentar asignar el mismo guía a dos salidas solapadas; comprobar el rechazo y que se permite otra asignación en fechas habilitadas no superpuestas. |
