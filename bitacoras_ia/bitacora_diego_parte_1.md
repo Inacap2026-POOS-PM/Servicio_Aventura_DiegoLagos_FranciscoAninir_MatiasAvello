@@ -28,7 +28,7 @@ La guía permite usar IA, con tres condiciones: entender lo que entrega, validar
 | **Qué corrigió Diego** | Las cuentas son para los **vendedores**, no para los clientes. El sistema vende **paquetes turísticos con guía y traslado**, no pasajes de bus. El Sprint 1 es la organización del equipo, que ya está en marcha. Los roles se mantienen, pero todos pueden trabajar en cualquier parte. La entrega es en `.md` y no se sube nada sin su revisión. Se actualizó la Gantt con la entrega del viernes 18/12 y las clases nuevas del 16/12 y el 17/12. Se pidió que la Gantt tuviera diseño de Excel: se probó una grilla de cuadros de colores, Diego la descartó y se volvió al diagrama de barras con colores y líneas de cuadrícula como en Excel. |
 | **Qué se descartó** | La numeración vieja de RF del issue #4 se cambió por la del informe (RF01–RF25). El plan anterior, con persistencia en la C16, se cambió por el del equipo. Se descartó la versión de la Gantt con cuadros de colores. No se exportó la Gantt como imagen. |
 | **Qué encontró la IA** | Seis inconsistencias en el informe base, como la carrera de la portada, nombres de casos de uso distintos al diagrama y el uso de "DAO" en vez de repositorios. Están en `docs/trazabilidad_y_revision.md`. |
-| **Pendiente** | Confirmar si las entradas a los sitios turísticos van en el precio del paquete o se pagan aparte. Confirmar en la C16 a los responsables del backlog. Preguntar al docente el significado del indicador de movilización de RF19. |
+
 
 **Validación del equipo** (la marca Diego al revisar):
 
