@@ -55,7 +55,7 @@ Responsables propuestos según los roles. Se confirman en la C16 (04/12).
 | H11 | Como vendedor quiero modificar una reserva, cancelar parte de los cupos o pedir la cancelación total, y como administrador quiero resolverla. | RF23, RN05 | Debe | Cierre | Diego |
 | H12 | Como administrador quiero ver por período los cupos vendidos, la ocupación, las devoluciones y los ingresos para conocer el rendimiento de la agencia. | RF24 | Debe | Cierre | Diego |
 | H13 | Como usuario quiero una interfaz de escritorio que me muestre solo las opciones de mi rol. | RF25, RF04, RNF10 | Debe | 2 y Cierre | Diego |
-| H14 | Como agencia quiero que una venta hecha sin conexión llegue a Supabase una sola vez cuando vuelva la red. | RNF08 (sección 5.1 del informe) | Debe | Cierre | Matías |
+| H14 | Como agencia quiero que una venta hecha sin conexión llegue a Supabase una sola vez cuando vuelva la red. | RNF08 (sección 5.1 del informe) | Debería | Cierre | Matías |
 | H15 | Como equipo quiero un README con instrucciones de ejecución, pruebas de aceptación y un registro del uso de IA para que la entrega se pueda repetir y defender. | RNF11, RNF12 | Debe | 2 y Cierre | Diego (todos aportan) |
 | H16 | Como administrador quiero filtrar paquetes por fecha y cupos, y reutilizar un recorrido anterior para programar otra salida. | RF17, RF18 | Debería | Cierre | Francisco |
 

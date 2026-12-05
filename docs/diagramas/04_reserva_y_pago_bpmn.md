@@ -1,78 +1,62 @@
 # 04 · BPMN — Reserva y pago completo
 
-Agente de ventas. Una reserva corresponde a una salida y a un cliente. Hay un carril por participante: **Vendedor** arriba y **Sistema** abajo.
+**Proceso del negocio:** atención y venta de un viaje en la agencia. Participan el **Cliente**, que solicita el viaje, elige la salida, entrega sus datos y paga, y el **Agente de ventas**, que consulta la oferta, confirma cupos, recibe el pago, registra la reserva y entrega el comprobante. El cliente no necesita una cuenta en la aplicación.
 
-1. **Acceso:** el vendedor ingresa sus credenciales. Si fallan, el sistema registra el fallo y bloquea la cuenta al tercer intento consecutivo.
-2. **Elección:** el sistema lista solo las salidas vigentes con cupos. El vendedor elige una, revisa el precio en pesos e ingresa al cliente, la cantidad y el medio de pago.
-3. **Confirmación:** el sistema inicia la transacción y revalida los cupos. Si no alcanzan, revierte e informa. Si alcanzan, guarda el pago, la reserva y la operación pendiente de sincronizar. El código se muestra **solo después del commit**.
-4. **Último cupo:** si dos vendedores piden el último cupo, gana la primera transacción que confirma. La segunda revalida, ve que no alcanza, revierte y muestra otras alternativas.
+1. El cliente solicita un viaje indicando sus necesidades y cantidad de personas. El agente consulta las salidas disponibles y presenta las alternativas, el detalle de las entradas incluidas y el precio final.
+2. El cliente elige la salida y la cantidad de cupos. Si no acepta la oferta, termina la atención sin reserva. Si acepta, el agente confirma la disponibilidad. Si no hay cupos suficientes, informa y ofrece otra salida; la atención termina sin reserva para esa salida y puede iniciarse una nueva solicitud.
+3. El cliente entrega sus datos; el agente los registra y solicita el pago total. El cliente realiza el pago y el agente comprueba que sea completo y que todavía existan cupos suficientes para confirmar la venta. Si alguna condición no se cumple, informa que no se confirma la reserva y devuelve íntegramente cualquier importe recibido por el mismo medio de pago, cuando corresponda. No se descuentan cupos.
+4. Con cupos suficientes y pago completo, el agente confirma y registra la reserva, entrega el comprobante y el cliente lo recibe. La venta conserva la identidad del vendedor que la registró.
 
 ```mermaid
 flowchart LR
-    subgraph VEN["Vendedor"]
+    subgraph CLI["Cliente"]
         direction LR
         INI((Inicio))
-        T1[Ingresar<br/>credenciales]
-        T5[Elegir salida y revisar<br/>precio en pesos]
-        T6[Ingresar cliente, cantidad<br/>y medio de pago]
-        T14[Consultar historial<br/>de reservas]
+        C1[Solicitar viaje y cupos]
+        C2[Elegir salida y cupos]
+        G1{¿Acepta<br/>la oferta?}
+        F1(((Sin reserva)))
+        C3[Entregar datos]
+        C4[Realizar pago]
+        C5[Recibir comprobante]
         FIN(((Fin)))
     end
-
-    subgraph SIS["Sistema"]
+    subgraph VEN["Agente de ventas"]
         direction LR
-        T2[Verificar<br/>credenciales]
-        G1{¿Acceso<br/>válido?}
-        T3[Registrar fallo y aplicar<br/>bloqueo si corresponde]
-        G2{¿Cuenta<br/>bloqueada?}
-        DEN(((Acceso<br/>denegado)))
-        T4[Listar salidas vigentes<br/>con cupos]
-        T7[Validar cliente, cantidad<br/>y medio de pago]
-        T8[Iniciar transacción y<br/>revalidar cupos]
-        G3{¿Alcanzan?}
-        T9[Revertir e informar<br/>cupos insuficientes]
-        T10[Guardar pago, reserva<br/>y operación pendiente]
-        G4{¿Guardado<br/>correcto?}
-        T11[Revertir e informar<br/>que no se confirmó]
-        SIN(((Sin<br/>reserva)))
-        T12[Confirmar cambios<br/>y mostrar código]
+        V1[Consultar oferta y presentar<br/>alternativas y precio]
+        V2[Confirmar disponibilidad<br/>de cupos]
+        G2{¿Hay cupos<br/>suficientes?}
+        V3[Informar falta de cupos<br/>y ofrecer otra salida]
+        F2(((Sin reserva)))
+        V4[Registrar datos y<br/>solicitar pago total]
+        V5[Recibir pago y confirmar cupos]
+        G3{¿Pago completo<br/>y cupos suficientes?}
+        V6[Informar y devolver<br/>lo recibido si corresponde]
+        F3(((Sin reserva)))
+        V7[Confirmar y registrar reserva;<br/>entregar comprobante]
     end
-
-    INI --> T1
-    T1 --> T2
-    T2 --> G1
-    G1 -- No --> T3
-    T3 --> G2
-    G2 -- Sí --> DEN
-    G2 -- "No · reintentar" --> T1
-    G1 -- Sí --> T4
-    T4 --> T5
-    T5 --> T6
-    T6 --> T7
-    T7 --> T8
-    T8 --> G3
-    G3 -- No --> T9
-    T9 --> T4
-    G3 -- Sí --> T10
-    T10 --> G4
-    G4 -- No --> T11
-    T11 --> SIN
-    G4 -- Sí --> T12
-    T12 --> T14
-    T14 --> FIN
+    INI --> C1 --> V1 --> C2 --> G1
+    G1 -- No --> F1
+    G1 -- Sí --> V2 --> G2
+    G2 -- No --> V3 --> F2
+    G2 -- Sí --> C3 --> V4 --> C4 --> V5 --> G3
+    G3 -- No --> V6 --> F3
+    G3 -- Sí --> V7 --> C5 --> FIN
 
     classDef start fill:#fff,stroke:#5aa13a,stroke-width:2px
     classDef endev fill:#fff,stroke:#1f2d3d,stroke-width:3px
     classDef gw fill:#fff3cd,stroke:#e0a800
     class INI start
-    class FIN,DEN,SIN endev
-    class G1,G2,G3,G4 gw
+    class FIN,F1,F2,F3 endev
+    class G1,G2,G3 gw
 ```
 
-## Sin conexión
+## Condiciones del negocio
 
-La venta se confirma igual en SQLite, porque es la base autorizada para escribir. La operación pendiente queda guardada con un ID único en la misma transacción. Al volver la red, `Sincronizacion` la envía a Supabase, que la aplica una sola vez aunque se reintente. El mensaje para el vendedor es: *"Reserva confirmada. Se enviará a la agencia cuando vuelva la conexión."*
+- Solo se ofrecen salidas vigentes, publicadas y con cupos libres (RN06). El precio incluye las entradas de todos los destinos; se informa el precio por persona y el total antes de confirmar (RN02).
+- Solo se confirma una reserva con pago completo y cupos suficientes (RN04). Si dos clientes solicitan el último cupo, tiene prioridad quien confirme primero su compra. Una reserva no confirmada no descuenta cupos (RN03 y RN04). La disponibilidad debe mantenerse al confirmar la venta; si deja de existir, no se confirma la reserva.
+- El comprobante acredita la reserva confirmada. El pago solo se acepta definitivamente como parte de una venta confirmada. Si la venta no se concreta por pago incompleto o falta de cupos, se devuelve íntegramente cualquier importe recibido por el medio original; la agencia no registra una reserva confirmada ni descuenta cupos. Los pagos y las devoluciones se registran internamente en pesos chilenos, sin pasarela externa. La reserva conserva el vendedor original (RN08).
 
 ## Trazabilidad
 
-RF01, RF16, RF19–RF21, RF24 y RN03–RN06. El bloqueo de acceso se activa tras tres fallos consecutivos y el aviso de inicio de sesión no revela si la cuenta existe.
+RF16, RF19–RF21; RN02–RN04, RN06 y RN08. El inicio de sesión y los mecanismos internos de seguridad, persistencia, concurrencia y continuidad se documentan en los [requerimientos no funcionales](../requerimientos/02_requerimientos_no_funcionales.md), los [casos de uso](01_casos_de_uso.md) y las [clases](02_diagrama_de_clases.md), según corresponda; no son actividades de este proceso comercial.
