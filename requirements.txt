@@ -1,0 +1,4 @@
+bcrypt>=4.2,<6
+cryptography>=43,<51
+python-dotenv>=1.0,<2
+httpx>=0.28.1,<1
