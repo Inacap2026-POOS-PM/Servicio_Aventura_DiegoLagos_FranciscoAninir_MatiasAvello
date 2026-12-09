@@ -19,7 +19,7 @@ El backlog parte de los requerimientos del informe base (02/12/2026), actualizad
 | **Sprint 2** · Implementación del núcleo | vie 04/12 – jue 10/12 | Base de datos, acceso seguro, catálogo y reservas funcionando | **C17** (vie 11/12): sesión de trabajo y revisión de avance |
 | **Cierre** | vie 11/12 – vie 18/12 | Completar lo pendiente, pruebas de aceptación e Informe Técnico Grupal (hay clases el mié 16/12, el jue 17/12 y el vie 18/12) | **Defensas individuales y entrega del informe y código** (vie 18/12; entrega en el AAI hasta las 23:00) |
 
-Las fechas detalladas y sus dependencias están en la [carta Gantt](carta_gantt.md), cuya actualización al nuevo calendario corresponde a la issue #5.
+Las fechas detalladas y sus dependencias están en la [carta Gantt](carta_gantt.md), actualizada al nuevo calendario (issue #5).
 
 ## Sprint Backlog · Sprint 1 (organización y diseño)
 
@@ -29,7 +29,7 @@ Las fechas detalladas y sus dependencias están en la [carta Gantt](carta_gantt.
 | #2 | Requerimientos no funcionales | Matías | [RNF01–RNF12 y RN01–RN08](../requerimientos/02_requerimientos_no_funcionales.md), pendientes de revisión docente |
 | #3 | Roles y responsabilidades | Diego | [roles.md](roles.md), en revisión |
 | #4 | Product Backlog y plan de sprints | Diego | Este documento, actualizado según retroalimentación; pendiente de revisión docente |
-| #5 | Carta Gantt | Diego | [carta_gantt.md](carta_gantt.md), pendiente de actualizar al nuevo calendario |
+| #5 | Carta Gantt | Diego | [carta_gantt.md](carta_gantt.md), actualizada al nuevo calendario (09/12); sigue abierta hasta terminar el trabajo |
 | #6 | Diagrama de casos de uso | Francisco | [Casos de uso](../diagramas/01_casos_de_uso.md), pendiente de correcciones docentes |
 | #7 | Diagramas BPMN | Matías | [Gestión de paquetes](../diagramas/03_gestion_de_paquetes_bpmn.md) y [reserva y pago](../diagramas/04_reserva_y_pago_bpmn.md), corregidos; pendientes de revisión docente |
 | #8 | Diagrama de clases | Francisco | [Diagrama de clases](../diagramas/02_diagrama_de_clases.md), pendiente de correcciones docentes |
@@ -87,7 +87,7 @@ Salen de las columnas "Cómo se verificará" del informe y de los requerimientos
 ## Riesgos del plan
 
 - El Sprint 2 dura una semana e incluye H01–H10 y el inicio de H13 y H15. Si al miércoles 09/12 algo no avanza, se baja al Cierre y lo **Debería** se deja fuera antes de comprometer el núcleo obligatorio.
-- El viernes 11/12 (C17) es una sesión de trabajo y revisión de avance. H01, H03 y H09 deben estar funcionando para revisar el núcleo en esa fecha. Las defensas individuales y la entrega del informe y código serán el viernes 18/12.
+- El viernes 11/12 (C17) es una sesión de trabajo y revisión de avance. H01–H03 ya funcionan (Matías, 06/12). Para esa fecha deben verse también el login gráfico con menú por rol (H13), los destinos (H04) y el registro de clientes (primera parte de H09); la meta detallada está en la carta Gantt. Las defensas individuales y la entrega del informe y código serán el viernes 18/12.
 - La sincronización H14 no condiciona la entrega ni el funcionamiento de SQLite. Se implementará solo después de asegurar el núcleo y las funciones obligatorias.
 
 ## Reuniones de seguimiento
