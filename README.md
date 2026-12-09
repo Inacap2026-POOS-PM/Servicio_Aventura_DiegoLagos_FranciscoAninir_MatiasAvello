@@ -96,7 +96,7 @@ Servicio_Aventura/
 ├── sqlite/           # Esquema y conexión de la base local
 ├── supabase/         # Scripts de la base remota
 ├── docs/             # Requerimientos, diagramas y planificación
-├── bitacoras_ia/     # Registros individuales del uso de IA
+├── bitacora-ia/      # Registros individuales del uso de IA
 ├── Informe/         # Documentación del informe técnico
 ├── main.py          # Punto de entrada del sistema
 ├── requirements.txt # Dependencias de Python
@@ -366,11 +366,12 @@ El uso de inteligencia artificial se documenta de acuerdo con RNF12, indicando q
 
 Los registros individuales están disponibles en:
 
-- [Bitácoras IA del equipo](bitacoras_ia/)
-- [Diego · Parte 1](bitacoras_ia/bitacora_diego_parte_1.md)
-- [Francisco · Parte 1](bitacoras_ia/bitacora_francisco_parte_1.md)
-- [Matías · Parte 1](bitacoras_ia/bitacora_matias_parte_1.md)
-- [Matías · Parte 2](bitacoras_ia/bitacora_matias_parte_2.md)
+- [Bitácoras IA del equipo](bitacora-ia/)
+- [Diego · Parte 1](bitacora-ia/bitacora_diego_parte_1.md)
+- [Diego · Parte 2](bitacora-ia/bitacora_diego_parte_2.md)
+- [Francisco · Parte 1](bitacora-ia/bitacora_francisco_parte_1.md)
+- [Matías · Parte 1](bitacora-ia/bitacora_matias_parte_1.md)
+- [Matías · Parte 2](bitacora-ia/bitacora_matias_parte_2.md)
 
 ## Contexto académico
 
