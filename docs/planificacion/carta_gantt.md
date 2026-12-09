@@ -70,7 +70,7 @@ Cada sprint parte con una clase y termina justo antes de la siguiente.
 | Product Backlog, plan de sprints y carta Gantt | Diego | 02/12 | 03/12 | Requerimientos | Hecho |
 | **Hito C16:** revisión de la parte teórica | Todos | 04/12 | 04/12 | Sprint 1 | Hecho |
 | H01–H03 Base SQLite, cuentas y login con bcrypt | Matías | 04/12 | 06/12 | Modelo relacional | Hecho (commit `7e8f44a`) |
-| Correcciones docentes: #4 y #5 (Diego), #1, #6 y #8 (Francisco) | Diego y Francisco | 09/12 | 17/12 | Revisión del 04/12 | En curso; las issues siguen abiertas hasta terminar el trabajo |
+| Correcciones docentes: #4 (Diego), #1, #6 y #8 (Francisco) | Diego y Francisco | 09/12 | 17/12 | Revisión del 04/12 | En curso; las issues siguen abiertas hasta terminar el trabajo |
 | H13 Ventana de inicio de sesión y menú por rol | Diego | 09/12 | 10/12 | H03 | En curso |
 | H04 Destinos | Francisco | 09/12 | 10/12 | H01 | En curso |
 | H09 Registro de clientes (RUT validado y cifrado) | Matías | 09/12 | 10/12 | H01 | En curso |
@@ -96,7 +96,7 @@ Cada sprint parte con una clase y termina justo antes de la siguiente.
 
 Lo que el equipo debe mostrar funcionando en la revisión de avance:
 
-1. **Correcciones docentes en avance:** la carta Gantt (#5) ya está al nuevo calendario. Las issues de corrección siguen abiertas hasta terminar el trabajo, y la trazabilidad (#10) se actualiza al final, cuando todo lo relacionado esté terminado.
+1. **Correcciones docentes en avance:** la carta Gantt (#5) ya está al nuevo calendario y cerrada. Las demás issues de corrección siguen abiertas hasta terminar el trabajo, y la trazabilidad (#10) se actualiza al final, cuando todo lo relacionado esté terminado.
 2. **Acceso seguro (Matías, hecho):** cuenta inicial, login con bcrypt, bloqueo al tercer fallo y gestión de cuentas.
 3. **Login gráfico (Diego):** la ventana de inicio de sesión usa `ServicioAcceso` y abre un menú distinto según el rol.
 4. **Destinos (Francisco):** registrar, modificar, retirar y listar destinos guardados en SQLite.
