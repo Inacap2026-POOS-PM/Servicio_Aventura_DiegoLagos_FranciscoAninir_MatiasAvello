@@ -6,11 +6,11 @@ from dominio.errores import DatosInvalidos
 
 
 def normalizar_rut(valor: str) -> str:
-    """Valida el dígito verificador y devuelve el RUT sin puntos ni guion."""
+    """Exige el guion y devuelve el RUT validado en su formato interno."""
     texto = valor.strip().upper() if isinstance(valor, str) else ""
-    coincidencia = re.fullmatch(r"([0-9]{1,8}|[0-9]{1,2}(?:\.[0-9]{3}){1,2})-?([0-9K])", texto)
+    coincidencia = re.fullmatch(r"([0-9]{1,8}|[0-9]{1,2}(?:\.[0-9]{3}){1,2})-([0-9K])", texto)
     if coincidencia is None:
-        raise DatosInvalidos("Ingresa un RUT válido.")
+        raise DatosInvalidos("Ingresa el RUT con un guion antes del dígito verificador.")
 
     cuerpo, digito = coincidencia.groups()
     numero = cuerpo.replace(".", "").lstrip("0")
