@@ -2,12 +2,13 @@
 import argparse
 from pathlib import Path
 
-from dominio.errores import ErrorAgencia
+from dominio.errores import Almacenamiento, Configuracion, Conflicto, DatosInvalidos
 
 
 def iniciar(carpeta, configurar=False):
 
     from aplicacion.servicio_acceso import ServicioAcceso
+    from aplicacion.servicio_clientes import ServicioClientes
     from aplicacion.servicio_usuarios import ServicioUsuarios
     from infraestructura.seguridad import Seguridad
     from presentacion.consola_acceso import alta_inicial, ejecutar
@@ -47,7 +48,8 @@ def iniciar(carpeta, configurar=False):
 
     else:
 
-        ejecutar(acceso, usuarios)
+        clientes = ServicioClientes(acceso, seguridad)
+        ejecutar(acceso, usuarios, clientes)
 
 
 def ejecutar_aplicacion():
@@ -97,7 +99,7 @@ def ejecutar_aplicacion():
 
         return 1
 
-    except ErrorAgencia as error:
+    except (Almacenamiento, Configuracion, Conflicto, DatosInvalidos) as error:
 
         print(error)
         return 1

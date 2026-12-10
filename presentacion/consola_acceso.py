@@ -1,7 +1,8 @@
 from getpass import getpass
 
-from dominio.errores import DatosInvalidos, ErrorAgencia
+from dominio.errores import AccesoDenegado, Almacenamiento, Configuracion, Conflicto, DatosInvalidos
 from dominio.usuario import DatosCuenta, Rol
+from presentacion.formulario_cliente import AVISO_CLIENTE, gestionar_clientes
 
 
 def leer_cuenta(anterior=None):
@@ -77,7 +78,7 @@ def gestionar(opcion, usuarios):
         raise DatosInvalidos("Selecciona una de las opciones del menú.")
 
 
-def ejecutar(acceso, usuarios):
+def ejecutar(acceso, usuarios, clientes=None):
     while True:
         opcion = input("\nViajes Aventura · 1 Iniciar sesión / 0 Salir: ").strip()
         if opcion == "0":
@@ -90,19 +91,31 @@ def ejecutar(acceso, usuarios):
             print(f"Sesión iniciada · {actual.nombre_usuario} · {actual.rol.value}")
             while True:
                 menu = "1 Listar / 2 Crear / 3 Modificar / 4 Desactivar / " if actual.puede_administrar_cuentas() else ""
+                if actual.rol is Rol.VENDEDOR and clientes is not None:
+                    menu = "1 Registrar cliente / 2 Buscar cliente / "
                 opcion = input(menu + "0 Cerrar sesión: ").strip()
                 if opcion == "0":
                     print("Sesión cerrada.")
                     break
-                actual = acceso.actual()
+                try:
+                    actual = acceso.actual()
+                except (AccesoDenegado, Almacenamiento):
+                    print(AVISO_CLIENTE)
+                    break
                 if actual.puede_administrar_cuentas():
                     try:
                         gestionar(opcion, usuarios)
-                    except ErrorAgencia as exc:
+                    except (AccesoDenegado, Almacenamiento, Configuracion, Conflicto, DatosInvalidos) as exc:
                         print(exc)
+                elif actual.rol is Rol.VENDEDOR and clientes is not None:
+                    try:
+                        gestionar_clientes(opcion, clientes)
+                    except AccesoDenegado:
+                        print(AVISO_CLIENTE)
+                        break
                 else:
                     print("Selecciona 0 para cerrar la sesión.")
-        except ErrorAgencia as exc:
+        except (AccesoDenegado, Almacenamiento, Configuracion, Conflicto) as exc:
             print(exc)
         finally:
             acceso.cerrar_sesion()
