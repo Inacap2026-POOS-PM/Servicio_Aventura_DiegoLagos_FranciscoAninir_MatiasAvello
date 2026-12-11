@@ -9,6 +9,7 @@ def iniciar(carpeta, configurar=False):
 
     from aplicacion.servicio_acceso import ServicioAcceso
     from aplicacion.servicio_clientes import ServicioClientes
+    from aplicacion.servicio_reservas import ServicioReservas
     from aplicacion.servicio_usuarios import ServicioUsuarios
     from infraestructura.seguridad import Seguridad
     from presentacion.consola_acceso import alta_inicial, ejecutar
@@ -49,7 +50,8 @@ def iniciar(carpeta, configurar=False):
     else:
 
         clientes = ServicioClientes(acceso, seguridad)
-        ejecutar(acceso, usuarios, clientes)
+        reservas = ServicioReservas(acceso, seguridad)
+        ejecutar(acceso, usuarios, clientes, reservas)
 
 
 def ejecutar_aplicacion():

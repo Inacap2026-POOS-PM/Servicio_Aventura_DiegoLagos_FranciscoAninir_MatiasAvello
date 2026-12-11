@@ -78,7 +78,8 @@ def gestionar(opcion, usuarios):
         raise DatosInvalidos("Selecciona una de las opciones del menú.")
 
 
-def ejecutar(acceso, usuarios, clientes=None):
+def ejecutar(acceso, usuarios, clientes=None, reservas=None):
+    from presentacion.formulario_reserva import registrar_reserva
     while True:
         opcion = input("\nViajes Aventura · 1 Iniciar sesión / 0 Salir: ").strip()
         if opcion == "0":
@@ -93,6 +94,8 @@ def ejecutar(acceso, usuarios, clientes=None):
                 menu = "1 Listar / 2 Crear / 3 Modificar / 4 Desactivar / " if actual.puede_administrar_cuentas() else ""
                 if actual.rol is Rol.VENDEDOR and clientes is not None:
                     menu = "1 Registrar cliente / 2 Buscar cliente / "
+                    if reservas is not None:
+                        menu += "3 Confirmar reserva / "
                 opcion = input(menu + "0 Cerrar sesión: ").strip()
                 if opcion == "0":
                     print("Sesión cerrada.")
@@ -109,7 +112,10 @@ def ejecutar(acceso, usuarios, clientes=None):
                         print(exc)
                 elif actual.rol is Rol.VENDEDOR and clientes is not None:
                     try:
-                        gestionar_clientes(opcion, clientes)
+                        if opcion == "3" and reservas is not None:
+                            registrar_reserva(clientes, reservas)
+                        else:
+                            gestionar_clientes(opcion, clientes)
                     except AccesoDenegado:
                         print(AVISO_CLIENTE)
                         break
