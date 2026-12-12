@@ -1,12 +1,16 @@
 
 import argparse
+import os
 from pathlib import Path
 
-from dominio.errores import Almacenamiento, Configuracion, Conflicto, DatosInvalidos
+from dominio.errores import Almacenamiento, Configuracion, Conflicto, DatosInvalidos, ErrorHTTP
+from infraestructura.registro_tecnico import configurar_registros
 
 
-def iniciar(carpeta, configurar=False):
+def iniciar(carpeta, configurar=False, vincular=False):
 
+    
+    configurar_registros(carpeta)
     from aplicacion.servicio_acceso import ServicioAcceso
     from aplicacion.servicio_clientes import ServicioClientes
     from aplicacion.servicio_reservas import ServicioReservas
@@ -48,10 +52,32 @@ def iniciar(carpeta, configurar=False):
         )
 
     else:
-
+        from dotenv import load_dotenv
+        from infraestructura.repositorio_sincronizacion import RepositorioSincronizacion
+        load_dotenv(carpeta / ".env", interpolate=False)
         clientes = ServicioClientes(acceso, seguridad)
-        reservas = ServicioReservas(acceso, seguridad)
-        ejecutar(acceso, usuarios, clientes, reservas)
+        usar_remoto = (vincular or os.getenv("AVENTURA_SINCRONIZAR") == "1"
+                       or RepositorioSincronizacion.existe_vinculo(base))
+        if usar_remoto:
+            from aplicacion.servicio_reservas_remotas import ServicioReservasRemotas
+            from infraestructura.conexion_supabase import ConexionSupabase
+            from infraestructura.sincronizador_supabase import SincronizadorSupabase
+            from presentacion.configurar_sincronizacion import vincular_equipo
+            if vincular:
+                vincular_equipo(acceso, base, seguridad, carpeta)
+                return
+
+            remoto = ConexionSupabase.desde_entorno()
+            sincronizador = SincronizadorSupabase(base, seguridad, remoto)
+            reservas = ServicioReservasRemotas(acceso, seguridad, sincronizador)
+            sincronizador.iniciar()
+            try:
+                ejecutar(acceso, usuarios, clientes, reservas)
+            finally:
+                sincronizador.detener()
+        else:
+            reservas = ServicioReservas(acceso, seguridad)
+            ejecutar(acceso, usuarios, clientes, reservas)
 
 
 def ejecutar_aplicacion():
@@ -66,13 +92,18 @@ def ejecutar_aplicacion():
         help="Configurar el sistema y crear la cuenta inicial."
     )
 
+    parser.add_argument("--vincular-supabase", action="store_true",
+                        help="Vincular esta instalación con su proyecto de Supabase.")
     opciones = parser.parse_args()
+    if opciones.configurar and opciones.vincular_supabase:
+        parser.error("Configura la cuenta local antes de vincular Supabase.")
 
     try:
 
         iniciar(
             Path(__file__).resolve().parents[1],
-            opciones.configurar
+            opciones.configurar,
+            opciones.vincular_supabase
         )
 
     except ModuleNotFoundError as error:
@@ -83,6 +114,8 @@ def ejecutar_aplicacion():
             "bcrypt",
             "cryptography",
             "dotenv",
+            "httpx",
+            "httpcore",
             "cffi",
             "_cffi_backend"
         }:
@@ -101,7 +134,7 @@ def ejecutar_aplicacion():
 
         return 1
 
-    except (Almacenamiento, Configuracion, Conflicto, DatosInvalidos) as error:
+    except (Almacenamiento, Configuracion, Conflicto, DatosInvalidos, ErrorHTTP) as error:
 
         print(error)
         return 1

@@ -1,5 +1,6 @@
 """Transporte REST opcional de H14; no sustituye el acceso local H03."""
 import logging
+import math
 import os
 import re
 import ssl
@@ -53,9 +54,31 @@ class ConexionSupabase:
         raiz = Path(__file__).resolve().parents[1]
         load_dotenv(raiz / ".env", interpolate=False)
         ca = os.getenv("SUPABASE_SSLROOTCERT")
-        if not ca:
-            raise Configuracion("Falta configurar el certificado del servicio.")
-        return cls(os.getenv("SUPABASE_URL", ""), os.getenv("SUPABASE_PUBLISHABLE_KEY", ""), raiz / ca)
+        return cls(os.getenv("SUPABASE_URL", ""), os.getenv("SUPABASE_PUBLISHABLE_KEY", ""), raiz / ca if ca else None)
+
+    def iniciar_sesion_remota(self, correo, clave):
+        """Credencial introducida una vez; la contraseña no se guarda ni registra."""
+        if not isinstance(correo, str) or not isinstance(clave, str) or not correo or not clave:
+            raise AccesoDenegado(DENEGADO)
+        with self._cliente() as cliente:
+            try:
+                respuesta = cliente.post(self.url + "/auth/v1/token",
+                    params={"grant_type": "password"}, headers={"apikey": self._clave},
+                    json={"email": correo, "password": clave})
+            except (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError):
+                raise ErrorHTTP(MENSAJE, temporal=True) from None
+            except httpx.TransportError:
+                raise ErrorHTTP(MENSAJE) from None
+        if respuesta.status_code != 200:
+            raise AccesoDenegado(DENEGADO)
+        try:
+            datos = respuesta.json()
+        except ValueError:
+            raise ErrorHTTP(MENSAJE) from None
+        if not isinstance(datos, dict) or not isinstance(datos.get("refresh_token"), str) or not datos["refresh_token"]:
+            raise ErrorHTTP(MENSAJE)
+        self._token(datos.get("access_token"))
+        return datos
 
     def _cliente(self):
         return httpx.Client(timeout=self.timeout, verify=self._tls,
@@ -89,6 +112,23 @@ class ConexionSupabase:
         except (ValueError, TypeError, OverflowError):
             return None
         return demora if demora <= 30 else None
+
+    @staticmethod
+    def _espera_servidor(respuesta):
+        valor = respuesta.headers.get("Retry-After", "")
+        if not valor:
+            return None
+        try:
+            if valor.isascii() and valor.isdecimal():
+                segundos = float(valor)
+            else:
+                fecha = parsedate_to_datetime(valor)
+                if fecha.tzinfo is None:
+                    fecha = fecha.replace(tzinfo=timezone.utc)
+                segundos = (fecha - datetime.now(timezone.utc)).total_seconds()
+        except (ValueError, TypeError, OverflowError):
+            return None
+        return max(0, segundos) if math.isfinite(segundos) else None
 
     def consultar(self, tabla, token, parametros=None, renovar_token=None):
         """renovar_token: función de sesión que devuelve un access token nuevo.
@@ -160,7 +200,12 @@ class ConexionSupabase:
                         except ValueError:
                             raise ErrorHTTP(MENSAJE if lectura else INCIERTO, codigo,
                                             resultado_incierto=not lectura) from None
-                    LOG.warning("Respuesta HTTP=%s; intento=%s", codigo, intento)
+                    LOG.warning(
+                        "Solicitud no completada | Operación: %s | HTTP: %s | Intento: %s",
+                        ruta,
+                        codigo,
+                        intento,
+                    )
                     if codigo == 401 and lectura and renovar_token is not None and not renovado and intento < max_intentos:
                         renovado = True
                         token = self._token(renovar_token())
@@ -169,7 +214,8 @@ class ConexionSupabase:
                     if not temporal or intento == max_intentos:
                         incierto = not lectura and codigo not in {400, 401, 403, 404, 409, 422, 429}
                         mensaje = DENEGADO if codigo in {401, 403} else INCIERTO if incierto else MENSAJE
-                        raise ErrorHTTP(mensaje, codigo, temporal, incierto)
+                        raise ErrorHTTP(mensaje, codigo, temporal, incierto,
+                                        self._espera_servidor(respuesta))
                 demora = self._demora(respuesta, intento)
                 if demora is None:
                     raise ErrorHTTP(MENSAJE, respuesta.status_code if respuesta is not None else None, temporal=True)

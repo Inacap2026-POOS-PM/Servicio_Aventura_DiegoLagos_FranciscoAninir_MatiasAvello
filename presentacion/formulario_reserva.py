@@ -41,10 +41,20 @@ def registrar_reserva(clientes, reservas):
             precio_unit_clp=cotizacion.precio_unit_clp, pago=Pago(monto, medios[opcion]),
             observaciones=observaciones, movilizacion=opciones_mov[opcion_mov],
         ).validada()
-        if input("¿Confirmas la reserva y el pago completo? [s/N]: ").strip().lower() != "s":
+        mensaje = ("¿Guardar la solicitud y registrar el pago cuando se confirme? [s/N]: "
+                   if hasattr(reservas, "sincronizador") else "¿Confirmas la reserva y el pago completo? [s/N]: ")
+        if input(mensaje).strip().lower() != "s":
             print("Operación cancelada. No se registró una venta.")
             return
         reserva = reservas.confirmar(solicitud)
+        if reserva.estado == "pendiente":
+            print(f"Solicitud guardada en el equipo. Referencia: {reserva.codigo}")
+            print("Pendiente de confirmación: no hay un pago registrado ni cupos asignados.")
+            print("Con la aplicación abierta, se enviará cuando vuelva la conexión.")
+            return
+        if reserva.estado == "requiere_revision":
+            print("No se confirmó la reserva. Consulta su estado y revisa las condiciones.")
+            return
         print(f"Reserva confirmada. Código: {reserva.codigo}")
         print(f"Cupos: {reserva.cantidad_inicial}. Total: ${reserva.total_clp:,} CLP")
     except SinCupos:

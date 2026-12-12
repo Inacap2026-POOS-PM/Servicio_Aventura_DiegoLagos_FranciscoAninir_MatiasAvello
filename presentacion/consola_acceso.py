@@ -1,4 +1,4 @@
-from getpass import getpass
+from presentacion.entrada_segura import leer_contrasena as getpass
 
 from dominio.errores import AccesoDenegado, Almacenamiento, Configuracion, Conflicto, DatosInvalidos
 from dominio.usuario import DatosCuenta, Rol
@@ -81,7 +81,14 @@ def gestionar(opcion, usuarios):
 def ejecutar(acceso, usuarios, clientes=None, reservas=None):
     from presentacion.formulario_reserva import registrar_reserva
     while True:
-        opcion = input("\nViajes Aventura · 1 Iniciar sesión / 0 Salir: ").strip()
+        print("\n" + "=" * 45)
+        print("             SERVICIO AVENTURA")
+        print("=" * 45)
+        print("1. Iniciar sesión")
+        print("0. Salir")
+        print("-" * 45)
+
+        opcion = input("Seleccione una opción: ").strip()
         if opcion == "0":
             return
         if opcion != "1":
@@ -91,12 +98,33 @@ def ejecutar(acceso, usuarios, clientes=None, reservas=None):
             actual = acceso.iniciar_sesion(input("Usuario: "), getpass("Contraseña: "))
             print(f"Sesión iniciada · {actual.nombre_usuario} · {actual.rol.value}")
             while True:
-                menu = "1 Listar / 2 Crear / 3 Modificar / 4 Desactivar / " if actual.puede_administrar_cuentas() else ""
-                if actual.rol is Rol.VENDEDOR and clientes is not None:
-                    menu = "1 Registrar cliente / 2 Buscar cliente / "
-                    if reservas is not None:
-                        menu += "3 Confirmar reserva / "
-                opcion = input(menu + "0 Cerrar sesión: ").strip()
+                print("\n" + "=" * 45)
+                print("             SERVICIO AVENTURA")
+                print("=" * 45)
+                print(f"Usuario: {actual.nombre_usuario}")
+                print(f"Rol: {actual.rol.value.capitalize()}")
+                print("-" * 45)
+
+                if actual.puede_administrar_cuentas():
+                    print("1. Listar usuarios")
+                    print("2. Crear usuario")
+                    print("3. Modificar usuario")
+                    print("4. Desactivar usuario")
+
+                elif actual.rol is Rol.VENDEDOR and clientes is not None:
+                    print("1. Registrar cliente")
+                    print("2. Buscar cliente")
+
+                if reservas is not None:
+                    print("3. Confirmar reserva")
+
+                    if hasattr(reservas, "listar_solicitudes"):
+                        print("4. Estado de solicitudes")
+
+                print("0. Cerrar sesión")
+                print("-" * 45)
+
+                opcion = input("Seleccione una opción: ").strip()
                 if opcion == "0":
                     print("Sesión cerrada.")
                     break
@@ -114,6 +142,21 @@ def ejecutar(acceso, usuarios, clientes=None, reservas=None):
                     try:
                         if opcion == "3" and reservas is not None:
                             registrar_reserva(clientes, reservas)
+                        elif opcion == "4" and hasattr(reservas, "listar_solicitudes"):
+                            try:
+                                etiquetas = {"pendiente": "Pendiente de confirmación",
+                                    "confirmada": "Reserva confirmada; pago registrado",
+                                    "requiere_revision": "No confirmada; revisar cupos, precio o permisos"}
+                                for fila in reservas.listar_solicitudes():
+                                    print(f"{fila['codigo']} · {etiquetas[fila['estado']]}")
+                                avisos = {"requiere_vinculacion": "El responsable debe volver a vincular Supabase.",
+                                    "sin_vincular": "El responsable debe vincular Supabase.",
+                                    "revisar_configuracion": "El responsable debe revisar la sincronización.",
+                                    "pendiente": "Hay envíos pendientes. Se reintentarán automáticamente.",
+                                    "al_dia": "Último envío completado.", "listo": "Sincronización preparada."}
+                                print(avisos[reservas.sincronizador.estado])
+                            except (Almacenamiento, Configuracion, Conflicto, DatosInvalidos):
+                                print(AVISO_CLIENTE)
                         else:
                             gestionar_clientes(opcion, clientes)
                     except AccesoDenegado:

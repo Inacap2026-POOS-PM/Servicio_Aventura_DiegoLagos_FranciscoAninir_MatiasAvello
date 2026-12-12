@@ -227,3 +227,25 @@ datos_locales/
 
 # Certificado local para verificar la conexión con Supabase
 certificados/supabase-ca.crt
+
+
+# Configuración privada y bases locales: nunca publicar
+.env.*
+!.env.example
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+certificados/
+
+# Registros técnicos privados
+logs/
+*.log

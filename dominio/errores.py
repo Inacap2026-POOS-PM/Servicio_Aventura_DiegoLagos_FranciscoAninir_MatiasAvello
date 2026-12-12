@@ -26,8 +26,10 @@ class ErrorHTTP(ErrorAgencia):
     """Error durante la comunicación HTTP."""
 
     def __init__(self, mensaje: str, codigo: int | None = None,
-                 temporal: bool = False, resultado_incierto: bool = False) -> None:
+                 temporal: bool = False, resultado_incierto: bool = False,
+                 espera_segundos: float | None = None) -> None:
         super().__init__(mensaje)
         self.codigo = codigo
         self.temporal = temporal
         self.resultado_incierto = resultado_incierto
+        self.espera_segundos = espera_segundos
