@@ -64,37 +64,148 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.av_sincronizar_catalogo(p_origen uuid, p_datos jsonb)
-RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
-DECLARE tabla text;
+
+CREATE OR REPLACE FUNCTION public.av_sincronizar_catalogo(
+    p_origen uuid,
+    p_datos jsonb
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+    tabla text;
 BEGIN
     PERFORM aventura.exigir_equipo(p_origen);
-    IF jsonb_typeof(p_datos) IS DISTINCT FROM 'object' OR octet_length(p_datos::text) > 8000000 THEN
-        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'Información no válida.';
+
+    IF jsonb_typeof(p_datos) IS DISTINCT FROM 'object'
+       OR octet_length(p_datos::text) > 8000000 THEN
+        RAISE EXCEPTION USING
+            ERRCODE = '22023',
+            MESSAGE = 'Información no válida.';
     END IF;
-    FOREACH tabla IN ARRAY ARRAY['usuario', 'cliente', 'destino', 'guia', 'paquete', 'salida'] LOOP
-        PERFORM aventura.copiar_catalogo(tabla, p_datos -> tabla);
+
+    FOREACH tabla IN ARRAY ARRAY[
+        'usuario',
+        'cliente',
+        'destino',
+        'guia',
+        'paquete',
+        'salida'
+    ] LOOP
+        PERFORM aventura.copiar_catalogo(
+            tabla,
+            p_datos -> tabla
+        );
     END LOOP;
-    IF jsonb_typeof(p_datos -> 'paquete_destino') IS DISTINCT FROM 'array' THEN
-        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'Información no válida.';
+
+    IF jsonb_typeof(p_datos -> 'paquete_destino')
+       IS DISTINCT FROM 'array' THEN
+        RAISE EXCEPTION USING
+            ERRCODE = '22023',
+            MESSAGE = 'Información no válida.';
     END IF;
-    DELETE FROM aventura.paquete_destino;
-    INSERT INTO aventura.paquete_destino
-    SELECT * FROM jsonb_populate_recordset(NULL::aventura.paquete_destino, p_datos -> 'paquete_destino');
-    -- No permitir que una edición de capacidad deje una salida sobrevendida.
+
+    -- Eliminar relaciones ausentes o modificadas.
+    DELETE FROM aventura.paquete_destino AS pd
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM jsonb_populate_recordset(
+            NULL::aventura.paquete_destino,
+            p_datos -> 'paquete_destino'
+        ) AS nuevo
+        WHERE nuevo.id_paquete = pd.id_paquete
+          AND nuevo.id_destino = pd.id_destino
+          AND nuevo.orden_visita = pd.orden_visita
+    );
+
+    -- Insertar únicamente relaciones nuevas.
+    INSERT INTO aventura.paquete_destino (
+        id_paquete,
+        id_destino,
+        orden_visita
+    )
+    SELECT
+        nuevo.id_paquete,
+        nuevo.id_destino,
+        nuevo.orden_visita
+    FROM jsonb_populate_recordset(
+        NULL::aventura.paquete_destino,
+        p_datos -> 'paquete_destino'
+    ) AS nuevo
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM aventura.paquete_destino AS pd
+        WHERE pd.id_paquete = nuevo.id_paquete
+          AND pd.id_destino = nuevo.id_destino
+    );
+
+    -- Evitar que una modificación deje cupos sobrevendidos.
     IF EXISTS (
-        SELECT 1 FROM aventura.salida AS s WHERE s.cupo_maximo < (
-            SELECT coalesce(sum(r.cantidad_inicial - coalesce((
-                SELECT sum(c.cantidad) FROM aventura.cancelacion c
-                WHERE c.id_reserva = r.id_reserva AND c.estado = 'aprobada'), 0)), 0)
-            FROM aventura.reserva r JOIN aventura.pago p USING (id_reserva)
-            WHERE r.id_salida = s.id_salida)
+        SELECT 1
+        FROM aventura.salida AS s
+        WHERE s.cupo_maximo < (
+            SELECT COALESCE(
+                SUM(
+                    r.cantidad_inicial - COALESCE((
+                        SELECT SUM(c.cantidad)
+                        FROM aventura.cancelacion AS c
+                        WHERE c.id_reserva = r.id_reserva
+                          AND c.estado = 'aprobada'
+                    ), 0)
+                ), 0
+            )
+            FROM aventura.reserva AS r
+            JOIN aventura.pago AS p USING (id_reserva)
+            WHERE r.id_salida = s.id_salida
+        )
     ) THEN
-        RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = 'No se pudo actualizar el catálogo.';
+        RAISE EXCEPTION USING
+            ERRCODE = '23514',
+            MESSAGE = 'No se pudo actualizar el catálogo.';
     END IF;
+
     RETURN jsonb_build_object('actualizado', true);
 END;
 $$;
+
+    
+-- Eliminar únicamente las relaciones ausentes o modificadas.
+DELETE FROM aventura.paquete_destino AS pd
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM jsonb_populate_recordset(
+        NULL::aventura.paquete_destino,
+        p_datos -> 'paquete_destino'
+    ) AS nuevo
+    WHERE nuevo.id_paquete = pd.id_paquete
+      AND nuevo.id_destino = pd.id_destino
+      AND nuevo.orden_visita = pd.orden_visita
+);
+
+-- Insertar únicamente las relaciones que aún no existen.
+INSERT INTO aventura.paquete_destino (
+    id_paquete,
+    id_destino,
+    orden_visita
+)
+SELECT
+    nuevo.id_paquete,
+    nuevo.id_destino,
+    nuevo.orden_visita
+FROM jsonb_populate_recordset(
+    NULL::aventura.paquete_destino,
+    p_datos -> 'paquete_destino'
+) AS nuevo
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM aventura.paquete_destino AS pd
+    WHERE pd.id_paquete = nuevo.id_paquete
+      AND pd.id_destino = nuevo.id_destino
+);
+
+
 
 CREATE OR REPLACE FUNCTION public.av_confirmar_reserva(p_origen uuid, p_solicitud jsonb)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$

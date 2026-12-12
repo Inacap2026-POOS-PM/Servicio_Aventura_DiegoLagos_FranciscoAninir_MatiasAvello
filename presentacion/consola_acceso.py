@@ -115,11 +115,11 @@ def ejecutar(acceso, usuarios, clientes=None, reservas=None):
                     print("1. Registrar cliente")
                     print("2. Buscar cliente")
 
-                if reservas is not None:
-                    print("3. Confirmar reserva")
+                    if reservas is not None:
+                        print("3. Confirmar reserva")
 
-                    if hasattr(reservas, "listar_solicitudes"):
-                        print("4. Estado de solicitudes")
+                        if hasattr(reservas, "listar_solicitudes"):
+                            print("4. Estado de solicitudes")
 
                 print("0. Cerrar sesión")
                 print("-" * 45)

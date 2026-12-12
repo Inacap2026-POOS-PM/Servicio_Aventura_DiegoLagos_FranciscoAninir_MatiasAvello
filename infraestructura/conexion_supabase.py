@@ -200,10 +200,29 @@ class ConexionSupabase:
                         except ValueError:
                             raise ErrorHTTP(MENSAJE if lectura else INCIERTO, codigo,
                                             resultado_incierto=not lectura) from None
+                    codigo_servidor = "NO_DISPONIBLE"
+
+                    try:
+                        detalle = respuesta.json()
+
+                        if isinstance(detalle, dict):
+                            valor = detalle.get("code")
+
+                            if isinstance(valor, str) and re.fullmatch(
+                                r"(?:[A-Z0-9]{5}|PGRST[0-9]{3})",
+                                valor,
+                            ):
+                                codigo_servidor = valor
+
+                    except ValueError:
+                        codigo_servidor = "RESPUESTA_INVALIDA"
+
                     LOG.warning(
-                        "Solicitud no completada | Operación: %s | HTTP: %s | Intento: %s",
+                        "Solicitud no completada | Operación: %s | "
+                        "HTTP: %s | Código servidor: %s | Intento: %s",
                         ruta,
                         codigo,
+                        codigo_servidor,
                         intento,
                     )
                     if codigo == 401 and lectura and renovar_token is not None and not renovado and intento < max_intentos:
