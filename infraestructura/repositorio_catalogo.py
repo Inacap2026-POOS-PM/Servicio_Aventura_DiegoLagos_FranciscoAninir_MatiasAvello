@@ -1,9 +1,159 @@
+
+"""Persistencia parametrizada del catálogo turístico."""
+
 from infraestructura.repositorio_base import RepositorioBase
 
 
 class RepositorioCatalogo:
-    destinos = RepositorioBase("destino", "id_destino")
-    guias = RepositorioBase("guia", "id_guia")
-    paquetes = RepositorioBase("paquete", "id_paquete")
-    recorrido = RepositorioBase("paquete_destino", "id_paquete", "id_destino")
-    salidas = RepositorioBase("salida", "id_salida")
+    """Gestiona la persistencia de los elementos del catálogo."""
+
+    destinos = RepositorioBase(
+        "destino",
+        "id_destino",
+    )
+
+    guias = RepositorioBase(
+        "guia",
+        "id_guia",
+    )
+
+    paquetes = RepositorioBase(
+        "paquete",
+        "id_paquete",
+    )
+
+    recorrido = RepositorioBase(
+        "paquete_destino",
+        "id_paquete",
+        "id_destino",
+    )
+
+    salidas = RepositorioBase(
+        "salida",
+        "id_salida",
+    )
+
+    @staticmethod
+    def listar_destinos(con, solo_disponibles=True):
+        """Consulta los destinos según su disponibilidad."""
+
+        if solo_disponibles:
+            return con.execute(
+                """
+                SELECT
+                    id_destino,
+                    nombre,
+                    descripcion,
+                    ubicacion,
+                    disponible,
+                    entrada_clp
+                FROM destino
+                WHERE disponible = 1
+                ORDER BY nombre COLLATE NOCASE, id_destino
+                """
+            ).fetchall()
+
+        return con.execute(
+            """
+            SELECT
+                id_destino,
+                nombre,
+                descripcion,
+                ubicacion,
+                disponible,
+                entrada_clp
+            FROM destino
+            ORDER BY nombre COLLATE NOCASE, id_destino
+            """
+        ).fetchall()
+
+    @staticmethod
+    def actualizar_destino(con, identificador, datos):
+        """Actualiza un destino sin modificar su identificador."""
+
+        parametros = {
+            **datos,
+            "id_destino": identificador,
+        }
+
+        con.execute(
+            """
+            UPDATE destino
+            SET
+                nombre = :nombre,
+                descripcion = :descripcion,
+                ubicacion = :ubicacion,
+                disponible = :disponible,
+                entrada_clp = :entrada_clp
+            WHERE id_destino = :id_destino
+            """,
+            parametros,
+        )
+
+    @staticmethod
+    def retirar_destino(con, identificador):
+        """Retira un destino sin eliminar su información."""
+
+        con.execute(
+            """
+            UPDATE destino
+            SET disponible = 0
+            WHERE id_destino = ?
+            """,
+            (identificador,),
+        )
+
+    @staticmethod
+    def destino_utilizado(con, identificador):
+        """Comprueba si algún paquete utiliza el destino."""
+
+        fila = con.execute(
+            """
+            SELECT 1
+            FROM paquete_destino
+            WHERE id_destino = ?
+            LIMIT 1
+            """,
+            (identificador,),
+        ).fetchone()
+
+        return fila is not None
+
+    @staticmethod
+    def tiene_vinculo_remoto(con):
+        """Comprueba si la instalación está vinculada a Supabase."""
+
+        existe = con.execute(
+            """
+            SELECT 1
+            FROM sqlite_master
+            WHERE type = 'table'
+              AND name = 'configuracion_sincronizacion'
+            """
+        ).fetchone()
+
+        if existe is None:
+            return False
+
+        vinculada = con.execute(
+            """
+            SELECT 1
+            FROM configuracion_sincronizacion
+            WHERE vinculada = 1
+            LIMIT 1
+            """
+        ).fetchone()
+
+        return vinculada is not None
+
+    @staticmethod
+    def eliminar_destino(con, identificador):
+        """Elimina un destino previamente autorizado."""
+
+        con.execute(
+            """
+            DELETE FROM destino
+            WHERE id_destino = ?
+            """,
+            (identificador,),
+        )

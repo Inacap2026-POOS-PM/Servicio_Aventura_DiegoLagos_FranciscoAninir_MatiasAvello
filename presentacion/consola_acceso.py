@@ -1,11 +1,12 @@
 
-"""Menús de acceso y gestión de usuarios de Servicio Aventura."""
+"""Menús de acceso y gestión de Servicio Aventura."""
 
 from dominio.datos_contacto import (
     normalizar_nombre,
     normalizar_telefono,
     normalizar_correo,
 )
+
 from dominio.errores import (
     AccesoDenegado,
     Almacenamiento,
@@ -13,20 +14,31 @@ from dominio.errores import (
     Conflicto,
     DatosInvalidos,
 )
+
 from dominio.usuario import (
     DatosCuenta,
     Rol,
     normalizar_usuario,
     validar_contrasena,
 )
-from presentacion.entrada_segura import leer_contrasena as getpass
+
+from presentacion.entrada_segura import (
+    leer_contrasena as getpass,
+)
+
 from presentacion.formulario_cliente import gestionar_clientes
+from presentacion.formulario_destino import menu_destinos
 from presentacion.formulario_reserva import registrar_reserva
 from presentacion.mensajes import mostrar_error
 from presentacion.validaciones_formulario import leer_validado
 
 
 REINTENTAR = "Por favor, inténtalo nuevamente.\n"
+
+ROLES_CATALOGO = frozenset({
+    Rol.ADMINISTRADOR,
+    Rol.SUPERADMINISTRADOR,
+})
 
 
 def leer_cuenta(anterior=None):
@@ -101,7 +113,7 @@ def leer_rol(actual=None):
 
 
 def leer_clave(opcional=False):
-    """Solicita una contraseña válida y verifica su confirmación."""
+    """Solicita una contraseña válida y su confirmación."""
 
     while True:
         mensaje = (
@@ -164,7 +176,7 @@ def leer_id():
 
 
 def confirmar_desactivacion():
-    """Solicita una confirmación válida antes de desactivar."""
+    """Solicita confirmación antes de desactivar una cuenta."""
 
     while True:
         respuesta = input(
@@ -212,54 +224,97 @@ def alta_inicial(usuarios):
 
 def _listar_usuarios(usuarios):
     print("\n--- LISTADO DE USUARIOS ---")
+
     for usuario in usuarios.listar():
-        estado = "activa" if usuario.activo else "desactivada"
-        print(f"{usuario.id_usuario} · {usuario.nombre_usuario} · {usuario.rol.value} · {estado}")
+        estado = (
+            "activa"
+            if usuario.activo
+            else "desactivada"
+        )
+
+        print(
+            f"{usuario.id_usuario} · "
+            f"{usuario.nombre_usuario} · "
+            f"{usuario.rol.value} · {estado}"
+        )
 
 
 def _crear_usuario(usuarios):
     print("\n--- CREAR USUARIO ---")
+
     datos = leer_cuenta()
     rol = leer_rol()
     clave = leer_clave()
-    usuarios.crear_usuario(datos, rol, clave)
+
+    usuarios.crear_usuario(
+        datos,
+        rol,
+        clave,
+    )
+
     print("\nCuenta creada correctamente.")
 
 
 def _modificar_usuario(usuarios):
     print("\n--- MODIFICAR USUARIO ---")
+
     while True:
         identificador = leer_id()
+
         try:
-            anteriores, rol = usuarios.datos_edicion(identificador)
+            anteriores, rol = usuarios.datos_edicion(
+                identificador
+            )
             break
+
         except DatosInvalidos as error:
             mostrar_error(error)
             print(REINTENTAR)
+
     datos = leer_cuenta(anteriores)
     nuevo_rol = leer_rol(rol)
     clave_nueva = leer_clave(opcional=True)
-    usuarios.modificar(identificador, datos, nuevo_rol, clave_nueva)
+
+    usuarios.modificar(
+        identificador,
+        datos,
+        nuevo_rol,
+        clave_nueva,
+    )
+
     print("\nCuenta actualizada correctamente.")
 
 
 def _desactivar_usuario(usuarios):
     print("\n--- DESACTIVAR USUARIO ---")
+
     identificador = leer_id()
+
     if confirmar_desactivacion():
         usuarios.desactivar(identificador)
         print("\nCuenta desactivada correctamente.")
+
     else:
         print("\nOperación cancelada.")
 
 
 def gestionar(opcion, usuarios):
-    """Gestiona operaciones de cuentas sin alterar los permisos del servicio."""
-    acciones = {"1": _listar_usuarios, "2": _crear_usuario,
-                "3": _modificar_usuario, "4": _desactivar_usuario}
+    """Gestiona operaciones de cuentas."""
+
+    acciones = {
+        "1": _listar_usuarios,
+        "2": _crear_usuario,
+        "3": _modificar_usuario,
+        "4": _desactivar_usuario,
+    }
+
     accion = acciones.get(opcion)
+
     if accion is None:
-        raise DatosInvalidos("Selecciona una de las opciones del menú.")
+        raise DatosInvalidos(
+            "Selecciona una de las opciones del menú."
+        )
+
     accion(usuarios)
 
 
@@ -272,25 +327,65 @@ def _mostrar_inicio():
     print("-" * 45)
 
 
-def _mostrar_menu(actual, clientes, reservas):
+def _puede_gestionar_catalogo(actual, catalogo):
+    return (
+        catalogo is not None
+        and actual.activo
+        and actual.rol in ROLES_CATALOGO
+    )
+
+
+def _mostrar_menu_superadministrador(catalogo):
+    print("1. Listar usuarios")
+    print("2. Crear usuario")
+    print("3. Modificar usuario")
+    print("4. Desactivar usuario")
+
+    if catalogo is not None:
+        print("5. Gestionar destinos")
+
+
+def _mostrar_menu_vendedor(reservas):
+    print("1. Registrar cliente")
+    print("2. Buscar cliente")
+
+    if reservas is not None:
+        print("3. Confirmar reserva")
+
+        if hasattr(reservas, "listar_solicitudes"):
+            print("4. Estado de solicitudes")
+
+
+def _mostrar_menu(
+    actual,
+    clientes,
+    reservas,
+    catalogo=None,
+):
     print("\n" + "=" * 45)
     print("             SERVICIO AVENTURA")
     print("=" * 45)
+
     print(f"Usuario: {actual.nombre_usuario}")
     print(f"Rol: {actual.rol.value.capitalize()}")
+
     print("-" * 45)
+
     if actual.puede_administrar_cuentas():
-        print("1. Listar usuarios")
-        print("2. Crear usuario")
-        print("3. Modificar usuario")
-        print("4. Desactivar usuario")
-    elif actual.rol is Rol.VENDEDOR and clientes is not None:
-        print("1. Registrar cliente")
-        print("2. Buscar cliente")
-        if reservas is not None:
-            print("3. Confirmar reserva")
-            if hasattr(reservas, "listar_solicitudes"):
-                print("4. Estado de solicitudes")
+        _mostrar_menu_superadministrador(catalogo)
+
+    elif _puede_gestionar_catalogo(
+        actual,
+        catalogo,
+    ):
+        print("1. Gestionar destinos")
+
+    elif (
+        actual.rol is Rol.VENDEDOR
+        and clientes is not None
+    ):
+        _mostrar_menu_vendedor(reservas)
+
     print("0. Cerrar sesión")
     print("-" * 45)
 
@@ -298,92 +393,297 @@ def _mostrar_menu(actual, clientes, reservas):
 def _mostrar_solicitudes(reservas):
     try:
         print("\n--- ESTADO DE SOLICITUDES ---")
+
         etiquetas = {
-            "pendiente": "Pendiente de confirmación",
-            "confirmada": "Reserva confirmada; pago registrado",
-            "requiere_revision": "No confirmada; revisar cupos, precio o permisos",
+            "pendiente":
+                "Pendiente de confirmación",
+
+            "confirmada":
+                "Reserva confirmada; pago registrado",
+
+            "requiere_revision":
+                "No confirmada; revisar cupos, precio o permisos",
         }
+
         solicitudes = reservas.listar_solicitudes()
+
         if not solicitudes:
             print("No tienes solicitudes registradas.")
+
         for fila in solicitudes:
-            estado_reserva = etiquetas.get(fila["estado"], "Estado no disponible")
-            print(f"{fila['codigo']} · {estado_reserva}")
+            estado_reserva = etiquetas.get(
+                fila["estado"],
+                "Estado no disponible",
+            )
+
+            print(
+                f"{fila['codigo']} · "
+                f"{estado_reserva}"
+            )
+
         avisos = {
-            "requiere_vinculacion": "El responsable debe volver a vincular Supabase.",
-            "sin_vincular": "El responsable debe vincular Supabase.",
-            "revisar_configuracion": "El responsable debe revisar la sincronización.",
-            "pendiente": "La sincronización está pendiente. Se reintentará automáticamente.",
-            "al_dia": "Último envío completado.",
-            "listo": "Sincronización preparada.",
+            "requiere_vinculacion":
+                "El responsable debe volver a vincular Supabase.",
+
+            "sin_vincular":
+                "El responsable debe vincular Supabase.",
+
+            "revisar_configuracion":
+                "El responsable debe revisar la sincronización.",
+
+            "pendiente":
+                "La sincronización está pendiente. "
+                "Se reintentará automáticamente.",
+
+            "al_dia":
+                "Último envío completado.",
+
+            "listo":
+                "Sincronización preparada.",
         }
-        estado, detalle = reservas.sincronizador.estado_detallado
-        print(avisos.get(estado, "Estado de sincronización no disponible."))
+
+        estado, detalle = (
+            reservas.sincronizador.estado_detallado
+        )
+
+        print(
+            avisos.get(
+                estado,
+                "Estado de sincronización no disponible.",
+            )
+        )
+
         if detalle:
             print(f"Motivo: {detalle}")
-    except (Almacenamiento, Configuracion, Conflicto, DatosInvalidos) as error:
+
+    except (
+        Almacenamiento,
+        Configuracion,
+        Conflicto,
+        DatosInvalidos,
+    ) as error:
         mostrar_error(error)
 
 
 def _gestionar_vendedor(opcion, clientes, reservas):
+
     if opcion == "3" and reservas is not None:
         registrar_reserva(clientes, reservas)
-    elif opcion == "4" and hasattr(reservas, "listar_solicitudes"):
+
+    elif (
+        opcion == "4"
+        and hasattr(reservas, "listar_solicitudes")
+    ):
         _mostrar_solicitudes(reservas)
+
     else:
         gestionar_clientes(opcion, clientes)
 
 
-def _ejecutar_opcion(actual, opcion, usuarios, clientes, reservas):
-    if actual.puede_administrar_cuentas():
-        try:
-            gestionar(opcion, usuarios)
-        except (AccesoDenegado, Almacenamiento, Configuracion, Conflicto, DatosInvalidos) as error:
-            mostrar_error(error)
-        return True
-    if actual.rol is Rol.VENDEDOR and clientes is not None:
-        try:
-            _gestionar_vendedor(opcion, clientes, reservas)
-        except AccesoDenegado as error:
-            mostrar_error(error)
-            return False
-        return True
-    mostrar_error(DatosInvalidos("Selecciona 0 para cerrar la sesión."))
+def _es_opcion_catalogo(actual, opcion, catalogo):
+
+    if not _puede_gestionar_catalogo(
+        actual,
+        catalogo,
+    ):
+        return False
+
+    opciones = {
+        Rol.SUPERADMINISTRADOR: "5",
+        Rol.ADMINISTRADOR: "1",
+    }
+
+    return opcion == opciones.get(actual.rol)
+
+
+def _ejecutar_catalogo(catalogo):
+
+    try:
+        menu_destinos(catalogo)
+
+    except AccesoDenegado as error:
+        mostrar_error(error)
+        return False
+
     return True
 
 
-def _ejecutar_sesion(acceso, actual, usuarios, clientes, reservas):
+def _ejecutar_cuentas(opcion, usuarios):
+
+    try:
+        gestionar(opcion, usuarios)
+
+    except (
+        AccesoDenegado,
+        Almacenamiento,
+        Configuracion,
+        Conflicto,
+        DatosInvalidos,
+    ) as error:
+        mostrar_error(error)
+
+
+def _ejecutar_vendedor(opcion, clientes, reservas):
+
+    try:
+        _gestionar_vendedor(
+            opcion,
+            clientes,
+            reservas,
+        )
+
+    except AccesoDenegado as error:
+        mostrar_error(error)
+        return False
+
+    return True
+
+
+def _ejecutar_opcion(
+    actual,
+    opcion,
+    usuarios,
+    clientes,
+    reservas,
+    catalogo=None,
+):
+
+    if _es_opcion_catalogo(
+        actual,
+        opcion,
+        catalogo,
+    ):
+        return _ejecutar_catalogo(catalogo)
+
+    if actual.puede_administrar_cuentas():
+        _ejecutar_cuentas(opcion, usuarios)
+        return True
+
+    if (
+        actual.rol is Rol.VENDEDOR
+        and clientes is not None
+    ):
+        return _ejecutar_vendedor(
+            opcion,
+            clientes,
+            reservas,
+        )
+
+    mostrar_error(
+        DatosInvalidos(
+            "Selecciona una de las opciones del menú."
+        )
+    )
+
+    return True
+
+
+def _ejecutar_sesion(
+    acceso,
+    actual,
+    usuarios,
+    clientes,
+    reservas,
+    catalogo=None,
+):
+
     while True:
-        _mostrar_menu(actual, clientes, reservas)
-        opcion = input("Seleccione una opción: ").strip()
+
+        _mostrar_menu(
+            actual,
+            clientes,
+            reservas,
+            catalogo,
+        )
+
+        opcion = input(
+            "Seleccione una opción: "
+        ).strip()
+
         if opcion == "0":
             print("\nSesión cerrada.")
             return
+
         try:
             actual = acceso.actual()
-        except (AccesoDenegado, Almacenamiento) as error:
+
+        except (
+            AccesoDenegado,
+            Almacenamiento,
+        ) as error:
             mostrar_error(error)
             return
-        if not _ejecutar_opcion(actual, opcion, usuarios, clientes, reservas):
+
+        if not _ejecutar_opcion(
+            actual,
+            opcion,
+            usuarios,
+            clientes,
+            reservas,
+            catalogo,
+        ):
             return
 
 
-def ejecutar(acceso, usuarios, clientes=None, reservas=None):
-    """Ejecuta la consola y garantiza el cierre de la sesión."""
+def ejecutar(
+    acceso,
+    usuarios,
+    clientes=None,
+    reservas=None,
+    catalogo=None,
+):
+    """Ejecuta la consola y garantiza el cierre de sesión."""
+
     while True:
+
         _mostrar_inicio()
-        opcion = input("Seleccione una opción: ").strip()
+
+        opcion = input(
+            "Seleccione una opción: "
+        ).strip()
+
         if opcion == "0":
             return
+
         if opcion != "1":
-            mostrar_error(DatosInvalidos("Selecciona 1 para iniciar sesión o 0 para salir."))
+            mostrar_error(
+                DatosInvalidos(
+                    "Selecciona 1 para iniciar sesión o 0 para salir."
+                )
+            )
+
             print(REINTENTAR.rstrip("\n"))
             continue
+
         try:
-            actual = acceso.iniciar_sesion(input("Usuario: "), getpass("Contraseña: "))
-            print(f"\nSesión iniciada · {actual.nombre_usuario} · {actual.rol.value}")
-            _ejecutar_sesion(acceso, actual, usuarios, clientes, reservas)
-        except (AccesoDenegado, Almacenamiento, Configuracion, Conflicto, DatosInvalidos) as error:
+            actual = acceso.iniciar_sesion(
+                input("Usuario: "),
+                getpass("Contraseña: "),
+            )
+
+            print(
+                f"\nSesión iniciada · "
+                f"{actual.nombre_usuario} · "
+                f"{actual.rol.value}"
+            )
+
+            _ejecutar_sesion(
+                acceso,
+                actual,
+                usuarios,
+                clientes,
+                reservas,
+                catalogo,
+            )
+
+        except (
+            AccesoDenegado,
+            Almacenamiento,
+            Configuracion,
+            Conflicto,
+            DatosInvalidos,
+        ) as error:
             mostrar_error(error)
+
         finally:
             acceso.cerrar_sesion()

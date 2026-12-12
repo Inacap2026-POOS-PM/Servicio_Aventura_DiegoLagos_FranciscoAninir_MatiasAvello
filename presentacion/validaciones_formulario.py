@@ -15,17 +15,20 @@ def leer_validado(
     valor_anterior=None,
     *,
     cancelable=False,
+    cancelacion="0",
 ):
-    """Repite el campo hasta recibir un dato válido."""
+    """Repite un campo hasta recibir un dato válido."""
 
     while True:
 
         if cancelable:
-            print("\n0. Cancelar y volver al menú")
+            print(
+                f"\n{cancelacion}. Cancelar y volver al menú"
+            )
 
         valor = input(mensaje).strip()
 
-        if cancelable and valor == "0":
+        if cancelable and valor == cancelacion:
             raise FormularioCancelado()
 
         if not valor and valor_anterior is not None:
@@ -37,4 +40,7 @@ def leer_validado(
 
         except DatosInvalidos as error:
             mostrar_error(error)
-            print("Por favor, inténtalo nuevamente.\n")
+
+            print(
+                "Por favor, inténtalo nuevamente.\n"
+            )
