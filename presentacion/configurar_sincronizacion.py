@@ -2,6 +2,7 @@
 import os
 import shutil
 from presentacion.entrada_segura import leer_contrasena as getpass
+from presentacion.mensajes import mostrar_error
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -133,19 +134,22 @@ def vincular_equipo(acceso, base, seguridad, carpeta):
         print("Ya puedes iniciar la aplicación.")
 
     except (
-        AccesoDenegado,
-        Almacenamiento,
-        Configuracion,
-        Conflicto,
-        DatosInvalidos,
-        ErrorHTTP,
-        OSError,
-        UnicodeError,
-    ):
-        print(
-            "No se pudo completar la vinculación. "
-            "Revisa la configuración y los permisos del equipo."
-        )
+            AccesoDenegado,
+            Almacenamiento,
+            Configuracion,
+            Conflicto,
+            DatosInvalidos,
+            ErrorHTTP,
+        ) as error:
+            mostrar_error(error)
+
+    except (OSError, UnicodeError):
+            mostrar_error(
+                Configuracion(
+                    "No se pudo leer o guardar la configuración privada. "
+                    "Revisa los permisos del equipo."
+                )
+            )
 
     finally:
         acceso.cerrar_sesion()

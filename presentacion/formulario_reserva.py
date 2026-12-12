@@ -1,5 +1,5 @@
 """Formulario por consola reutilizable mientras se integra la interfaz gráfica."""
-
+from presentacion.mensajes import mostrar_error
 from dominio.errores import Almacenamiento, Configuracion, Conflicto, DatosInvalidos
 from dominio.pago import Pago
 from dominio.reserva import PrecioActualizado, SalidaNoDisponible, SinCupos, SolicitudReserva
@@ -63,5 +63,10 @@ def registrar_reserva(clientes, reservas):
         print("La salida ya no está disponible. Selecciona otra.")
     except PrecioActualizado:
         print("El precio cambió. Consulta nuevamente antes de confirmar.")
-    except (DatosInvalidos, Almacenamiento, Configuracion, Conflicto):
-        print(AVISO_RESERVA)
+    except (
+        DatosInvalidos,
+        Almacenamiento,
+        Configuracion,
+        Conflicto,
+    ) as error:
+        mostrar_error(error)

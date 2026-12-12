@@ -1,9 +1,61 @@
+
+"""Entidades y validaciones de usuarios."""
+
 import re
 from dataclasses import dataclass
 from enum import Enum
 
-from dominio.datos_contacto import normalizar_correo, normalizar_nombre, normalizar_telefono
+from dominio.datos_contacto import (
+    normalizar_correo,
+    normalizar_nombre,
+    normalizar_telefono,
+)
 from dominio.errores import DatosInvalidos
+
+
+def normalizar_usuario(valor: str) -> str:
+    """Valida y normaliza el nombre de usuario."""
+
+    usuario = valor.strip().lower() if isinstance(valor, str) else ""
+
+    if not re.fullmatch(r"[a-z0-9_.-]{3,40}", usuario):
+        raise DatosInvalidos(
+            "El usuario debe tener entre 3 y 40 caracteres "
+            "y solo puede contener letras sin tilde, números, "
+            "puntos, guiones o guiones bajos."
+        )
+
+    return usuario
+
+
+def validar_contrasena(clave: str) -> bytes:
+    """Valida la contraseña antes de generar su hash."""
+
+    if (
+        not isinstance(clave, str)
+        or len(clave) < 8
+        or not any(c.isalpha() for c in clave)
+        or not any(c.isdigit() for c in clave)
+    ):
+        raise DatosInvalidos(
+            "La contraseña debe tener al menos ocho caracteres, "
+            "una letra y un número."
+        )
+
+    try:
+        datos = clave.encode("utf-8")
+
+    except UnicodeEncodeError as error:
+        raise DatosInvalidos(
+            "La contraseña contiene un carácter no válido."
+        ) from error
+
+    if len(datos) > 72:
+        raise DatosInvalidos(
+            "La contraseña supera el máximo de 72 bytes en UTF-8."
+        )
+
+    return datos
 
 
 class Rol(str, Enum):
@@ -31,12 +83,9 @@ class DatosCuenta:
     correo: str
 
     def normalizados(self):
-        if not all(isinstance(x, str) for x in (self.nombre_usuario, self.nombre, self.telefono, self.correo)):
-            raise DatosInvalidos("Completa los datos de la cuenta.")
-        usuario = self.nombre_usuario.strip().lower()
-        if not re.fullmatch(r"[a-z0-9_.-]{3,40}", usuario):
-            raise DatosInvalidos("Usa de 3 a 40 letras, números, puntos, guiones o guiones bajos para el usuario.")
-        nombre = normalizar_nombre(self.nombre)
-        telefono = normalizar_telefono(self.telefono)
-        correo = normalizar_correo(self.correo)
-        return DatosCuenta(usuario, nombre, telefono, correo)
+        return DatosCuenta(
+            normalizar_usuario(self.nombre_usuario),
+            normalizar_nombre(self.nombre),
+            normalizar_telefono(self.telefono),
+            normalizar_correo(self.correo),
+        )

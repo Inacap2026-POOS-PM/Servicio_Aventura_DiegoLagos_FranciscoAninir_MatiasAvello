@@ -21,6 +21,32 @@ MENSAJE = "No se pudo completar la operación. Inténtalo más tarde."
 INCIERTO = "No se pudo confirmar el resultado. Verifica el registro antes de repetir la operación."
 DENEGADO = "No se pudo autorizar la operación."
 
+MENSAJES_HTTP = {
+    400: "El servicio remoto rechazó la solicitud.",
+    401: "No se pudo autenticar la conexión remota.",
+    403: "No se pudo autorizar la operación.",
+    404: "El recurso solicitado no está disponible.",
+    408: "El servicio remoto excedió el tiempo de espera.",
+    409: "Existe un conflicto con la información remota.",
+    422: "El servicio remoto no pudo procesar la información.",
+    429: "Se realizaron demasiadas solicitudes. Inténtalo más tarde.",
+    500: "El servicio remoto presentó un problema interno.",
+    502: "El servicio remoto recibió una respuesta incorrecta.",
+    503: "El servicio remoto no está disponible temporalmente.",
+    504: "El servicio remoto tardó demasiado en responder.",
+}
+
+
+def mensaje_http(codigo, resultado_incierto=False):
+    """Devuelve un mensaje seguro según la respuesta HTTP."""
+
+    mensaje = MENSAJES_HTTP.get(codigo, MENSAJE)
+
+    if resultado_incierto:
+        return f"{mensaje} {INCIERTO}"
+
+    return mensaje
+
 
 def fallo_certificado(error):
     actual = error
@@ -31,6 +57,73 @@ def fallo_certificado(error):
         vistos.add(id(actual))
         actual = actual.__cause__ or actual.__context__
     return False
+
+
+MENSAJES_TRANSPORTE = {
+    httpx.ConnectTimeout: (
+        "Se agotó el tiempo para establecer la conexión."
+    ),
+    httpx.ReadTimeout: (
+        "El servicio remoto tardó demasiado en responder."
+    ),
+    httpx.WriteTimeout: (
+        "Se agotó el tiempo para enviar la información."
+    ),
+    httpx.PoolTimeout: (
+        "No hay conexiones disponibles temporalmente."
+    ),
+    httpx.ConnectError: (
+        "No se pudo establecer la conexión. "
+        "Revisa tu conexión a internet."
+    ),
+    httpx.ReadError: (
+        "Se interrumpió la recepción de información."
+    ),
+    httpx.WriteError: (
+        "Se interrumpió el envío de información."
+    ),
+    httpx.CloseError: (
+        "No se pudo cerrar correctamente la conexión."
+    ),
+    httpx.RemoteProtocolError: (
+        "El servicio remoto presentó un error de comunicación."
+    ),
+    httpx.LocalProtocolError: (
+        "No se pudo preparar correctamente la solicitud."
+    ),
+    httpx.TimeoutException: (
+        "Se agotó el tiempo de espera de la operación."
+    ),
+    httpx.NetworkError: (
+        "Se produjo un problema de conexión."
+    ),
+}
+
+
+def mensaje_transporte(error, resultado_incierto=False):
+    """Clasifica errores de transporte sin exponer datos sensibles."""
+
+    if fallo_certificado(error):
+        return (
+            "No se pudo verificar el certificado de seguridad. "
+            "Contacta al responsable del sistema."
+        )
+
+    mensaje = (
+        "No se pudo completar la comunicación "
+        "con el servicio remoto."
+    )
+
+    for tipo, descripcion in MENSAJES_TRANSPORTE.items():
+        if isinstance(error, tipo):
+            mensaje = descripcion
+            break
+
+    if resultado_incierto:
+        return f"{mensaje} {INCIERTO}"
+
+    return mensaje
+
 
 
 class ConexionSupabase:
@@ -56,29 +149,94 @@ class ConexionSupabase:
         ca = os.getenv("SUPABASE_SSLROOTCERT")
         return cls(os.getenv("SUPABASE_URL", ""), os.getenv("SUPABASE_PUBLISHABLE_KEY", ""), raiz / ca if ca else None)
 
+    
     def iniciar_sesion_remota(self, correo, clave):
-        """Credencial introducida una vez; la contraseña no se guarda ni registra."""
-        if not isinstance(correo, str) or not isinstance(clave, str) or not correo or not clave:
+        """Autentica sin almacenar ni registrar la contraseña."""
+
+        if (
+            not isinstance(correo, str)
+            or not isinstance(clave, str)
+            or not correo
+            or not clave
+        ):
             raise AccesoDenegado(DENEGADO)
+
         with self._cliente() as cliente:
             try:
-                respuesta = cliente.post(self.url + "/auth/v1/token",
-                    params={"grant_type": "password"}, headers={"apikey": self._clave},
-                    json={"email": correo, "password": clave})
-            except (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError):
-                raise ErrorHTTP(MENSAJE, temporal=True) from None
-            except httpx.TransportError:
-                raise ErrorHTTP(MENSAJE) from None
-        if respuesta.status_code != 200:
-            raise AccesoDenegado(DENEGADO)
+                respuesta = cliente.post(
+                    self.url + "/auth/v1/token",
+                    params={"grant_type": "password"},
+                    headers={"apikey": self._clave},
+                    json={"email": correo, "password": clave},
+                )
+
+            except (
+                httpx.TimeoutException,
+                httpx.NetworkError,
+                httpx.RemoteProtocolError,
+            ) as exc:
+
+                LOG.warning(
+                    "Fallo de autenticación remota | Tipo: %s",
+                    type(exc).__name__,
+                )
+
+                raise ErrorHTTP(
+                    mensaje_transporte(exc),
+                    temporal=not fallo_certificado(exc),
+                ) from None
+
+            except httpx.TransportError as exc:
+
+                LOG.warning(
+                    "Error de autenticación remota | Tipo: %s",
+                    type(exc).__name__,
+                )
+
+                raise ErrorHTTP(
+                    mensaje_transporte(exc)
+                ) from None
+
+        codigo = respuesta.status_code
+
+        if codigo != 200:
+
+            LOG.warning(
+                "Autenticación remota no completada | HTTP: %s",
+                codigo,
+            )
+
+            if codigo in {400, 401, 403}:
+                raise AccesoDenegado(DENEGADO)
+
+            raise ErrorHTTP(
+                mensaje_http(codigo),
+                codigo=codigo,
+                temporal=codigo in TEMPORALES,
+                espera_segundos=self._espera_servidor(respuesta),
+            )
+
         try:
             datos = respuesta.json()
         except ValueError:
-            raise ErrorHTTP(MENSAJE) from None
-        if not isinstance(datos, dict) or not isinstance(datos.get("refresh_token"), str) or not datos["refresh_token"]:
-            raise ErrorHTTP(MENSAJE)
+            raise ErrorHTTP(
+                "El servicio remoto devolvió una respuesta no válida."
+            ) from None
+
+        if (
+            not isinstance(datos, dict)
+            or not isinstance(datos.get("refresh_token"), str)
+            or not datos["refresh_token"]
+        ):
+            raise ErrorHTTP(
+                "No se pudo verificar la sesión remota."
+            )
+
         self._token(datos.get("access_token"))
+
         return datos
+
+    
 
     def _cliente(self):
         return httpx.Client(timeout=self.timeout, verify=self._tls,
@@ -143,30 +301,107 @@ class ConexionSupabase:
         # No se repiten escrituras hasta disponer de idempotencia en el servidor.
         return self._solicitar("POST", "rpc/" + self._nombre(funcion), token, datos=datos)
 
+    
     def renovar_sesion(self, refresh_token):
-        """Renueva una sesión de Supabase Auth una sola vez. No usa el login SQLite."""
-        if not isinstance(refresh_token, str) or not refresh_token or len(refresh_token) > 4096:
+        """Renueva la sesión remota sin repetir solicitudes automáticamente."""
+
+        if (
+            not isinstance(refresh_token, str)
+            or not refresh_token
+            or len(refresh_token) > 4096
+        ):
             raise AccesoDenegado(DENEGADO)
+
         with self._cliente() as cliente:
             try:
-                respuesta = cliente.post(self.url + "/auth/v1/token",
-                                         params={"grant_type": "refresh_token"},
-                                         headers={"apikey": self._clave},
-                                         json={"refresh_token": refresh_token})
-            except (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError):
-                raise ErrorHTTP(INCIERTO, resultado_incierto=True) from None
-            except httpx.TransportError:
-                raise ErrorHTTP(MENSAJE) from None
-        if respuesta.status_code != 200:
-            raise ErrorHTTP(DENEGADO, respuesta.status_code)
+                respuesta = cliente.post(
+                    self.url + "/auth/v1/token",
+                    params={"grant_type": "refresh_token"},
+                    headers={"apikey": self._clave},
+                    json={"refresh_token": refresh_token},
+                )
+
+            except (
+                httpx.TimeoutException,
+                httpx.NetworkError,
+                httpx.RemoteProtocolError,
+            ) as exc:
+
+                LOG.warning(
+                    "Fallo de renovación de sesión | Tipo: %s",
+                    type(exc).__name__,
+                )
+
+                certificado_invalido = fallo_certificado(exc)
+
+                raise ErrorHTTP(
+                    mensaje_transporte(
+                        exc,
+                        not certificado_invalido,
+                    ),
+                    temporal=not certificado_invalido,
+                    resultado_incierto=not certificado_invalido,
+                ) from None
+
+            except httpx.TransportError as exc:
+
+                LOG.warning(
+                    "Error de renovación de sesión | Tipo: %s",
+                    type(exc).__name__,
+                )
+
+                raise ErrorHTTP(
+                    mensaje_transporte(exc, True),
+                    resultado_incierto=True,
+                ) from None
+
+        codigo = respuesta.status_code
+
+        if codigo != 200:
+
+            LOG.warning(
+                "Renovación de sesión no completada | HTTP: %s",
+                codigo,
+            )
+
+            incierto = codigo not in {
+                400, 401, 403, 404, 409, 422, 429
+            }
+
+            raise ErrorHTTP(
+                DENEGADO if codigo in {400, 401, 403}
+                else mensaje_http(codigo, incierto),
+                codigo=codigo,
+                temporal=codigo in TEMPORALES,
+                resultado_incierto=incierto,
+                espera_segundos=self._espera_servidor(respuesta),
+            )
+
         try:
             datos = respuesta.json()
         except ValueError:
-            raise ErrorHTTP(INCIERTO, 200, resultado_incierto=True) from None
-        if not isinstance(datos, dict) or not isinstance(datos.get("refresh_token"), str) or not datos["refresh_token"]:
-            raise ErrorHTTP(INCIERTO, 200, resultado_incierto=True)
+            raise ErrorHTTP(
+                INCIERTO,
+                codigo=200,
+                resultado_incierto=True,
+            ) from None
+
+        if (
+            not isinstance(datos, dict)
+            or not isinstance(datos.get("refresh_token"), str)
+            or not datos["refresh_token"]
+        ):
+            raise ErrorHTTP(
+                INCIERTO,
+                codigo=200,
+                resultado_incierto=True,
+            )
+
         self._token(datos.get("access_token"))
+
         return datos
+
+    
 
     def _solicitar(self, metodo, ruta, token, parametros=None, datos=None, renovar_token=None):
         token = self._token(token)
@@ -180,16 +415,49 @@ class ConexionSupabase:
                     respuesta = cliente.request(metodo, self.url + "/rest/v1/" + ruta,
                         headers={"apikey": self._clave, "Authorization": f"Bearer {token}",
                                  "Accept": "application/json"}, params=parametros, json=datos)
-                except (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError) as exc:
+
+                
+                except (
+                    httpx.TimeoutException,
+                    httpx.NetworkError,
+                    httpx.RemoteProtocolError,
+                ) as exc:
+
                     if fallo_certificado(exc):
-                        raise ErrorHTTP(MENSAJE) from None
-                    LOG.warning("Fallo de red; intento=%s", intento)
+                        LOG.warning(
+                            "Fallo de verificación del certificado TLS."
+                        )
+
+                        raise ErrorHTTP(
+                            mensaje_transporte(exc)
+                        ) from None
+
+                    LOG.warning(
+                        "Fallo de transporte | Tipo: %s | Intento: %s",
+                        type(exc).__name__,
+                        intento,
+                    )
+
                     if intento == max_intentos:
-                        raise ErrorHTTP(MENSAJE if lectura else INCIERTO,
-                                        temporal=True, resultado_incierto=not lectura) from None
-                except httpx.TransportError:
-                    raise ErrorHTTP(MENSAJE if lectura else INCIERTO,
-                                    resultado_incierto=not lectura) from None
+                        raise ErrorHTTP(
+                            mensaje_transporte(exc, not lectura),
+                            temporal=True,
+                            resultado_incierto=not lectura,
+                        ) from None
+
+                except httpx.TransportError as exc:
+
+                    LOG.warning(
+                        "Error de transporte | Tipo: %s",
+                        type(exc).__name__,
+                    )
+
+                    raise ErrorHTTP(
+                        mensaje_transporte(exc, not lectura),
+                        resultado_incierto=not lectura,
+                    ) from None
+
+                
                 else:
                     codigo = respuesta.status_code
                     if codigo in EXITO:
@@ -232,7 +500,7 @@ class ConexionSupabase:
                     temporal = codigo in TEMPORALES
                     if not temporal or intento == max_intentos:
                         incierto = not lectura and codigo not in {400, 401, 403, 404, 409, 422, 429}
-                        mensaje = DENEGADO if codigo in {401, 403} else INCIERTO if incierto else MENSAJE
+                        mensaje = mensaje_http(codigo, incierto)
                         raise ErrorHTTP(mensaje, codigo, temporal, incierto,
                                         self._espera_servidor(respuesta))
                 demora = self._demora(respuesta, intento)

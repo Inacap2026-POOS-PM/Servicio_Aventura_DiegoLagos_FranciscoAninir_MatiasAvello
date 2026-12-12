@@ -5,7 +5,7 @@ from pathlib import Path
 
 from dominio.errores import Almacenamiento, Configuracion, Conflicto, DatosInvalidos, ErrorHTTP
 from infraestructura.registro_tecnico import configurar_registros
-
+from presentacion.mensajes import mostrar_error
 
 def iniciar(carpeta, configurar=False, vincular=False):
 
@@ -136,7 +136,7 @@ def ejecutar_aplicacion():
 
     except (Almacenamiento, Configuracion, Conflicto, DatosInvalidos, ErrorHTTP) as error:
 
-        print(error)
+        mostrar_error(error)
         return 1
 
     except (EOFError, KeyboardInterrupt):
