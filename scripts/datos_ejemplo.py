@@ -1,17 +1,14 @@
 
 """Generación segura e idempotente de datos de prueba."""
 
+import json
+
 from datetime import date, timedelta
 from pathlib import Path
 
 from aplicacion.servicio_acceso import ServicioAcceso
 from aplicacion.servicio_usuarios import ServicioUsuarios
 
-from dominio.datos_contacto import (
-    normalizar_nombre,
-    normalizar_telefono,
-    normalizar_correo,
-)
 from dominio.errores import (
     AccesoDenegado,
     Almacenamiento,
@@ -19,6 +16,7 @@ from dominio.errores import (
     Conflicto,
     DatosInvalidos,
 )
+from dominio.guia import DIAS_SEMANA, Guia
 from dominio.usuario import Rol
 
 from infraestructura.registro_tecnico import configurar_registros
@@ -91,27 +89,29 @@ def crear_destinos(con, repositorio):
 def crear_guia(con, repositorio, seguridad):
     """Registra un guía ficticio con sus datos protegidos."""
 
-    nombre = normalizar_nombre(
-        "Guía de Ejemplo"
-    )
-
-    telefono = normalizar_telefono(
-        "+56900000000"
-    )
-
-    correo = normalizar_correo(
-        "guia@example.invalid"
-    )
+    guia = Guia(
+        nombre="Guía de Ejemplo",
+        telefono="+56900000000",
+        correo="guia@example.invalid",
+        dias_habilitados=DIAS_SEMANA,
+    ).normalizado()
 
     return repositorio.guias.insertar(
         con,
         {
-            "nombre_cif": seguridad.cifrar(nombre),
-            "telefono_cif": seguridad.cifrar(telefono),
-            "correo_cif": seguridad.cifrar(correo),
-            "dias_habilitados": (
-                '["lunes","martes","miércoles","jueves",'
-                '"viernes","sábado","domingo"]'
+            "nombre_cif": seguridad.cifrar(
+                guia.nombre
+            ),
+            "telefono_cif": seguridad.cifrar(
+                guia.telefono
+            ),
+            "correo_cif": seguridad.cifrar(
+                guia.correo
+            ),
+            "dias_habilitados": json.dumps(
+                guia.dias_habilitados,
+                ensure_ascii=False,
+                separators=(",", ":"),
             ),
         },
     )
@@ -136,6 +136,7 @@ def crear_paquete(con, repositorio, destinos):
         destinos,
         start=1,
     ):
+
         repositorio.recorrido.insertar(
             con,
             {
@@ -397,7 +398,9 @@ def main():
                 )
             )
 
-            print("Por favor, inténtalo nuevamente.")
+            print(
+                "Por favor, inténtalo nuevamente."
+            )
 
         creados, salidas = generar_datos(
             base,
@@ -406,11 +409,13 @@ def main():
         )
 
         if creados:
+
             print(
                 "\nDatos de ejemplo creados correctamente."
             )
 
         else:
+
             print(
                 "\nLos datos de ejemplo ya existen."
             )

@@ -79,16 +79,18 @@ classDiagram
         +normalizado() Cliente
     }
 
+    
     class Guia {
-        <<pendiente>>
-        -id_guia: int
-        -nombre: str
-        -telefono: str
-        -correo: str
-        -dias_habilitados: list
+        +nombre: str
+        +telefono: str
+        +correo: str
+        +dias_habilitados: tuple
+        +id_guia: int
         +tipo() str
-        +esta_libre(inicio, fin) bool
+        +normalizado() Guia
+        +esta_libre(inicio, fin, ocupaciones) bool
     }
+
 
     class Destino {
         <<pendiente>>
@@ -217,7 +219,7 @@ classDiagram
     note for SolicitudReserva "Movilizacion opcional. Codigo unico por solicitud."
     note for Cotizacion "total_clp es una propiedad calculada"
     note for Reserva "total_clp es una propiedad calculada"
-    note for Guia "Clase pendiente de integracion con el catalogo"
+    note for Guia "Valida contacto, dias habilitados y solapamiento de fechas"
 ```
 
 ### Relaciones principales
