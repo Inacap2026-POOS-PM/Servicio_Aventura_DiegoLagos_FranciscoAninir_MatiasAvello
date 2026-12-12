@@ -353,8 +353,14 @@ def registrar_reserva(clientes, reservas):
             )
 
             print(
-                "Con la aplicación abierta, "
-                "se enviará cuando vuelva la conexión."
+                "La solicitud se procesará automáticamente "
+                "cuando el servicio de sincronización "
+                "esté disponible."
+            )
+
+            print(
+                "Mantén la aplicación abierta y consulta "
+                "la opción 4 para conocer su estado."
             )
 
             return
