@@ -1,6 +1,7 @@
 
 """Una instalación por proyecto: envío idempotente y confirmación remota."""
 
+import hashlib
 import json
 import logging
 import threading
@@ -21,13 +22,18 @@ from infraestructura.repositorio_sincronizacion import RepositorioSincronizacion
 
 LOG = logging.getLogger(__name__)
 
+INTERVALO_CICLO = 30
+INTERVALO_CATALOGO = 300
+
 
 class SincronizadorSupabase:
+
     def __init__(self, base, seguridad, remoto, reloj=time.time):
         self.base, self.seguridad, self.remoto = base, seguridad, remoto
         self.reloj = reloj
         self.repo = RepositorioSincronizacion(base)
         self.repo.inicializar()
+
         self._token = None
         self._vence = 0
         self._lock = threading.Lock()
@@ -36,6 +42,10 @@ class SincronizadorSupabase:
         self._proximo = 0
         self._fallos = 0
         self._estado = ("sin_vincular", None)
+
+        self._ultima_huella = None
+        self._ultimo_envio_catalogo = None
+        self._recuperacion_401 = None
 
     @property
     def estado(self):
@@ -51,15 +61,27 @@ class SincronizadorSupabase:
     def _guardar_tokens(self, datos):
         refresh = datos.get("refresh_token")
         token = datos.get("access_token")
+
         self.remoto._token(token)
 
-        if not isinstance(refresh, str) or not refresh or len(refresh) > 4096:
-            raise AccesoDenegado("Vuelve a vincular la sincronización.")
+        if (
+            not isinstance(refresh, str)
+            or not refresh
+            or len(refresh) > 4096
+        ):
+            raise AccesoDenegado(
+                "Vuelve a vincular la sincronización."
+            )
 
         duracion = datos.get("expires_in", 300)
 
-        if type(duracion) is not int or not 1 <= duracion <= 86400:
-            raise AccesoDenegado("Vuelve a vincular la sincronización.")
+        if (
+            type(duracion) is not int
+            or not 1 <= duracion <= 86400
+        ):
+            raise AccesoDenegado(
+                "Vuelve a vincular la sincronización."
+            )
 
         with self.base.transaccion() as con:
             self.repo.guardar_credencial(
@@ -68,7 +90,11 @@ class SincronizadorSupabase:
                 self.seguridad.cifrar(refresh),
             )
 
-        self._token, self._vence = token, self.reloj() + max(1, duracion - 60)
+        self._token = token
+
+        self._vence = (
+            self.reloj() + max(1, duracion - 60)
+        )
 
     def vincular(self, correo, clave):
         """Solo debe invocarse tras autorizar al superadministrador local."""
@@ -77,7 +103,10 @@ class SincronizadorSupabase:
             with self.base.transaccion(False) as con:
                 cfg = dict(self.repo.configuracion(con))
 
-                if cfg["proyecto"] and cfg["proyecto"] != self.remoto.url:
+                if (
+                    cfg["proyecto"]
+                    and cfg["proyecto"] != self.remoto.url
+                ):
                     raise Configuracion(
                         "Esta base ya pertenece a otro proyecto. "
                         "No cambies su configuración."
@@ -91,7 +120,10 @@ class SincronizadorSupabase:
                         "Necesita una migración antes de activar este modo."
                     )
 
-            tokens = self.remoto.iniciar_sesion_remota(correo, clave)
+            tokens = self.remoto.iniciar_sesion_remota(
+                correo,
+                clave,
+            )
 
             resultado = self.remoto.ejecutar_rpc(
                 "av_vincular_equipo",
@@ -104,25 +136,42 @@ class SincronizadorSupabase:
                 or resultado.get("vinculado") is not True
                 or resultado.get("origen") != cfg["origen"]
             ):
-                raise Configuracion("No se pudo vincular el proyecto.")
+                raise Configuracion(
+                    "No se pudo vincular el proyecto."
+                )
 
             self._guardar_tokens(tokens)
-            self._proximo = self._fallos = 0
+
+            self._proximo = 0
+            self._fallos = 0
+            self._ultima_huella = None
+            self._ultimo_envio_catalogo = None
+            self._recuperacion_401 = None
+
             self._actualizar_estado("listo")
 
     def _acceso_remoto(self, cfg):
+
         if cfg["proyecto"] != self.remoto.url:
             raise Configuracion(
                 "La configuración no corresponde a esta instalación."
             )
 
-        if self._token is None or self.reloj() >= self._vence:
-            refresh = self.seguridad.descifrar(cfg["refresh_cif"])
+        if (
+            self._token is None
+            or self.reloj() >= self._vence
+        ):
+            refresh = self.seguridad.descifrar(
+                cfg["refresh_cif"]
+            )
 
             try:
-                tokens = self.remoto.renovar_sesion(refresh)
+                tokens = self.remoto.renovar_sesion(
+                    refresh
+                )
 
             except ErrorHTTP as exc:
+
                 if exc.codigo in {400, 401, 403}:
                     raise AccesoDenegado(
                         "Vuelve a vincular la sincronización."
@@ -136,6 +185,7 @@ class SincronizadorSupabase:
 
     @staticmethod
     def _json(texto):
+
         try:
             valor = json.loads(texto)
 
@@ -151,7 +201,45 @@ class SincronizadorSupabase:
 
         return valor
 
+    @staticmethod
+    def _huella_catalogo(catalogo):
+        """Identifica la instantánea local sin guardar ni registrar sus datos."""
+
+        try:
+            contenido = json.dumps(
+                catalogo,
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=True,
+                allow_nan=False,
+            )
+
+        except (TypeError, ValueError) as exc:
+            raise DatosInvalidos(
+                "No se pudo preparar el catálogo para sincronizar."
+            ) from exc
+
+        return hashlib.sha256(
+            contenido.encode("utf-8")
+        ).digest()
+
+    def _requiere_envio_catalogo(self, huella, forzar):
+        """Determina si es necesario enviar nuevamente el catálogo."""
+
+        ultimo = self._ultimo_envio_catalogo
+        ahora = self.reloj()
+
+        return (
+            forzar
+            or self.estado != "al_dia"
+            or huella != self._ultima_huella
+            or ultimo is None
+            or ahora < ultimo
+            or ahora - ultimo >= INTERVALO_CATALOGO
+        )
+
     def _aplicar(self, solicitud, respuesta):
+
         if (
             not isinstance(respuesta, dict)
             or respuesta.get("codigo") != solicitud["codigo"]
@@ -162,12 +250,16 @@ class SincronizadorSupabase:
 
         estado = respuesta.get("estado")
 
-        if estado not in {"confirmada", "requiere_revision"}:
+        if estado not in {
+            "confirmada",
+            "requiere_revision",
+        }:
             raise DatosInvalidos(
                 "No se pudo verificar el resultado de la operación."
             )
 
         with self.base.transaccion() as con:
+
             pendiente = self.repo.solicitud(
                 con,
                 solicitud["codigo"],
@@ -182,6 +274,7 @@ class SincronizadorSupabase:
                 return
 
             if estado == "confirmada":
+
                 reserva = respuesta.get("reserva")
                 pago = respuesta.get("pago")
 
@@ -193,7 +286,8 @@ class SincronizadorSupabase:
                         "No se pudo verificar el resultado de la operación."
                     )
 
-                reserva, pago = dict(reserva), dict(pago)
+                reserva = dict(reserva)
+                pago = dict(pago)
 
                 esperados = {
                     "codigo": solicitud["codigo"],
@@ -231,39 +325,62 @@ class SincronizadorSupabase:
                     )
 
                 for datos in (reserva, pago):
+
                     try:
-                        fecha = datetime.fromisoformat(datos["fecha"])
+                        fecha = datetime.fromisoformat(
+                            datos["fecha"]
+                        )
 
                         if fecha.tzinfo is None:
-                            raise ValueError("Fecha sin zona")
+                            raise ValueError(
+                                "Fecha sin zona"
+                            )
 
                         datos["fecha"] = fecha.astimezone(
                             timezone.utc
                         ).strftime("%Y-%m-%d %H:%M:%S")
 
-                    except (KeyError, TypeError, ValueError) as exc:
+                    except (
+                        KeyError,
+                        TypeError,
+                        ValueError,
+                    ) as exc:
+
                         raise DatosInvalidos(
                             "No se pudo verificar el resultado de la operación."
                         ) from exc
 
-                RepositorioReservas.reservas.insertar(con, reserva)
-                RepositorioReservas.pagos.insertar(con, pago)
+                RepositorioReservas.reservas.insertar(
+                    con,
+                    reserva,
+                )
+
+                RepositorioReservas.pagos.insertar(
+                    con,
+                    pago,
+                )
 
             self.repo.finalizar(
                 con,
                 solicitud["codigo"],
                 estado,
-                self.seguridad.cifrar(json.dumps(respuesta)),
+                self.seguridad.cifrar(
+                    json.dumps(respuesta)
+                ),
             )
 
     def sincronizar(self, forzar=False):
+
         # Nunca mantener una transacción SQLite abierta
         # durante una petición HTTP.
 
         if not self._lock.acquire(blocking=False):
             return False
 
+        operacion_remota = None
+
         try:
+
             if (
                 self.estado == "requiere_vinculacion"
                 or (
@@ -274,10 +391,16 @@ class SincronizadorSupabase:
                 return False
 
             with self.base.transaccion(False) as con:
-                cfg = dict(self.repo.configuracion(con))
+
+                cfg = dict(
+                    self.repo.configuracion(con)
+                )
 
                 if not cfg["vinculada"]:
-                    self._actualizar_estado("sin_vincular")
+                    self._actualizar_estado(
+                        "sin_vincular"
+                    )
+
                     return False
 
                 catalogo = self.repo.catalogo(con)
@@ -286,30 +409,76 @@ class SincronizadorSupabase:
                     dict(fila)
                     for fila in self.repo.pendientes(
                         con,
-                        int(self.reloj()) if not forzar else 2**62,
+                        int(self.reloj())
+                        if not forzar
+                        else 2**62,
                     )
                 ]
 
-            token = self._acceso_remoto(cfg)
+            huella = self._huella_catalogo(catalogo)
 
-            ok = self.remoto.ejecutar_rpc(
-                "av_sincronizar_catalogo",
-                token,
-                {
-                    "p_origen": cfg["origen"],
-                    "p_datos": catalogo,
-                },
+            enviar_catalogo = (
+                self._requiere_envio_catalogo(
+                    huella,
+                    forzar,
+                )
             )
 
-            if (
-                not isinstance(ok, dict)
-                or ok.get("actualizado") is not True
-            ):
-                raise DatosInvalidos(
-                    "No se pudo comprobar la sincronización."
+            if not enviar_catalogo and not pendientes:
+
+                # No se realizó una petición remota.
+                # Se conserva el estado de la última
+                # comunicación real con Supabase.
+
+                self._proximo = (
+                    self.reloj() + INTERVALO_CICLO
                 )
 
+                return True
+
+            token = self._acceso_remoto(cfg)
+
+            if enviar_catalogo:
+
+                operacion_remota = (
+                    "catalogo",
+                    None,
+                )
+
+                ok = self.remoto.ejecutar_rpc(
+                    "av_sincronizar_catalogo",
+                    token,
+                    {
+                        "p_origen": cfg["origen"],
+                        "p_datos": catalogo,
+                    },
+                )
+
+                if (
+                    not isinstance(ok, dict)
+                    or ok.get("actualizado") is not True
+                ):
+                    raise DatosInvalidos(
+                        "No se pudo comprobar la sincronización."
+                    )
+
+                # Solo recordar la versión enviada
+                # cuando Supabase confirma su recepción.
+
+                self._ultima_huella = huella
+
+                self._ultimo_envio_catalogo = (
+                    self.reloj()
+                )
+
+                if (
+                    self._recuperacion_401
+                    == operacion_remota
+                ):
+                    self._recuperacion_401 = None
+
             for fila in pendientes:
+
                 solicitud = self._json(
                     self.seguridad.descifrar(
                         fila["solicitud_cif"]
@@ -317,11 +486,17 @@ class SincronizadorSupabase:
                 )
 
                 with self.base.transaccion() as con:
+
                     self.repo.aplazar(
                         con,
                         fila["codigo"],
                         int(self.reloj()) + 30,
                     )
+
+                operacion_remota = (
+                    "reserva",
+                    fila["codigo"],
+                )
 
                 respuesta = self.remoto.ejecutar_rpc(
                     "av_confirmar_reserva",
@@ -332,28 +507,81 @@ class SincronizadorSupabase:
                     },
                 )
 
-                self._aplicar(solicitud, respuesta)
+                self._aplicar(
+                    solicitud,
+                    respuesta,
+                )
+
+                if (
+                    self._recuperacion_401
+                    == operacion_remota
+                ):
+                    self._recuperacion_401 = None
 
             self._fallos = 0
-            self._proximo = self.reloj() + 30
-            self._actualizar_estado("al_dia")
+
+            self._proximo = (
+                self.reloj() + INTERVALO_CICLO
+            )
+
+            if self._recuperacion_401 is None:
+                self._actualizar_estado("al_dia")
 
             return True
 
         except ErrorHTTP as exc:
+
             if exc.codigo == 401:
+
                 self._token = None
+                self._vence = 0
+
+                if self._recuperacion_401 is None:
+
+                    # Permitir una recuperación automática,
+                    # sin repetir la escritura inmediatamente.
+
+                    self._recuperacion_401 = (
+                        operacion_remota
+                        or ("sesion", None)
+                    )
+
+                    self._actualizar_estado(
+                        "pendiente",
+                        "La sesión remota necesita renovarse. "
+                        "Se intentará recuperar automáticamente.",
+                    )
+
+                    self._proximo = (
+                        self.reloj()
+                        + max(
+                            INTERVALO_CICLO,
+                            exc.espera_segundos or 0,
+                        )
+                    )
+
+                    LOG.warning(
+                        "HTTP 401: se programó una renovación de sesión."
+                    )
+
+                    return False
 
             if exc.codigo in {401, 403}:
+
                 estado = "requiere_vinculacion"
 
             elif exc.temporal or exc.resultado_incierto:
+
                 estado = "pendiente"
 
             else:
+
                 estado = "revisar_configuracion"
 
-            self._actualizar_estado(estado, str(exc))
+            self._actualizar_estado(
+                estado,
+                str(exc),
+            )
 
             LOG.warning(
                 "Sincronización no completada | HTTP: %s | Estado: %s",
@@ -368,14 +596,18 @@ class SincronizadorSupabase:
                 30 * 2 ** min(self._fallos - 1, 4),
             )
 
-            self._proximo = self.reloj() + max(
-                demora,
-                exc.espera_segundos or 0,
+            self._proximo = (
+                self.reloj()
+                + max(
+                    demora,
+                    exc.espera_segundos or 0,
+                )
             )
 
             return False
 
         except AccesoDenegado as exc:
+
             self._actualizar_estado(
                 "requiere_vinculacion",
                 str(exc),
@@ -412,7 +644,11 @@ class SincronizadorSupabase:
             self._lock.release()
 
     def iniciar(self):
-        if self._hilo is not None and self._hilo.is_alive():
+
+        if (
+            self._hilo is not None
+            and self._hilo.is_alive()
+        ):
             return
 
         self._parar.clear()
@@ -426,12 +662,17 @@ class SincronizadorSupabase:
         self._hilo.start()
 
     def _trabajar(self):
+
         while not self._parar.is_set():
+
             self.sincronizar()
+
             self._parar.wait(5)
 
     def detener(self):
+
         self._parar.set()
 
         if self._hilo is not None:
+
             self._hilo.join(timeout=1)
