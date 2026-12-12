@@ -85,7 +85,7 @@ def vincular_equipo(acceso, base, seguridad, carpeta):
             "Correo de sincronización: "
         ).strip()
 
-        contraseña = getpass(
+        clave_remota = getpass(
             "Contraseña de sincronización: "
         )
 
@@ -123,9 +123,9 @@ def vincular_equipo(acceso, base, seguridad, carpeta):
             )
 
             try:
-                sincronizador.vincular(correo, contraseña)
+                sincronizador.vincular(correo, clave_remota)
             finally:
-                contraseña = None
+                clave_remota = None
 
             os.replace(archivo, ruta)
 

@@ -25,8 +25,9 @@ def normalizar_rut(valor: str) -> str:
     )
 
     coincidencia = re.fullmatch(
-        r"([0-9]{1,8}|[0-9]{1,2}(?:\.[0-9]{3}){1,2})-([0-9K])",
+        r"(\d{1,8}|\d{1,2}(?:\.\d{3}){1,2})-([\dK])",
         texto,
+        flags=re.ASCII,
     )
 
     if coincidencia is None:

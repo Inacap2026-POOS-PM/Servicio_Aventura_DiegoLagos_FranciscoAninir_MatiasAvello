@@ -171,7 +171,7 @@ class Seguridad:
                 hash_guardado.encode("ascii"),
             )
 
-        except (ValueError, UnicodeError) as error:
+        except ValueError as error:
             raise Configuracion(
                 "No se pudo verificar el acceso. "
                 "Solicita ayuda al responsable."

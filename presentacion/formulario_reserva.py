@@ -41,6 +41,8 @@ OPCIONES_MOVILIZACION = {
     "": None,
 }
 
+OTRA_SALIDA = "Selecciona otra salida.\n"
+
 AVISO_RESERVA = (
     "No se pudo completar la operación. "
     "Revisa los datos e inténtalo nuevamente."
@@ -120,92 +122,47 @@ def leer_cliente(clientes):
         )
 
 
+def _consultar_disponibilidad(reservas, salida):
+    try:
+        return reservas.cotizar(salida, 1)
+    except (SalidaNoDisponible, SinCupos) as error:
+        mostrar_error(error)
+        print(OTRA_SALIDA)
+        return None
+
+
+def _leer_cantidad_cotizada(reservas, salida, disponibilidad):
+    while disponibilidad is not None:
+        print("Cupos disponibles según el registro local: "
+              f"{disponibilidad.cupos_disponibles}")
+        cantidad = leer_entero("Cantidad de cupos: ")
+        try:
+            return reservas.cotizar(salida, cantidad)
+        except SinCupos as error:
+            mostrar_error(error)
+            disponibilidad = _consultar_disponibilidad(reservas, salida)
+            if disponibilidad is not None:
+                print("Reduce la cantidad de cupos e inténtalo nuevamente.\n")
+        except SalidaNoDisponible as error:
+            mostrar_error(error)
+            print(OTRA_SALIDA)
+            return None
+        except DatosInvalidos as error:
+            mostrar_error(error)
+            print("Por favor, inténtalo nuevamente.\n")
+    return None
+
+
 def leer_cotizacion(reservas):
     """Selecciona una salida disponible y una cantidad válida."""
-
     while True:
-
-        salida = leer_entero(
-            "ID de la salida elegida: "
-        )
-
-        try:
-            disponibilidad = reservas.cotizar(
-                salida,
-                1,
-            )
-
-        except (SalidaNoDisponible, SinCupos) as error:
-            mostrar_error(error)
-
-            print(
-                "Selecciona otra salida.\n"
-            )
-
+        salida = leer_entero("ID de la salida elegida: ")
+        disponibilidad = _consultar_disponibilidad(reservas, salida)
+        if disponibilidad is None:
             continue
-
-        while True:
-
-            print(
-                "Cupos disponibles según el registro local: "
-                f"{disponibilidad.cupos_disponibles}"
-            )
-
-            cantidad = leer_entero(
-                "Cantidad de cupos: "
-            )
-
-            try:
-                return reservas.cotizar(
-                    salida,
-                    cantidad,
-                )
-
-            except SinCupos as error:
-
-                mostrar_error(error)
-
-                try:
-                    disponibilidad = reservas.cotizar(
-                        salida,
-                        1,
-                    )
-
-                except (
-                    SinCupos,
-                    SalidaNoDisponible,
-                ) as error_disponibilidad:
-
-                    mostrar_error(error_disponibilidad)
-
-                    print(
-                        "Selecciona otra salida.\n"
-                    )
-
-                    break
-
-                print(
-                    "Reduce la cantidad de cupos "
-                    "e inténtalo nuevamente.\n"
-                )
-
-            except SalidaNoDisponible as error:
-
-                mostrar_error(error)
-
-                print(
-                    "Selecciona otra salida.\n"
-                )
-
-                break
-
-            except DatosInvalidos as error:
-
-                mostrar_error(error)
-
-                print(
-                    "Por favor, inténtalo nuevamente.\n"
-                )
+        cotizacion = _leer_cantidad_cotizada(reservas, salida, disponibilidad)
+        if cotizacion is not None:
+            return cotizacion
 
 
 def leer_pago(total_clp):

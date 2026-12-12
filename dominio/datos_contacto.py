@@ -41,10 +41,10 @@ def normalizar_telefono(valor: str) -> str:
         valor.strip() if isinstance(valor, str) else "",
     )
 
-    if re.fullmatch(r"[2-9][0-9]{8}", telefono):
+    if re.fullmatch(r"[2-9]\d{8}", telefono, flags=re.ASCII):
         telefono = "+56" + telefono
 
-    if not re.fullmatch(r"\+56[2-9][0-9]{8}", telefono):
+    if not re.fullmatch(r"\+56[2-9]\d{8}", telefono, flags=re.ASCII):
         raise DatosInvalidos(
             "Ingresa un teléfono chileno de nueve dígitos, "
             "por ejemplo +56912345678."

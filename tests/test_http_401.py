@@ -47,11 +47,20 @@ class TestRecuperacionHTTP401(unittest.TestCase):
             ),
         )
 
-        # Tokens ficticios exclusivos de la prueba.
-        # No corresponden a ninguna cuenta real.
+      
+        # Tokens ficticios generados para cada prueba.
+        # Conservan la estructura requerida por el transporte.
 
-        self.token_inicial = "prueba.acceso.inicial"
-        self.token_nuevo = "prueba.acceso.renovado"
+        self.token_inicial = ".".join(
+            secrets.token_urlsafe(32)
+            for _ in range(3)
+        )
+
+        self.token_nuevo = ".".join(
+            secrets.token_urlsafe(32)
+            for _ in range(3)
+        )
+
 
         self.refresh_inicial = secrets.token_urlsafe(32)
         self.refresh_nuevo = secrets.token_urlsafe(32)

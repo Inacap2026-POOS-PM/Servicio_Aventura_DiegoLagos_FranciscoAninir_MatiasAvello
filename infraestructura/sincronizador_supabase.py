@@ -25,12 +25,18 @@ LOG = logging.getLogger(__name__)
 INTERVALO_CICLO = 30
 INTERVALO_CATALOGO = 300
 
+VOLVER_A_VINCULAR = "Vuelve a vincular la sincronización."
+RESULTADO_INVALIDO = "No se pudo verificar el resultado de la operación."
+
 
 class SincronizadorSupabase:
 
     def __init__(self, base, seguridad, remoto, reloj=time.time):
-        self.base, self.seguridad, self.remoto = base, seguridad, remoto
+        self.base = base
+        self.seguridad = seguridad
+        self.remoto = remoto
         self.reloj = reloj
+
         self.repo = RepositorioSincronizacion(base)
         self.repo.inicializar()
 
@@ -69,9 +75,7 @@ class SincronizadorSupabase:
             or not refresh
             or len(refresh) > 4096
         ):
-            raise AccesoDenegado(
-                "Vuelve a vincular la sincronización."
-            )
+            raise AccesoDenegado(VOLVER_A_VINCULAR)
 
         duracion = datos.get("expires_in", 300)
 
@@ -79,9 +83,7 @@ class SincronizadorSupabase:
             type(duracion) is not int
             or not 1 <= duracion <= 86400
         ):
-            raise AccesoDenegado(
-                "Vuelve a vincular la sincronización."
-            )
+            raise AccesoDenegado(VOLVER_A_VINCULAR)
 
         with self.base.transaccion() as con:
             self.repo.guardar_credencial(
@@ -100,8 +102,12 @@ class SincronizadorSupabase:
         """Solo debe invocarse tras autorizar al superadministrador local."""
 
         with self._lock:
+
             with self.base.transaccion(False) as con:
-                cfg = dict(self.repo.configuracion(con))
+
+                cfg = dict(
+                    self.repo.configuracion(con)
+                )
 
                 if (
                     cfg["proyecto"]
@@ -115,6 +121,7 @@ class SincronizadorSupabase:
                 if not cfg["vinculada"] and con.execute(
                     "SELECT 1 FROM reserva LIMIT 1"
                 ).fetchone():
+
                     raise Configuracion(
                         "La base tiene ventas previas. "
                         "Necesita una migración antes de activar este modo."
@@ -174,7 +181,7 @@ class SincronizadorSupabase:
 
                 if exc.codigo in {400, 401, 403}:
                     raise AccesoDenegado(
-                        "Vuelve a vincular la sincronización."
+                        VOLVER_A_VINCULAR
                     ) from None
 
                 raise
@@ -190,11 +197,13 @@ class SincronizadorSupabase:
             valor = json.loads(texto)
 
         except (json.JSONDecodeError, TypeError) as exc:
+
             raise DatosInvalidos(
                 "No se pudo leer la operación pendiente."
             ) from exc
 
         if not isinstance(valor, dict):
+
             raise DatosInvalidos(
                 "No se pudo leer la operación pendiente."
             )
@@ -203,7 +212,7 @@ class SincronizadorSupabase:
 
     @staticmethod
     def _huella_catalogo(catalogo):
-        """Identifica la instantánea local sin guardar ni registrar sus datos."""
+        """Identifica la instantánea local sin registrar sus datos."""
 
         try:
             contenido = json.dumps(
@@ -215,6 +224,7 @@ class SincronizadorSupabase:
             )
 
         except (TypeError, ValueError) as exc:
+
             raise DatosInvalidos(
                 "No se pudo preparar el catálogo para sincronizar."
             ) from exc
@@ -224,7 +234,7 @@ class SincronizadorSupabase:
         ).digest()
 
     def _requiere_envio_catalogo(self, huella, forzar):
-        """Determina si es necesario enviar nuevamente el catálogo."""
+        """Determina si corresponde enviar nuevamente el catálogo."""
 
         ultimo = self._ultimo_envio_catalogo
         ahora = self.reloj()
@@ -238,15 +248,14 @@ class SincronizadorSupabase:
             or ahora - ultimo >= INTERVALO_CATALOGO
         )
 
-    def _aplicar(self, solicitud, respuesta):
+    @staticmethod
+    def _validar_respuesta(solicitud, respuesta):
 
         if (
             not isinstance(respuesta, dict)
             or respuesta.get("codigo") != solicitud["codigo"]
         ):
-            raise DatosInvalidos(
-                "No se pudo verificar el resultado de la operación."
-            )
+            raise DatosInvalidos(RESULTADO_INVALIDO)
 
         estado = respuesta.get("estado")
 
@@ -254,9 +263,87 @@ class SincronizadorSupabase:
             "confirmada",
             "requiere_revision",
         }:
-            raise DatosInvalidos(
-                "No se pudo verificar el resultado de la operación."
+            raise DatosInvalidos(RESULTADO_INVALIDO)
+
+        return estado
+
+    @staticmethod
+    def _normalizar_fecha(datos):
+
+        try:
+            fecha = datetime.fromisoformat(
+                datos["fecha"]
             )
+
+            if fecha.tzinfo is None:
+                raise ValueError("Fecha sin zona")
+
+            datos["fecha"] = fecha.astimezone(
+                timezone.utc
+            ).strftime("%Y-%m-%d %H:%M:%S")
+
+        except (KeyError, TypeError, ValueError) as exc:
+
+            raise DatosInvalidos(
+                RESULTADO_INVALIDO
+            ) from exc
+
+    def _validar_confirmacion(self, solicitud, respuesta):
+
+        reserva = respuesta.get("reserva")
+        pago = respuesta.get("pago")
+
+        if (
+            not isinstance(reserva, dict)
+            or not isinstance(pago, dict)
+        ):
+            raise DatosInvalidos(RESULTADO_INVALIDO)
+
+        reserva = dict(reserva)
+        pago = dict(pago)
+
+        esperados = {
+            "codigo": solicitud["codigo"],
+            "id_salida": solicitud["id_salida"],
+            "id_cliente": solicitud["id_cliente"],
+            "id_vendedor": solicitud["id_vendedor"],
+            "cantidad_inicial": solicitud["cantidad"],
+            "precio_unit_clp": solicitud["precio_unit_clp"],
+            "estado": "confirmada",
+            "observaciones_cif": solicitud["observaciones_cif"],
+            "movilizacion": solicitud["movilizacion"],
+        }
+
+        if any(
+            reserva.get(k) != v
+            for k, v in esperados.items()
+        ):
+            raise Conflicto(RESULTADO_INVALIDO)
+
+        for valor in (
+            reserva.get("id_reserva"),
+            pago.get("id_pago"),
+        ):
+            validar_entero_positivo(valor)
+
+        if (
+            pago.get("id_reserva") != reserva["id_reserva"]
+            or pago.get("monto_clp") != solicitud["monto_clp"]
+            or pago.get("medio") != solicitud["medio"]
+        ):
+            raise Conflicto(RESULTADO_INVALIDO)
+
+        for datos in (reserva, pago):
+            self._normalizar_fecha(datos)
+
+        return reserva, pago
+
+    def _aplicar(self, solicitud, respuesta):
+
+        estado = self._validar_respuesta(
+            solicitud,
+            respuesta,
+        )
 
         with self.base.transaccion() as con:
 
@@ -275,80 +362,10 @@ class SincronizadorSupabase:
 
             if estado == "confirmada":
 
-                reserva = respuesta.get("reserva")
-                pago = respuesta.get("pago")
-
-                if (
-                    not isinstance(reserva, dict)
-                    or not isinstance(pago, dict)
-                ):
-                    raise DatosInvalidos(
-                        "No se pudo verificar el resultado de la operación."
-                    )
-
-                reserva = dict(reserva)
-                pago = dict(pago)
-
-                esperados = {
-                    "codigo": solicitud["codigo"],
-                    "id_salida": solicitud["id_salida"],
-                    "id_cliente": solicitud["id_cliente"],
-                    "id_vendedor": solicitud["id_vendedor"],
-                    "cantidad_inicial": solicitud["cantidad"],
-                    "precio_unit_clp": solicitud["precio_unit_clp"],
-                    "estado": "confirmada",
-                    "observaciones_cif": solicitud["observaciones_cif"],
-                    "movilizacion": solicitud["movilizacion"],
-                }
-
-                if any(
-                    reserva.get(k) != v
-                    for k, v in esperados.items()
-                ):
-                    raise Conflicto(
-                        "No se pudo verificar el resultado de la operación."
-                    )
-
-                for valor in (
-                    reserva.get("id_reserva"),
-                    pago.get("id_pago"),
-                ):
-                    validar_entero_positivo(valor)
-
-                if (
-                    pago.get("id_reserva") != reserva["id_reserva"]
-                    or pago.get("monto_clp") != solicitud["monto_clp"]
-                    or pago.get("medio") != solicitud["medio"]
-                ):
-                    raise Conflicto(
-                        "No se pudo verificar el resultado de la operación."
-                    )
-
-                for datos in (reserva, pago):
-
-                    try:
-                        fecha = datetime.fromisoformat(
-                            datos["fecha"]
-                        )
-
-                        if fecha.tzinfo is None:
-                            raise ValueError(
-                                "Fecha sin zona"
-                            )
-
-                        datos["fecha"] = fecha.astimezone(
-                            timezone.utc
-                        ).strftime("%Y-%m-%d %H:%M:%S")
-
-                    except (
-                        KeyError,
-                        TypeError,
-                        ValueError,
-                    ) as exc:
-
-                        raise DatosInvalidos(
-                            "No se pudo verificar el resultado de la operación."
-                        ) from exc
+                reserva, pago = self._validar_confirmacion(
+                    solicitud,
+                    respuesta,
+                )
 
                 RepositorioReservas.reservas.insertar(
                     con,
@@ -369,240 +386,319 @@ class SincronizadorSupabase:
                 ),
             )
 
-    def sincronizar(self, forzar=False):
+    def _leer_ciclo(self, forzar):
+        """Obtiene la instantánea local antes de utilizar HTTP."""
 
-        # Nunca mantener una transacción SQLite abierta
-        # durante una petición HTTP.
+        with self.base.transaccion(False) as con:
 
-        if not self._lock.acquire(blocking=False):
-            return False
+            cfg = dict(
+                self.repo.configuracion(con)
+            )
 
-        operacion_remota = None
+            if not cfg["vinculada"]:
+
+                self._actualizar_estado(
+                    "sin_vincular"
+                )
+
+                return None
+
+            catalogo = self.repo.catalogo(con)
+
+            limite = (
+                2**62
+                if forzar
+                else int(self.reloj())
+            )
+
+            pendientes = [
+                dict(fila)
+                for fila in self.repo.pendientes(
+                    con,
+                    limite,
+                )
+            ]
+
+        return cfg, catalogo, pendientes
+
+    def _limpiar_recuperacion(self, operacion):
+
+        if self._recuperacion_401 == operacion:
+            self._recuperacion_401 = None
+
+    def _enviar_catalogo(
+        self,
+        cfg,
+        catalogo,
+        huella,
+        token,
+    ):
+
+        ok = self.remoto.ejecutar_rpc(
+            "av_sincronizar_catalogo",
+            token,
+            {
+                "p_origen": cfg["origen"],
+                "p_datos": catalogo,
+            },
+        )
+
+        if (
+            not isinstance(ok, dict)
+            or ok.get("actualizado") is not True
+        ):
+            raise DatosInvalidos(
+                "No se pudo comprobar la sincronización."
+            )
+
+        self._ultima_huella = huella
+        self._ultimo_envio_catalogo = self.reloj()
+
+        self._limpiar_recuperacion(
+            ("catalogo", None)
+        )
+
+    def _enviar_reserva(self, cfg, fila, token):
+
+        solicitud = self._json(
+            self.seguridad.descifrar(
+                fila["solicitud_cif"]
+            )
+        )
+
+        with self.base.transaccion() as con:
+
+            self.repo.aplazar(
+                con,
+                fila["codigo"],
+                int(self.reloj()) + INTERVALO_CICLO,
+            )
+
+        respuesta = self.remoto.ejecutar_rpc(
+            "av_confirmar_reserva",
+            token,
+            {
+                "p_origen": cfg["origen"],
+                "p_solicitud": solicitud,
+            },
+        )
+
+        self._aplicar(
+            solicitud,
+            respuesta,
+        )
+
+        self._limpiar_recuperacion(
+            ("reserva", fila["codigo"])
+        )
+
+    def _programar_recuperacion_401(
+        self,
+        exc,
+        operacion,
+    ):
+
+        self._recuperacion_401 = (
+            operacion or ("sesion", None)
+        )
+
+        self._actualizar_estado(
+            "pendiente",
+            "La sesión remota necesita renovarse. "
+            "Se intentará recuperar automáticamente.",
+        )
+
+        self._proximo = (
+            self.reloj()
+            + max(
+                INTERVALO_CICLO,
+                exc.espera_segundos or 0,
+            )
+        )
+
+        LOG.warning(
+            "HTTP 401: se programó una renovación de sesión."
+        )
+
+    def _manejar_error_http(self, exc, operacion=None):
+        """Gestiona los errores HTTP y actualiza la sincronización."""
+
+        if exc.codigo == 401:
+
+            self._token = None
+            self._vence = 0
+
+            if self._recuperacion_401 is None:
+
+                self._programar_recuperacion_401(
+                    exc,
+                    operacion,
+                )
+
+                return
+
+        if exc.codigo in {401, 403}:
+
+            estado = "requiere_vinculacion"
+
+        elif exc.temporal or exc.resultado_incierto:
+
+            estado = "pendiente"
+
+        else:
+
+            estado = "revisar_configuracion"
+
+        self._actualizar_estado(
+            estado,
+            str(exc),
+        )
+
+        LOG.warning(
+            "Sincronización no completada | HTTP: %s | Estado: %s",
+            exc.codigo,
+            estado,
+        )
+
+        self._fallos += 1
+
+        demora = min(
+            300,
+            30 * 2 ** min(self._fallos - 1, 4),
+        )
+
+        self._proximo = (
+            self.reloj()
+            + max(
+                demora,
+                exc.espera_segundos or 0,
+            )
+        )
+
+    def _ejecutar_envios(
+        self,
+        cfg,
+        catalogo,
+        huella,
+        pendientes,
+        enviar_catalogo,
+        token,
+    ):
+
+        operacion = None
 
         try:
 
-            if (
-                self.estado == "requiere_vinculacion"
-                or (
-                    not forzar
-                    and self.reloj() < self._proximo
-                )
-            ):
-                return False
-
-            with self.base.transaccion(False) as con:
-
-                cfg = dict(
-                    self.repo.configuracion(con)
-                )
-
-                if not cfg["vinculada"]:
-                    self._actualizar_estado(
-                        "sin_vincular"
-                    )
-
-                    return False
-
-                catalogo = self.repo.catalogo(con)
-
-                pendientes = [
-                    dict(fila)
-                    for fila in self.repo.pendientes(
-                        con,
-                        int(self.reloj())
-                        if not forzar
-                        else 2**62,
-                    )
-                ]
-
-            huella = self._huella_catalogo(catalogo)
-
-            enviar_catalogo = (
-                self._requiere_envio_catalogo(
-                    huella,
-                    forzar,
-                )
-            )
-
-            if not enviar_catalogo and not pendientes:
-
-                # No se realizó una petición remota.
-                # Se conserva el estado de la última
-                # comunicación real con Supabase.
-
-                self._proximo = (
-                    self.reloj() + INTERVALO_CICLO
-                )
-
-                return True
-
-            token = self._acceso_remoto(cfg)
-
             if enviar_catalogo:
 
-                operacion_remota = (
-                    "catalogo",
-                    None,
-                )
+                operacion = ("catalogo", None)
 
-                ok = self.remoto.ejecutar_rpc(
-                    "av_sincronizar_catalogo",
+                self._enviar_catalogo(
+                    cfg,
+                    catalogo,
+                    huella,
                     token,
-                    {
-                        "p_origen": cfg["origen"],
-                        "p_datos": catalogo,
-                    },
                 )
-
-                if (
-                    not isinstance(ok, dict)
-                    or ok.get("actualizado") is not True
-                ):
-                    raise DatosInvalidos(
-                        "No se pudo comprobar la sincronización."
-                    )
-
-                # Solo recordar la versión enviada
-                # cuando Supabase confirma su recepción.
-
-                self._ultima_huella = huella
-
-                self._ultimo_envio_catalogo = (
-                    self.reloj()
-                )
-
-                if (
-                    self._recuperacion_401
-                    == operacion_remota
-                ):
-                    self._recuperacion_401 = None
 
             for fila in pendientes:
 
-                solicitud = self._json(
-                    self.seguridad.descifrar(
-                        fila["solicitud_cif"]
-                    )
-                )
-
-                with self.base.transaccion() as con:
-
-                    self.repo.aplazar(
-                        con,
-                        fila["codigo"],
-                        int(self.reloj()) + 30,
-                    )
-
-                operacion_remota = (
+                operacion = (
                     "reserva",
                     fila["codigo"],
                 )
 
-                respuesta = self.remoto.ejecutar_rpc(
-                    "av_confirmar_reserva",
+                self._enviar_reserva(
+                    cfg,
+                    fila,
                     token,
-                    {
-                        "p_origen": cfg["origen"],
-                        "p_solicitud": solicitud,
-                    },
                 )
 
-                self._aplicar(
-                    solicitud,
-                    respuesta,
-                )
+        except ErrorHTTP as exc:
 
-                if (
-                    self._recuperacion_401
-                    == operacion_remota
-                ):
-                    self._recuperacion_401 = None
+            self._manejar_error_http(
+                exc,
+                operacion,
+            )
 
-            self._fallos = 0
+            return False
+
+        self._fallos = 0
+
+        self._proximo = (
+            self.reloj() + INTERVALO_CICLO
+        )
+
+        if self._recuperacion_401 is None:
+            self._actualizar_estado("al_dia")
+
+        return True
+
+    def _sincronizar_ciclo(self, forzar):
+
+        if (
+            self.estado == "requiere_vinculacion"
+            or (
+                not forzar
+                and self.reloj() < self._proximo
+            )
+        ):
+            return False
+
+        instantanea = self._leer_ciclo(forzar)
+
+        if instantanea is None:
+            return False
+
+        cfg, catalogo, pendientes = instantanea
+
+        huella = self._huella_catalogo(
+            catalogo
+        )
+
+        enviar_catalogo = (
+            self._requiere_envio_catalogo(
+                huella,
+                forzar,
+            )
+        )
+
+        if not enviar_catalogo and not pendientes:
+
+            # No hubo comunicación remota.
+            # Se conserva el último estado real.
 
             self._proximo = (
                 self.reloj() + INTERVALO_CICLO
             )
 
-            if self._recuperacion_401 is None:
-                self._actualizar_estado("al_dia")
-
             return True
+
+        token = self._acceso_remoto(cfg)
+
+        return self._ejecutar_envios(
+            cfg,
+            catalogo,
+            huella,
+            pendientes,
+            enviar_catalogo,
+            token,
+        )
+
+    def sincronizar(self, forzar=False):
+        """Ejecuta un ciclo sin solapar ciclos ni mantener SQLite abierto durante HTTP."""
+
+        if not self._lock.acquire(blocking=False):
+            return False
+
+        try:
+
+            return self._sincronizar_ciclo(
+                forzar
+            )
 
         except ErrorHTTP as exc:
 
-            if exc.codigo == 401:
-
-                self._token = None
-                self._vence = 0
-
-                if self._recuperacion_401 is None:
-
-                    # Permitir una recuperación automática,
-                    # sin repetir la escritura inmediatamente.
-
-                    self._recuperacion_401 = (
-                        operacion_remota
-                        or ("sesion", None)
-                    )
-
-                    self._actualizar_estado(
-                        "pendiente",
-                        "La sesión remota necesita renovarse. "
-                        "Se intentará recuperar automáticamente.",
-                    )
-
-                    self._proximo = (
-                        self.reloj()
-                        + max(
-                            INTERVALO_CICLO,
-                            exc.espera_segundos or 0,
-                        )
-                    )
-
-                    LOG.warning(
-                        "HTTP 401: se programó una renovación de sesión."
-                    )
-
-                    return False
-
-            if exc.codigo in {401, 403}:
-
-                estado = "requiere_vinculacion"
-
-            elif exc.temporal or exc.resultado_incierto:
-
-                estado = "pendiente"
-
-            else:
-
-                estado = "revisar_configuracion"
-
-            self._actualizar_estado(
-                estado,
-                str(exc),
-            )
-
-            LOG.warning(
-                "Sincronización no completada | HTTP: %s | Estado: %s",
-                exc.codigo,
-                estado,
-            )
-
-            self._fallos += 1
-
-            demora = min(
-                300,
-                30 * 2 ** min(self._fallos - 1, 4),
-            )
-
-            self._proximo = (
-                self.reloj()
-                + max(
-                    demora,
-                    exc.espera_segundos or 0,
-                )
-            )
+            self._manejar_error_http(exc)
 
             return False
 
@@ -641,6 +737,7 @@ class SincronizadorSupabase:
             return False
 
         finally:
+
             self._lock.release()
 
     def iniciar(self):

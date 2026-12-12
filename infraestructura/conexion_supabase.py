@@ -139,7 +139,7 @@ class ConexionSupabase:
         self.timeout = httpx.Timeout(10.0, connect=5.0, pool=5.0)
         try:
             self._tls = ssl.create_default_context(cafile=ruta_ca or None)
-        except (OSError, ssl.SSLError, ValueError) as exc:
+        except (OSError, ValueError) as exc:
             raise Configuracion("No se pudo configurar la comunicación segura.") from exc
 
     @classmethod
@@ -403,6 +403,84 @@ class ConexionSupabase:
 
     
 
+    def _enviar_peticion(self, cliente, metodo, ruta, opciones, intento, max_intentos):
+        """Envía una petición; solo un fallo recuperable de lectura permite reintento."""
+        lectura = metodo == "GET"
+        try:
+            return cliente.request(metodo, self.url + "/rest/v1/" + ruta, **opciones)
+        except (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError) as exc:
+            if fallo_certificado(exc):
+                LOG.warning("Fallo de verificación del certificado TLS.")
+                raise ErrorHTTP(mensaje_transporte(exc)) from None
+            LOG.warning(
+                "Fallo de transporte | Tipo: %s | Intento: %s",
+                type(exc).__name__, intento,
+            )
+            if intento == max_intentos:
+                raise ErrorHTTP(
+                    mensaje_transporte(exc, not lectura),
+                    temporal=True, resultado_incierto=not lectura,
+                ) from None
+            return None
+        except httpx.TransportError as exc:
+            LOG.warning("Error de transporte | Tipo: %s", type(exc).__name__)
+            raise ErrorHTTP(
+                mensaje_transporte(exc, not lectura), resultado_incierto=not lectura,
+            ) from None
+
+    @staticmethod
+    def _leer_respuesta_exitosa(respuesta, lectura):
+        if respuesta.status_code == 204 or not respuesta.content:
+            return None
+        try:
+            return respuesta.json()
+        except ValueError:
+            raise ErrorHTTP(
+                MENSAJE if lectura else INCIERTO,
+                respuesta.status_code, resultado_incierto=not lectura,
+            ) from None
+
+    @staticmethod
+    def _codigo_servidor(respuesta):
+        """Extrae solo códigos permitidos; nunca registra el cuerpo remoto."""
+        try:
+            detalle = respuesta.json()
+        except ValueError:
+            return "RESPUESTA_INVALIDA"
+        if not isinstance(detalle, dict):
+            return "NO_DISPONIBLE"
+        valor = detalle.get("code")
+        if isinstance(valor, str) and re.fullmatch(
+            r"(?:[A-Z0-9]{5}|PGRST\d{3})", valor, flags=re.ASCII,
+        ):
+            return valor
+        return "NO_DISPONIBLE"
+
+    @staticmethod
+    def _registrar_respuesta_fallida(respuesta, ruta, intento):
+        LOG.warning(
+            "Solicitud no completada | Operación: %s | HTTP: %s | Código servidor: %s | Intento: %s",
+            ruta, respuesta.status_code, ConexionSupabase._codigo_servidor(respuesta), intento,
+        )
+
+    def _validar_reintento_http(self, respuesta, lectura, intento, max_intentos):
+        codigo = respuesta.status_code
+        temporal = codigo in TEMPORALES
+        if temporal and intento < max_intentos:
+            return
+        incierto = not lectura and codigo not in {400, 401, 403, 404, 409, 422, 429}
+        raise ErrorHTTP(
+            mensaje_http(codigo, incierto), codigo, temporal, incierto,
+            self._espera_servidor(respuesta),
+        )
+
+    def _esperar_reintento(self, respuesta, intento):
+        demora = self._demora(respuesta, intento)
+        if demora is None:
+            codigo = respuesta.status_code if respuesta is not None else None
+            raise ErrorHTTP(MENSAJE, codigo, temporal=True)
+        self._esperar(demora)
+
     def _solicitar(self, metodo, ruta, token, parametros=None, datos=None, renovar_token=None):
         token = self._token(token)
         lectura = metodo == "GET"
@@ -410,100 +488,24 @@ class ConexionSupabase:
         renovado = False
         with self._cliente() as cliente:
             for intento in range(1, max_intentos + 1):
-                respuesta = None
-                try:
-                    respuesta = cliente.request(metodo, self.url + "/rest/v1/" + ruta,
-                        headers={"apikey": self._clave, "Authorization": f"Bearer {token}",
-                                 "Accept": "application/json"}, params=parametros, json=datos)
-
-                
-                except (
-                    httpx.TimeoutException,
-                    httpx.NetworkError,
-                    httpx.RemoteProtocolError,
-                ) as exc:
-
-                    if fallo_certificado(exc):
-                        LOG.warning(
-                            "Fallo de verificación del certificado TLS."
-                        )
-
-                        raise ErrorHTTP(
-                            mensaje_transporte(exc)
-                        ) from None
-
-                    LOG.warning(
-                        "Fallo de transporte | Tipo: %s | Intento: %s",
-                        type(exc).__name__,
-                        intento,
-                    )
-
-                    if intento == max_intentos:
-                        raise ErrorHTTP(
-                            mensaje_transporte(exc, not lectura),
-                            temporal=True,
-                            resultado_incierto=not lectura,
-                        ) from None
-
-                except httpx.TransportError as exc:
-
-                    LOG.warning(
-                        "Error de transporte | Tipo: %s",
-                        type(exc).__name__,
-                    )
-
-                    raise ErrorHTTP(
-                        mensaje_transporte(exc, not lectura),
-                        resultado_incierto=not lectura,
-                    ) from None
-
-                
-                else:
+                opciones = {
+                    "headers": {"apikey": self._clave, "Authorization": f"Bearer {token}",
+                                "Accept": "application/json"},
+                    "params": parametros,
+                    "json": datos,
+                }
+                respuesta = self._enviar_peticion(
+                    cliente, metodo, ruta, opciones, intento, max_intentos,
+                )
+                if respuesta is not None:
                     codigo = respuesta.status_code
                     if codigo in EXITO:
-                        if codigo == 204 or not respuesta.content:
-                            return None
-                        try:
-                            return respuesta.json()
-                        except ValueError:
-                            raise ErrorHTTP(MENSAJE if lectura else INCIERTO, codigo,
-                                            resultado_incierto=not lectura) from None
-                    codigo_servidor = "NO_DISPONIBLE"
-
-                    try:
-                        detalle = respuesta.json()
-
-                        if isinstance(detalle, dict):
-                            valor = detalle.get("code")
-
-                            if isinstance(valor, str) and re.fullmatch(
-                                r"(?:[A-Z0-9]{5}|PGRST[0-9]{3})",
-                                valor,
-                            ):
-                                codigo_servidor = valor
-
-                    except ValueError:
-                        codigo_servidor = "RESPUESTA_INVALIDA"
-
-                    LOG.warning(
-                        "Solicitud no completada | Operación: %s | "
-                        "HTTP: %s | Código servidor: %s | Intento: %s",
-                        ruta,
-                        codigo,
-                        codigo_servidor,
-                        intento,
-                    )
-                    if codigo == 401 and lectura and renovar_token is not None and not renovado and intento < max_intentos:
+                        return self._leer_respuesta_exitosa(respuesta, lectura)
+                    self._registrar_respuesta_fallida(respuesta, ruta, intento)
+                    if (codigo == 401 and lectura and renovar_token is not None
+                            and not renovado and intento < max_intentos):
                         renovado = True
                         token = self._token(renovar_token())
                         continue
-                    temporal = codigo in TEMPORALES
-                    if not temporal or intento == max_intentos:
-                        incierto = not lectura and codigo not in {400, 401, 403, 404, 409, 422, 429}
-                        mensaje = mensaje_http(codigo, incierto)
-                        raise ErrorHTTP(mensaje, codigo, temporal, incierto,
-                                        self._espera_servidor(respuesta))
-                demora = self._demora(respuesta, intento)
-                if demora is None:
-                    raise ErrorHTTP(MENSAJE, respuesta.status_code if respuesta is not None else None, temporal=True)
-                self._esperar(demora)
+                    self._validar_reintento_http(respuesta, lectura, intento, max_intentos)
+                self._esperar_reintento(respuesta, intento)
