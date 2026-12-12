@@ -249,3 +249,12 @@ certificados/
 # Registros técnicos privados
 logs/
 *.log
+
+# Informes locales de análisis estático
+bandit_report.json
+bandit_report.txt
+.scannerwork/
+.sonar/
+
+# Respaldos locales
+*.bak
