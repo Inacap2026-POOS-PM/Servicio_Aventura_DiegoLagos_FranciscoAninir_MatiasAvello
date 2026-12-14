@@ -14,11 +14,14 @@ from dominio.errores import (
 from dominio.guia import Guia
 from dominio.pago import validar_entero_positivo
 from dominio.paquete import Paquete
-from dominio.salida import Salida
+from dominio.salida import Salida, SalidaCatalogo
 from dominio.usuario import Rol
 
 from infraestructura.repositorio_catalogo import (
     RepositorioCatalogo,
+)
+from infraestructura.repositorio_reservas import (
+    RepositorioReservas,
 )
 
 
@@ -429,3 +432,66 @@ class ServicioCatalogo:
                     "precio_clp": salida.calcular_precio(),
                 },
             )
+
+    def _leer_salidas(self, con):
+        """Reúne cada salida con sus destinos y cupos vendidos."""
+
+        return [
+            SalidaCatalogo(
+                id_salida=fila["id_salida"],
+                paquete=fila["paquete"],
+                destinos=tuple(
+                    destino["nombre"]
+                    for destino in self.repo.destinos_de_paquete(
+                        con,
+                        fila["id_paquete"],
+                    )
+                ),
+                inicio=date.fromisoformat(fila["inicio"]),
+                termino=date.fromisoformat(fila["termino"]),
+                lugar=fila["lugar"],
+                precio_clp=fila["precio_clp"],
+                cupo_maximo=fila["cupo_maximo"],
+                # La misma cuenta que se usa al confirmar una reserva.
+                cupos_vendidos=RepositorioReservas.cupos_vendidos(
+                    con,
+                    fila["id_salida"],
+                ),
+                estado=fila["estado"],
+                paquete_activo=bool(fila["paquete_activo"]),
+            )
+            for fila in self.repo.listar_salidas(con)
+        ]
+
+    def listar_salidas_vigentes(self) -> list[SalidaCatalogo]:
+        """Muestra al vendedor solo lo que puede vender (RF16)."""
+
+        with self.base.transaccion(
+            escritura=False
+        ) as con:
+
+            usuario = self.acceso.exigir_sesion(con)
+
+            if usuario.rol is not Rol.VENDEDOR:
+                raise AccesoDenegado(
+                    "Tu cuenta no tiene permiso para vender salidas."
+                )
+
+            hoy = self.hoy()
+
+            return [
+                salida
+                for salida in self._leer_salidas(con)
+                if salida.se_puede_vender(hoy)
+            ]
+
+    def historial_salidas(self) -> list[SalidaCatalogo]:
+        """Muestra al administrador todas las salidas (RN06)."""
+
+        with self.base.transaccion(
+            escritura=False
+        ) as con:
+
+            self._autorizar(con)
+
+            return self._leer_salidas(con)

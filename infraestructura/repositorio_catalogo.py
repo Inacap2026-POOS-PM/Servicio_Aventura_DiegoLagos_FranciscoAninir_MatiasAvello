@@ -148,6 +148,29 @@ class RepositorioCatalogo:
         ).fetchall()
 
     @staticmethod
+    def listar_salidas(con):
+        """Consulta todas las salidas con el nombre de su paquete."""
+
+        return con.execute(
+            """
+            SELECT
+                s.id_salida,
+                s.id_paquete,
+                s.inicio,
+                s.termino,
+                s.lugar,
+                s.precio_clp,
+                s.cupo_maximo,
+                s.estado,
+                p.nombre AS paquete,
+                p.activo AS paquete_activo
+            FROM salida AS s
+            JOIN paquete AS p ON p.id_paquete = s.id_paquete
+            ORDER BY s.inicio, s.id_salida
+            """
+        ).fetchall()
+
+    @staticmethod
     def tiene_vinculo_remoto(con):
         """Comprueba si la instalación está vinculada a Supabase."""
 

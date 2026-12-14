@@ -1,0 +1,180 @@
+"""Pruebas de las salidas que se pueden vender (H08)."""
+
+import base64
+import json
+import secrets
+import unittest
+from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from cryptography.fernet import Fernet
+
+from aplicacion.servicio_acceso import ServicioAcceso
+from aplicacion.servicio_catalogo import ServicioCatalogo
+from aplicacion.servicio_clientes import ServicioClientes
+from aplicacion.servicio_reservas import ServicioReservas
+from aplicacion.servicio_usuarios import ServicioUsuarios
+from dominio.cliente import Cliente
+from dominio.destino import Destino
+from dominio.errores import AccesoDenegado, Conflicto
+from dominio.guia import DIAS_SEMANA
+from dominio.pago import Pago
+from dominio.reserva import SolicitudReserva
+from dominio.salida import Salida
+from dominio.usuario import DatosCuenta, Rol
+from infraestructura.seguridad import Seguridad
+from sqlite.conexion_sql import ConexionSQL
+
+
+class TestSalidasVigentes(unittest.TestCase):
+
+    def setUp(self):
+        temporal = TemporaryDirectory()
+        self.addCleanup(temporal.cleanup)
+        self.base = ConexionSQL(Path(temporal.name) / "prueba.sqlite3")
+        self.base.inicializar()
+        seguridad = Seguridad(
+            Fernet.generate_key(),
+            base64.urlsafe_b64encode(secrets.token_bytes(32)),
+        )
+        self.hoy = date(2026, 12, 14)
+        self.acceso = ServicioAcceso(self.base)
+        usuarios = ServicioUsuarios(self.acceso, seguridad)
+        self.clave = "A1" + secrets.token_urlsafe(24)
+        usuarios.crear_superadministrador(
+            DatosCuenta("admin_prueba", "Administrador Prueba",
+                        "+56900000001", "admin@example.invalid"),
+            self.clave,
+        )
+        self.entrar("admin_prueba")
+        usuarios.crear_usuario(
+            DatosCuenta("vendedor_prueba", "Vendedor Prueba",
+                        "+56900000002", "vendedor@example.invalid"),
+            Rol.VENDEDOR,
+            self.clave,
+        )
+        self.catalogo = ServicioCatalogo(self.acceso, hoy=lambda: self.hoy)
+        self.reservas = ServicioReservas(
+            self.acceso, seguridad, hoy=lambda: self.hoy
+        )
+        self.clientes = ServicioClientes(self.acceso, seguridad)
+        mina = self.catalogo.registrar_destino(
+            Destino("Mina de prueba", "Ficticio", "Lota", 5_000)
+        )
+        museo = self.catalogo.registrar_destino(
+            Destino("Museo de prueba", "Ficticio", "Concepción", 7_000)
+        )
+        self.paquete = self.catalogo.crear_paquete(
+            "Ruta de prueba", "Ficticio", [museo, mina]
+        )
+        with self.base.transaccion() as con:
+            self.guia = self.catalogo.repo.guias.insertar(con, {
+                "nombre_cif": "x", "telefono_cif": "x", "correo_cif": "x",
+                "dias_habilitados": json.dumps(DIAS_SEMANA),
+            })
+        # Se programan en desorden: la lista debe salir por fecha.
+        self.segunda = self.programar(date(2027, 1, 20))
+        self.primera = self.programar(date(2027, 1, 10))
+
+    def entrar(self, usuario):
+        self.acceso.iniciar_sesion(usuario, self.clave)
+
+    def programar(self, dia):
+        return self.catalogo.programar_salida(
+            self.paquete, self.guia,
+            Salida(
+                inicio=dia, termino=dia, lugar="Plaza de prueba",
+                cupo_maximo=10, gasto_var_clp=2_000, gasto_fijo_clp=10_000,
+                pax_previstos=10, margen_pct=25,
+            ),
+        )
+
+    def vender(self, id_salida, cantidad):
+        cliente = self.clientes.registrar(Cliente(
+            "Cliente", "Prueba", "12.345.678-5",
+            "+56900000003", "cliente.prueba@gmail.com",
+        ))
+        return self.reservas.confirmar(SolicitudReserva(
+            id_salida=id_salida, id_cliente=cliente, cantidad=cantidad,
+            precio_unit_clp=20_000, pago=Pago(cantidad * 20_000, "efectivo"),
+        ))
+
+    def ejecutar(self, consulta, *valores):
+        with self.base.transaccion() as con:
+            con.execute(consulta, valores)
+
+    def vigentes(self):
+        """Además comprueba que reservar aplique la misma regla."""
+        self.entrar("vendedor_prueba")
+        ids = [s.id_salida for s in self.catalogo.listar_salidas_vigentes()]
+        for id_salida in (self.primera, self.segunda):
+            if id_salida in ids:
+                self.reservas.cotizar(id_salida, 1)
+            else:
+                with self.assertRaises(Conflicto):
+                    self.reservas.cotizar(id_salida, 1)
+        return ids
+
+    def historial(self):
+        self.entrar("admin_prueba")
+        return [s.id_salida for s in self.catalogo.historial_salidas()]
+
+    def test_muestra_datos_para_vender_en_orden(self):
+        self.assertEqual(self.vigentes(), [self.primera, self.segunda])
+        salida = self.catalogo.listar_salidas_vigentes()[0]
+        self.assertEqual(salida.paquete, "Ruta de prueba")
+        self.assertEqual(salida.destinos, ("Museo de prueba", "Mina de prueba"))
+        self.assertEqual(salida.inicio, date(2027, 1, 10))
+        self.assertEqual(salida.cupos_disponibles(), 10)
+        self.assertEqual(salida.precio_clp, 20_000)
+
+    def test_agotada_solo_queda_en_historial(self):
+        self.entrar("vendedor_prueba")
+        self.vender(self.primera, 10)
+        self.assertEqual(self.vigentes(), [self.segunda])
+        self.assertEqual(self.historial(), [self.primera, self.segunda])
+
+    def test_iniciada_o_vencida_solo_queda_en_historial(self):
+        for dia in (date(2027, 1, 10), date(2027, 1, 11)):
+            with self.subTest(dia=dia):
+                self.hoy = dia
+                self.assertEqual(self.vigentes(), [self.segunda])
+                self.assertEqual(
+                    self.historial(), [self.primera, self.segunda]
+                )
+
+    def test_solo_cancelacion_aprobada_devuelve_cupos(self):
+        self.entrar("vendedor_prueba")
+        reserva = self.vender(self.primera, 10)
+        self.ejecutar("""
+            INSERT INTO cancelacion (
+                id_reserva, solicitado_por, cantidad, tipo, estado, motivo_cif
+            ) SELECT id_reserva, id_vendedor, 2, 'parcial', 'pendiente', 'x'
+            FROM reserva WHERE codigo = ?
+        """, reserva.codigo)
+        self.assertEqual(self.vigentes(), [self.segunda])
+        self.ejecutar("UPDATE cancelacion SET estado = 'aprobada'")
+        self.assertEqual(self.vigentes(), [self.primera, self.segunda])
+        salida = self.catalogo.listar_salidas_vigentes()[0]
+        self.assertEqual(salida.cupos_disponibles(), 2)
+
+    def test_no_publicada_o_paquete_retirado_no_se_ofrece(self):
+        self.ejecutar(
+            "UPDATE salida SET estado = 'cerrada' WHERE id_salida = ?",
+            self.primera,
+        )
+        self.assertEqual(self.vigentes(), [self.segunda])
+        self.ejecutar("UPDATE paquete SET activo = 0")
+        self.assertEqual(self.vigentes(), [])
+
+    def test_permisos(self):
+        with self.assertRaises(AccesoDenegado):
+            self.catalogo.listar_salidas_vigentes()
+        self.entrar("vendedor_prueba")
+        with self.assertRaises(AccesoDenegado):
+            self.catalogo.historial_salidas()
+
+
+if __name__ == "__main__":
+    unittest.main()

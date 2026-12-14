@@ -88,3 +88,33 @@ class Salida:
                 "Revisa los costos: no se pudo obtener un precio válido."
             )
         return precio_clp
+
+
+@dataclass(frozen=True)
+class SalidaCatalogo:
+    """Salida como se muestra en el catálogo, sin costos ni margen."""
+
+    id_salida: int
+    paquete: str
+    destinos: tuple[str, ...]
+    inicio: date
+    termino: date
+    lugar: str
+    precio_clp: int
+    cupo_maximo: int
+    cupos_vendidos: int
+    estado: str
+    paquete_activo: bool
+
+    def cupos_disponibles(self) -> int:
+        """Capacidad menos cupos vendidos vigentes; mínimo cero (RN03)."""
+        return max(0, self.cupo_maximo - self.cupos_vendidos)
+
+    def se_puede_vender(self, hoy: date) -> bool:
+        """Publicada, sin comenzar y con cupos libres (RN06)."""
+        return (
+            self.estado == "publicada"
+            and self.paquete_activo
+            and self.inicio > hoy
+            and self.cupos_disponibles() > 0
+        )
