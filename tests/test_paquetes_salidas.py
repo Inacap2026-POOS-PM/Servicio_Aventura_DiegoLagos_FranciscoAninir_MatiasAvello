@@ -165,6 +165,91 @@ class TestPaquetesSalidas(unittest.TestCase):
                 self.crear_paquete(), guia, crear_salida()
             )
 
+    def test_modificar_paquete_sin_salidas(self):
+        paquete = self.crear_paquete()
+        self.catalogo.modificar_paquete(
+            paquete, "Ruta nueva", "Otro texto", [self.mina, self.museo]
+        )
+        guardado = self.catalogo.obtener_paquete(paquete)
+        self.assertEqual(guardado.nombre, "Ruta nueva")
+        self.assertEqual(guardado.descripcion, "Otro texto")
+        self.assertEqual(
+            [d.id_destino for d in guardado.destinos], [self.mina, self.museo]
+        )
+        with self.assertRaises(DatosInvalidos):
+            self.catalogo.modificar_paquete(paquete, "Ruta", "Ficticio", [])
+        self.assertEqual(self.catalogo.obtener_paquete(paquete), guardado)
+
+    def test_con_salidas_no_cambia_recorrido_ni_se_elimina(self):
+        paquete = self.crear_paquete()
+        self.catalogo.programar_salida(paquete, self.guia, crear_salida())
+        with self.assertRaises(Conflicto):
+            self.catalogo.modificar_paquete(
+                paquete, "Ruta", "Ficticio", [self.mina]
+            )
+        with self.assertRaises(Conflicto):
+            self.catalogo.eliminar_paquete(paquete)
+        # Los textos sí, aunque después se retire un destino.
+        self.catalogo.retirar_destino(self.mina)
+        self.catalogo.modificar_paquete(
+            paquete, "Ruta nueva", "Ficticio", [self.museo, self.mina]
+        )
+        guardado = self.catalogo.obtener_paquete(paquete)
+        self.assertEqual(guardado.nombre, "Ruta nueva")
+        self.assertEqual(len(guardado.destinos), 2)
+
+    def test_eliminar_paquete_sin_salidas(self):
+        paquete = self.crear_paquete()
+        with patch.object(
+            self.catalogo.repo, "tiene_vinculo_remoto", return_value=True
+        ):
+            with self.assertRaises(Conflicto):
+                self.catalogo.eliminar_paquete(paquete)
+        self.catalogo.eliminar_paquete(paquete)
+        self.assertEqual(self.contar("SELECT COUNT(*) FROM paquete"), 0)
+        self.assertEqual(self.contar("SELECT COUNT(*) FROM paquete_destino"), 0)
+        self.assertEqual(self.contar("SELECT COUNT(*) FROM destino"), 2)
+
+    def test_paquete_retirado_no_se_programa(self):
+        paquete = self.crear_paquete()
+        salida = self.catalogo.programar_salida(
+            paquete, self.guia, crear_salida()
+        )
+        self.catalogo.retirar_paquete(paquete)
+        with self.assertRaises(Conflicto):
+            self.catalogo.programar_salida(paquete, self.guia, crear_salida(
+                inicio=date(2027, 3, 1), termino=date(2027, 3, 1)
+            ))
+        with self.assertRaises(Conflicto):
+            self.catalogo.reutilizar_salida(
+                salida, date(2027, 3, 1), date(2027, 3, 1)
+            )
+        self.assertEqual(self.contar("SELECT COUNT(*) FROM salida"), 1)
+
+    def test_reutilizar_revisa_guia_fechas_y_destinos(self):
+        anterior = self.catalogo.programar_salida(
+            self.crear_paquete(), self.guia, crear_salida()
+        )
+        dia = date(2027, 1, 16)  # Se cruza con la salida anterior.
+        with self.assertRaises(Conflicto):
+            self.catalogo.reutilizar_salida(anterior, dia, dia)
+        otro = self.crear_guia(DIAS_SEMANA)
+        self.catalogo.reutilizar_salida(anterior, dia, dia, otro)
+        for inicio, termino in (
+            (HOY, HOY), (date(2027, 3, 2), date(2027, 3, 1))
+        ):
+            with self.subTest(inicio=inicio):
+                with self.assertRaises(DatosInvalidos):
+                    self.catalogo.reutilizar_salida(anterior, inicio, termino)
+        with self.assertRaises(DatosInvalidos):
+            self.catalogo.reutilizar_salida(999, dia, dia)
+        self.catalogo.retirar_destino(self.mina)
+        with self.assertRaises(DatosInvalidos):
+            self.catalogo.reutilizar_salida(
+                anterior, date(2027, 3, 1), date(2027, 3, 1)
+            )
+        self.assertEqual(self.contar("SELECT COUNT(*) FROM salida"), 2)
+
     def test_vendedor_no_puede_gestionar(self):
         paquete = self.crear_paquete()
         clave = "A1" + secrets.token_urlsafe(24)
@@ -181,6 +266,15 @@ class TestPaquetesSalidas(unittest.TestCase):
             self.crear_paquete()
         with self.assertRaises(AccesoDenegado):
             self.catalogo.programar_salida(paquete, self.guia, crear_salida())
+
+        with self.assertRaises(AccesoDenegado):
+            self.catalogo.modificar_paquete(paquete, "Ruta", "Ficticio", [])
+        with self.assertRaises(AccesoDenegado):
+            self.catalogo.retirar_paquete(paquete)
+        with self.assertRaises(AccesoDenegado):
+            self.catalogo.eliminar_paquete(paquete)
+        with self.assertRaises(AccesoDenegado):
+            self.catalogo.reutilizar_salida(1, HOY, HOY)
 
 
 if __name__ == "__main__":

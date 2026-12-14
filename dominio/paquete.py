@@ -40,10 +40,13 @@ class Paquete:
         ids = [destino.id_destino for destino in self.destinos]
         if len(set(ids)) != len(ids):
             raise DatosInvalidos("No repitas un destino en el mismo paquete.")
-        if not all(destino.disponible for destino in self.destinos):
-            raise DatosInvalidos("El paquete incluye un destino retirado.")
         return replace(
             self,
             nombre=normalizar_nombre_destino(self.nombre),
             descripcion=normalizar_descripcion_destino(self.descripcion),
         )
+
+    def exigir_destinos_disponibles(self) -> None:
+        """Un recorrido con destinos retirados no se puede ofrecer."""
+        if not all(destino.disponible for destino in self.destinos):
+            raise DatosInvalidos("El paquete incluye un destino retirado.")

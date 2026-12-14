@@ -135,6 +135,72 @@ class RepositorioCatalogo:
         ).fetchall()
 
     @staticmethod
+    def actualizar_paquete(con, id_paquete, nombre, descripcion):
+        """Actualiza los textos de un paquete."""
+
+        con.execute(
+            """
+            UPDATE paquete
+            SET nombre = ?, descripcion = ?
+            WHERE id_paquete = ?
+            """,
+            (nombre, descripcion, id_paquete),
+        )
+
+    @staticmethod
+    def retirar_paquete(con, id_paquete):
+        """Retira un paquete sin eliminar su información."""
+
+        con.execute(
+            """
+            UPDATE paquete
+            SET activo = 0
+            WHERE id_paquete = ?
+            """,
+            (id_paquete,),
+        )
+
+    @staticmethod
+    def paquete_con_salidas(con, id_paquete):
+        """Comprueba si el paquete tiene salidas, vigentes o pasadas."""
+
+        fila = con.execute(
+            """
+            SELECT 1
+            FROM salida
+            WHERE id_paquete = ?
+            LIMIT 1
+            """,
+            (id_paquete,),
+        ).fetchone()
+
+        return fila is not None
+
+    @staticmethod
+    def borrar_recorrido(con, id_paquete):
+        """Quita los destinos asociados a un paquete."""
+
+        con.execute(
+            """
+            DELETE FROM paquete_destino
+            WHERE id_paquete = ?
+            """,
+            (id_paquete,),
+        )
+
+    @staticmethod
+    def eliminar_paquete(con, id_paquete):
+        """Elimina un paquete previamente autorizado."""
+
+        con.execute(
+            """
+            DELETE FROM paquete
+            WHERE id_paquete = ?
+            """,
+            (id_paquete,),
+        )
+
+    @staticmethod
     def agenda_guia(con, id_guia):
         """Consulta las fechas en que el guía ya tiene salidas."""
 

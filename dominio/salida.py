@@ -4,7 +4,11 @@ from dataclasses import dataclass, replace
 from datetime import date
 from fractions import Fraction
 
-from dominio.destino import normalizar_ubicacion_destino, validar_entrada_clp
+from dominio.destino import (
+    Destino,
+    normalizar_ubicacion_destino,
+    validar_entrada_clp,
+)
 from dominio.errores import DatosInvalidos
 from dominio.guia import validar_intervalo
 from dominio.pago import MAX_ENTERO_SQLITE, validar_entero_positivo
@@ -96,7 +100,8 @@ class SalidaCatalogo:
 
     id_salida: int
     paquete: str
-    destinos: tuple[str, ...]
+    # Incluye la entrada de cada destino para mostrarla al cliente (RN02).
+    destinos: tuple[Destino, ...]
     inicio: date
     termino: date
     lugar: str

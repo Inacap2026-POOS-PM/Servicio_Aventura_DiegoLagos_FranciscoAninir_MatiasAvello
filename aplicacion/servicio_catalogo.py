@@ -268,14 +268,12 @@ class ServicioCatalogo:
 
             self._autorizar(con)
 
-            paquete = Paquete(nombre, descripcion)
-
-            for id_destino in ids_destinos:
-                paquete = paquete.agregar_destino(
-                    self._obtener(con, id_destino)
-                )
-
-            paquete = paquete.normalizado()
+            paquete = self._armar_paquete(
+                con,
+                nombre,
+                descripcion,
+                ids_destinos,
+            )
 
             id_paquete = self.repo.paquetes.insertar(
                 con,
@@ -285,20 +283,126 @@ class ServicioCatalogo:
                 },
             )
 
-            for orden, destino in enumerate(
-                paquete.destinos,
-                start=1,
-            ):
-                self.repo.recorrido.insertar(
-                    con,
-                    {
-                        "id_paquete": id_paquete,
-                        "id_destino": destino.id_destino,
-                        "orden_visita": orden,
-                    },
-                )
+            self._guardar_recorrido(con, id_paquete, paquete)
 
             return id_paquete
+
+    def modificar_paquete(
+        self,
+        id_paquete: int,
+        nombre: str,
+        descripcion: str,
+        ids_destinos: list[int],
+    ) -> None:
+        """Cambia los textos y, si no tiene salidas, el recorrido."""
+
+        with self.base.transaccion() as con:
+
+            self._autorizar(con)
+
+            actual = self._obtener_paquete(con, id_paquete)
+
+            mismos_destinos = list(ids_destinos) == [
+                destino.id_destino for destino in actual.destinos
+            ]
+
+            if mismos_destinos:
+                paquete = replace(
+                    actual,
+                    nombre=nombre,
+                    descripcion=descripcion,
+                ).normalizado()
+
+            else:
+                # Las ventas anteriores deben conservar su recorrido.
+                if self.repo.paquete_con_salidas(con, id_paquete):
+                    raise Conflicto(
+                        "El paquete ya tiene salidas. Crea otro paquete "
+                        "para ofrecer un recorrido distinto."
+                    )
+
+                paquete = self._armar_paquete(
+                    con,
+                    nombre,
+                    descripcion,
+                    ids_destinos,
+                )
+
+            self.repo.actualizar_paquete(
+                con,
+                id_paquete,
+                paquete.nombre,
+                paquete.descripcion,
+            )
+
+            if not mismos_destinos:
+                self.repo.borrar_recorrido(con, id_paquete)
+                self._guardar_recorrido(con, id_paquete, paquete)
+
+    def retirar_paquete(self, id_paquete: int) -> None:
+        """Deja de ofrecer un paquete y conserva sus ventas."""
+
+        with self.base.transaccion() as con:
+
+            self._autorizar(con)
+            self._obtener_paquete(con, id_paquete)
+            self.repo.retirar_paquete(con, id_paquete)
+
+    def eliminar_paquete(self, id_paquete: int) -> None:
+        """Elimina únicamente paquetes locales sin salidas (RF15)."""
+
+        with self.base.transaccion() as con:
+
+            self._autorizar(con)
+            self._obtener_paquete(con, id_paquete)
+
+            # Toda reserva pertenece a una salida: basta revisar salidas.
+            if self.repo.paquete_con_salidas(con, id_paquete):
+                raise Conflicto(
+                    "El paquete tiene salidas registradas. "
+                    "Solo puedes retirarlo del catálogo."
+                )
+
+            if self.repo.tiene_vinculo_remoto(con):
+                raise Conflicto(
+                    "La instalación está sincronizada. "
+                    "Retira el paquete para conservar "
+                    "la consistencia de los datos."
+                )
+
+            self.repo.borrar_recorrido(con, id_paquete)
+            self.repo.eliminar_paquete(con, id_paquete)
+
+    def _armar_paquete(self, con, nombre, descripcion, ids_destinos):
+        """Reúne los destinos elegidos y valida el paquete."""
+
+        paquete = Paquete(nombre, descripcion)
+
+        for id_destino in ids_destinos:
+            paquete = paquete.agregar_destino(
+                self._obtener(con, id_destino)
+            )
+
+        paquete = paquete.normalizado()
+        paquete.exigir_destinos_disponibles()
+
+        return paquete
+
+    def _guardar_recorrido(self, con, id_paquete, paquete):
+        """Guarda los destinos en su orden de visita."""
+
+        for orden, destino in enumerate(
+            paquete.destinos,
+            start=1,
+        ):
+            self.repo.recorrido.insertar(
+                con,
+                {
+                    "id_paquete": id_paquete,
+                    "id_destino": destino.id_destino,
+                    "orden_visita": orden,
+                },
+            )
 
     def _obtener_paquete(self, con, id_paquete):
         """Reconstruye un paquete con sus destinos en orden."""
@@ -392,46 +496,92 @@ class ServicioCatalogo:
                     "Completa los datos de la salida."
                 )
 
-            paquete = self._obtener_paquete(
-                con,
-                id_paquete,
-            ).normalizado()
+            return self._publicar(con, id_paquete, id_guia, salida)
 
-            if not paquete.activo:
-                raise Conflicto(
-                    "El paquete está retirado del catálogo."
+    def reutilizar_salida(
+        self,
+        id_salida: int,
+        inicio: date,
+        termino: date,
+        id_guia: int | None = None,
+    ) -> int:
+        """Publica otra vez un recorrido cambiando las fechas (RF18).
+
+        Si no se indica otro guía, conserva el de la salida anterior.
+        Los datos de la salida anterior y sus reservas no se tocan.
+        """
+
+        with self.base.transaccion() as con:
+
+            self._autorizar(con)
+
+            validar_entero_positivo(id_salida)
+
+            fila = self.repo.salidas.obtener(con, id_salida)
+
+            if fila is None:
+                raise DatosInvalidos(
+                    "La salida seleccionada no existe."
                 )
 
-            salida = replace(
-                salida,
-                entradas_clp=paquete.calcular_entradas(),
-            ).normalizado(self.hoy())
-
-            self._exigir_guia_libre(
+            return self._publicar(
                 con,
-                id_guia,
-                salida.inicio,
-                salida.termino,
+                fila["id_paquete"],
+                fila["id_guia"] if id_guia is None else id_guia,
+                Salida(
+                    inicio=inicio,
+                    termino=termino,
+                    lugar=fila["lugar"],
+                    cupo_maximo=fila["cupo_maximo"],
+                    gasto_var_clp=fila["gasto_var_clp"],
+                    gasto_fijo_clp=fila["gasto_fijo_clp"],
+                    pax_previstos=fila["pax_previstos"],
+                    margen_pct=fila["margen_pct"],
+                ),
             )
 
-            return self.repo.salidas.insertar(
-                con,
-                {
-                    "id_paquete": id_paquete,
-                    "id_guia": id_guia,
-                    "inicio": salida.inicio.isoformat(),
-                    "termino": salida.termino.isoformat(),
-                    "lugar": salida.lugar,
-                    "cupo_maximo": salida.cupo_maximo,
-                    "estado": "publicada",
-                    "entradas_clp": salida.entradas_clp,
-                    "gasto_var_clp": salida.gasto_var_clp,
-                    "gasto_fijo_clp": salida.gasto_fijo_clp,
-                    "pax_previstos": salida.pax_previstos,
-                    "margen_pct": float(salida.margen_pct),
-                    "precio_clp": salida.calcular_precio(),
-                },
+    def _publicar(self, con, id_paquete, id_guia, salida):
+        """Revisa paquete, guía, capacidad y precio antes de guardar."""
+
+        paquete = self._obtener_paquete(con, id_paquete)
+
+        if not paquete.activo:
+            raise Conflicto(
+                "El paquete está retirado del catálogo."
             )
+
+        paquete.exigir_destinos_disponibles()
+
+        salida = replace(
+            salida,
+            entradas_clp=paquete.calcular_entradas(),
+        ).normalizado(self.hoy())
+
+        self._exigir_guia_libre(
+            con,
+            id_guia,
+            salida.inicio,
+            salida.termino,
+        )
+
+        return self.repo.salidas.insertar(
+            con,
+            {
+                "id_paquete": id_paquete,
+                "id_guia": id_guia,
+                "inicio": salida.inicio.isoformat(),
+                "termino": salida.termino.isoformat(),
+                "lugar": salida.lugar,
+                "cupo_maximo": salida.cupo_maximo,
+                "estado": "publicada",
+                "entradas_clp": salida.entradas_clp,
+                "gasto_var_clp": salida.gasto_var_clp,
+                "gasto_fijo_clp": salida.gasto_fijo_clp,
+                "pax_previstos": salida.pax_previstos,
+                "margen_pct": float(salida.margen_pct),
+                "precio_clp": salida.calcular_precio(),
+            },
+        )
 
     def _leer_salidas(self, con):
         """Reúne cada salida con sus destinos y cupos vendidos."""
@@ -441,7 +591,7 @@ class ServicioCatalogo:
                 id_salida=fila["id_salida"],
                 paquete=fila["paquete"],
                 destinos=tuple(
-                    destino["nombre"]
+                    self._desde_fila(destino)
                     for destino in self.repo.destinos_de_paquete(
                         con,
                         fila["id_paquete"],
@@ -463,8 +613,23 @@ class ServicioCatalogo:
             for fila in self.repo.listar_salidas(con)
         ]
 
-    def listar_salidas_vigentes(self) -> list[SalidaCatalogo]:
-        """Muestra al vendedor solo lo que puede vender (RF16)."""
+    def listar_salidas_vigentes(
+        self,
+        desde: date | None = None,
+        hasta: date | None = None,
+        cupos: int = 1,
+    ) -> list[SalidaCatalogo]:
+        """Muestra al vendedor solo lo que puede vender (RF16).
+
+        Puede filtrar por fecha de inicio y cupos necesarios (RF17).
+        """
+
+        validar_entero_positivo(cupos)
+
+        if desde and hasta and desde > hasta:
+            raise DatosInvalidos(
+                "La fecha inicial no puede ser posterior a la final."
+            )
 
         with self.base.transaccion(
             escritura=False
@@ -483,6 +648,9 @@ class ServicioCatalogo:
                 salida
                 for salida in self._leer_salidas(con)
                 if salida.se_puede_vender(hoy)
+                and (desde is None or salida.inicio >= desde)
+                and (hasta is None or salida.inicio <= hasta)
+                and salida.cupos_disponibles() >= cupos
             ]
 
     def historial_salidas(self) -> list[SalidaCatalogo]:

@@ -17,7 +17,7 @@ from aplicacion.servicio_reservas import ServicioReservas
 from aplicacion.servicio_usuarios import ServicioUsuarios
 from dominio.cliente import Cliente
 from dominio.destino import Destino
-from dominio.errores import AccesoDenegado, Conflicto
+from dominio.errores import AccesoDenegado, Conflicto, DatosInvalidos
 from dominio.guia import DIAS_SEMANA
 from dominio.pago import Pago
 from dominio.reserva import SolicitudReserva
@@ -124,7 +124,10 @@ class TestSalidasVigentes(unittest.TestCase):
         self.assertEqual(self.vigentes(), [self.primera, self.segunda])
         salida = self.catalogo.listar_salidas_vigentes()[0]
         self.assertEqual(salida.paquete, "Ruta de prueba")
-        self.assertEqual(salida.destinos, ("Museo de prueba", "Mina de prueba"))
+        self.assertEqual(
+            [(d.nombre, d.entrada_clp) for d in salida.destinos],
+            [("Museo de prueba", 7_000), ("Mina de prueba", 5_000)],
+        )
         self.assertEqual(salida.inicio, date(2027, 1, 10))
         self.assertEqual(salida.cupos_disponibles(), 10)
         self.assertEqual(salida.precio_clp, 20_000)
@@ -167,6 +170,66 @@ class TestSalidasVigentes(unittest.TestCase):
         self.assertEqual(self.vigentes(), [self.segunda])
         self.ejecutar("UPDATE paquete SET activo = 0")
         self.assertEqual(self.vigentes(), [])
+
+    def leer(self, consulta, *valores):
+        with self.base.transaccion(escritura=False) as con:
+            return [tuple(fila) for fila in con.execute(consulta, valores)]
+
+    def test_reutilizar_no_cambia_las_ventas_anteriores(self):
+        self.entrar("vendedor_prueba")
+        self.vender(self.primera, 10)
+        consultas = (
+            f"SELECT * FROM salida WHERE id_salida = {self.primera}",
+            "SELECT * FROM reserva",
+            "SELECT * FROM pago",
+        )
+        antes = [self.leer(consulta) for consulta in consultas]
+        self.entrar("admin_prueba")
+        self.hoy = date(2027, 2, 1)  # La salida anterior ya venció.
+        museo = self.leer(
+            "SELECT id_destino FROM destino WHERE nombre LIKE 'Museo%'"
+        )[0][0]
+        self.catalogo.modificar_destino(
+            museo, Destino("Museo de prueba", "Ficticio", "Concepción", 10_000)
+        )
+        nueva = self.catalogo.reutilizar_salida(
+            self.primera, date(2027, 2, 10), date(2027, 2, 11)
+        )
+        self.assertEqual(
+            [self.leer(consulta) for consulta in consultas], antes
+        )
+        # (5.000 + 10.000 + 2.000 + 1.000) / 0,75 = 24.000
+        condiciones = "id_paquete, id_guia, lugar, cupo_maximo, margen_pct"
+        consulta = f"SELECT {condiciones} FROM salida WHERE id_salida = ?"
+        self.assertEqual(
+            self.leer(consulta, nueva), self.leer(consulta, self.primera)
+        )
+        self.entrar("vendedor_prueba")
+        salida, = self.catalogo.listar_salidas_vigentes()
+        self.assertEqual(salida.id_salida, nueva)
+        self.assertEqual(salida.precio_clp, 24_000)
+        self.assertEqual(salida.cupos_disponibles(), 10)
+
+    def test_filtra_por_fecha_y_cupos(self):
+        self.entrar("vendedor_prueba")
+        self.vender(self.primera, 7)  # Quedan 3 cupos.
+        casos = (
+            ({}, [self.primera, self.segunda]),
+            ({"desde": date(2027, 1, 11)}, [self.segunda]),
+            ({"hasta": date(2027, 1, 10)}, [self.primera]),
+            ({"cupos": 3}, [self.primera, self.segunda]),
+            ({"cupos": 4}, [self.segunda]),
+            ({"hasta": date(2027, 1, 10), "cupos": 4}, []),
+        )
+        for filtros, esperado in casos:
+            with self.subTest(filtros=filtros):
+                salidas = self.catalogo.listar_salidas_vigentes(**filtros)
+                self.assertEqual([s.id_salida for s in salidas], esperado)
+        for filtros in ({"cupos": 0}, {"desde": date(2027, 2, 1),
+                                       "hasta": date(2027, 1, 1)}):
+            with self.subTest(filtros=filtros):
+                with self.assertRaises(DatosInvalidos):
+                    self.catalogo.listar_salidas_vigentes(**filtros)
 
     def test_permisos(self):
         with self.assertRaises(AccesoDenegado):
