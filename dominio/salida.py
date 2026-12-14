@@ -1,11 +1,12 @@
 """Salida programada de un paquete y cálculo de su precio (RN02)."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from fractions import Fraction
 
-from dominio.destino import validar_entrada_clp
+from dominio.destino import normalizar_ubicacion_destino, validar_entrada_clp
 from dominio.errores import DatosInvalidos
+from dominio.guia import validar_intervalo
 from dominio.pago import MAX_ENTERO_SQLITE, validar_entero_positivo
 
 
@@ -33,11 +34,12 @@ class Salida:
     termino: date
     lugar: str
     cupo_maximo: int
-    entradas_clp: int
     gasto_var_clp: int
     gasto_fijo_clp: int
     pax_previstos: int
     margen_pct: float
+    # La completa el catálogo con la suma de los destinos del paquete.
+    entradas_clp: int = 0
     estado: str = "publicada"
     id_salida: int | None = None
 
@@ -52,6 +54,14 @@ class Salida:
             raise DatosInvalidos(
                 "Los pasajeros previstos no pueden superar el cupo máximo."
             )
+
+    def normalizado(self, hoy: date) -> "Salida":
+        """Valida fechas, lugar, cupos y costos antes de programarla."""
+        validar_intervalo(self.inicio, self.termino)
+        if self.inicio <= hoy:
+            raise DatosInvalidos("La salida debe comenzar después de hoy.")
+        self._validar_costos()
+        return replace(self, lugar=normalizar_ubicacion_destino(self.lugar))
 
     def calcular_precio(self) -> int:
         """Devuelve el precio por persona en pesos enteros."""

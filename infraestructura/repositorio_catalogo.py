@@ -120,6 +120,34 @@ class RepositorioCatalogo:
         return fila is not None
 
     @staticmethod
+    def destinos_de_paquete(con, id_paquete):
+        """Consulta los destinos de un paquete en orden de visita."""
+
+        return con.execute(
+            """
+            SELECT d.*
+            FROM paquete_destino AS pd
+            JOIN destino AS d ON d.id_destino = pd.id_destino
+            WHERE pd.id_paquete = ?
+            ORDER BY pd.orden_visita
+            """,
+            (id_paquete,),
+        ).fetchall()
+
+    @staticmethod
+    def agenda_guia(con, id_guia):
+        """Consulta las fechas en que el guía ya tiene salidas."""
+
+        return con.execute(
+            """
+            SELECT inicio, termino
+            FROM salida
+            WHERE id_guia = ?
+            """,
+            (id_guia,),
+        ).fetchall()
+
+    @staticmethod
     def tiene_vinculo_remoto(con):
         """Comprueba si la instalación está vinculada a Supabase."""
 
