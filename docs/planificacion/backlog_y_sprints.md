@@ -9,7 +9,7 @@ El backlog parte de los requerimientos del informe base (02/12/2026), actualizad
 1. Cada ítem es una historia: *como [rol] quiero [acción] para [beneficio]*.
 2. Cada historia tiene criterios de aceptación, o sea, cómo se sabe que está terminada.
 3. Cada historia tiene un responsable y un sprint. El responsable responde por la historia, pero cualquiera del equipo puede ayudar.
-4. Se prioriza con MoSCoW, igual que en el informe: lo **Debe** va primero y lo **Debería** solo se hace si sobra tiempo. Cuando una historia reúne requisitos de distinta prioridad, se distingue la parte obligatoria de la mejora.
+4. El estado describe el código publicado en `ad9df6f`. La prioridad MoSCoW corresponde al orden de trabajo acordado al planificar. Las pruebas o revisiones pendientes se registran aparte.
 
 ## Plan de sprints
 
@@ -32,36 +32,36 @@ Las fechas detalladas y sus dependencias están en la [carta Gantt](carta_gantt.
 | #5 | Carta Gantt | Diego | [carta_gantt.md](carta_gantt.md), actualizada al nuevo calendario (09/12), terminada |
 | #6 | Diagrama de casos de uso | Francisco | [Casos de uso](../diagramas/01_casos_de_uso.md) · issue cerrada |
 | #7 | Diagramas BPMN | Matías | [Gestión de paquetes](../diagramas/03_gestion_de_paquetes_bpmn.md) y [reserva y pago](../diagramas/04_reserva_y_pago_bpmn.md) · issue cerrada |
-| #8 | Clases | Francisco y Matías | UML corregido en la propuesta, pendiente revisión cruzada |
+| #8 | Clases | Francisco y Matías | UML actualizado en `ad9df6f`. Falta revisión cruzada |
 | #9 | Modelo de datos | Matías | [Modelo relacional](../diagramas/05_modelo_relacional.md) · issue cerrada |
 | #10 | Matriz e informe único | Diego | Matriz revisada. Incorporar en #25 |
 
 ## Product Backlog (implementación)
 
-Reparto revisado según el trabajo del catálogo y las observaciones del 14/12. Confirmar con el equipo los cambios en las asignaciones de GitHub.
+El equipo puede comparar cada historia con su implementación y con los criterios de aceptación. La columna de prioridad conserva las categorías «Debe» y «Debería» de la planificación aprobada. La columna de estado muestra qué hay en el código. H14 conserva la prioridad «Debería» indicada por el docente el 11 y el 14 de diciembre.
 
-| ID | Historia | Requerimientos | Prioridad | Sprint | Responsable |
-|---|---|---|---|---|---|
-| H01 | Como equipo quiero la base SQLite con todas las tablas y sus repositorios para guardar los datos del sistema. | RNF04, RNF08, RNF09 | Debe | 2 | Matías |
-| H02 | Como superadministrador quiero crear, modificar y desactivar cuentas de vendedor y de administrador para controlar quién usa el sistema. | RF03, RF04, RNF06 | Debe | 2 | Matías |
-| H03 | Como usuario quiero iniciar y cerrar sesión con mi contraseña para que nadie más opere con mi cuenta. | RF01, RF02, RNF01–RNF03 | Debe | 2 | Matías |
-| H04 | Como administrador quiero registrar, modificar, retirar y listar destinos para mantener el catálogo al día. | RF05–RF08 | Debe | 2 | Matías |
-| H05 | Como administrador quiero registrar guías y que el sistema impida asignar un guía a dos salidas que se cruzan para organizar las asignaciones y evitar viajes sin un guía disponible. | RF09, RF10, RN07 | Debe (RF10 y RN07); Debería (RF09) | 2 | Matías (guías), Francisco (agenda y revisión) |
-| H06 | Como administrador quiero crear un paquete con uno o más destinos y programar sus salidas con fechas, punto de encuentro, guía y cupos para ofrecer viajes organizados con condiciones claras y capacidad definida. | RF11, RF12, RF15 | Debe | 2 | Francisco |
-| H07 | Como administrador quiero que el sistema calcule el precio por persona en pesos para evitar errores de cálculo manual, cubrir los costos y aplicar el margen de ganancia acordado. | RF13, RF14, RN01, RN02 | Debe | 2 | Francisco |
-| H08 | Como vendedor quiero ver solo las salidas vigentes con cupos y su precio final para ofrecer lo que realmente se puede vender. | RF16, RN03, RN06 | Debe | 2 | Francisco |
-| H09 | Como vendedor quiero registrar al cliente y confirmar una reserva con pago completo y cupos suficientes para entregar un comprobante válido. | RF19–RF21, RN03, RN04, RN08, RNF07, RNF08 | Debe | 2 | Matías |
-| H10 | Como vendedor quiero buscar una reserva por RUT o por código y ver el historial para atender consultas de los clientes. | RF22, RF24 | Debe | 2 | Diego |
-| H11 | Como vendedor quiero modificar una reserva, cancelar parte de los cupos o pedir la cancelación total, y como administrador quiero resolverla, para atender las solicitudes del cliente y mantener el control de los cupos y las devoluciones. | RF23, RN05 | Debe | Cierre | Diego |
-| H12 | Como administrador quiero ver por período los cupos vendidos, la ocupación, las devoluciones y los ingresos para conocer el rendimiento de la agencia. | RF24 | Debe | Cierre | Diego |
-| H13 | Como usuario quiero una interfaz de escritorio que me muestre solo las opciones de mi rol para realizar mis funciones de forma clara, segura y sin acceder a operaciones no autorizadas. | RF25, RF04, RNF10 | Debe | 2 y Cierre | Diego |
-| H14 | Como vendedor de una agencia vinculada a Supabase, quiero guardar una solicitud de reserva cuando no haya conexión y consultar su resultado al recuperarla, para atender al cliente sin duplicar pagos ni comprometer cupos antes de la confirmación. | RF20, RF21, RN03, RN04, RN08, RNF08, RNF10 | Debería | Cierre | Matías |
-| H15 | Como equipo quiero un README con instrucciones de ejecución, pruebas de aceptación y un registro del uso de IA para que la entrega se pueda repetir y defender. | RNF11, RNF12 | Debe (RNF12); Debería (RNF11) | 2 y Cierre | Diego (todos aportan) |
-| H16 | Como administrador quiero filtrar paquetes por fecha y cupos, y reutilizar un recorrido anterior para programar otra salida. | RF17, RF18 | Debe (RF18); Debería (RF17) | Cierre | Francisco |
+| ID | Historia | Requerimientos | Estado en `ad9df6f` | Sprint | Responsable | Prioridad MoSCoW |
+|---|---|---|---|---|---|---|
+| H01 | Como equipo quiero la base SQLite con todas las tablas y sus repositorios para guardar los datos del sistema. | RNF04, RNF08, RNF09 | Implementada | 2 | Matías | Debe |
+| H02 | Como superadministrador quiero crear, modificar y desactivar cuentas de vendedor y de administrador para controlar quién usa el sistema. | RF03, RF04, RNF06 | Implementada | 2 | Matías | Debe |
+| H03 | Como usuario quiero iniciar y cerrar sesión con mi contraseña para que nadie más opere con mi cuenta. | RF01, RF02, RNF01–RNF03 | Implementada | 2 | Matías | Debe |
+| H04 | Como administrador quiero registrar, modificar, retirar y listar destinos para mantener el catálogo al día. | RF05–RF08 | Implementada | 2 | Matías | Debe |
+| H05 | Como administrador quiero registrar guías y que el sistema impida asignar un guía a dos salidas que se cruzan para organizar las asignaciones y evitar viajes sin un guía disponible. | RF09, RF10, RN07 | Implementada | 2 | Matías (guías), Francisco (agenda y revisión) | Debe · RF10 y RN07, Debería · RF09 |
+| H06 | Como administrador quiero crear un paquete con uno o más destinos y programar sus salidas con fechas, punto de encuentro, guía y cupos para ofrecer viajes organizados con condiciones claras y capacidad definida. | RF11, RF12, RF15 | Implementada | 2 | Francisco | Debe |
+| H07 | Como administrador quiero que el sistema calcule el precio por persona en pesos para evitar errores de cálculo manual, cubrir los costos y aplicar el margen de ganancia acordado. | RF13, RF14, RN01, RN02 | Implementada | 2 | Francisco | Debe |
+| H08 | Como vendedor quiero ver solo las salidas vigentes con cupos y su precio final para ofrecer lo que realmente se puede vender. | RF16, RN03, RN06 | Implementada | 2 | Francisco | Debe |
+| H09 | Como vendedor quiero registrar al cliente y confirmar una reserva con pago completo y cupos suficientes para entregar un comprobante válido. | RF19–RF21, RN03, RN04, RN08, RNF07, RNF08 | Implementada en SQLite | 2 | Matías | Debe |
+| H10 | Como vendedor quiero buscar una reserva por RUT o por código y ver el historial para atender consultas de los clientes. | RF22, RF24 | Implementada | 2 | Diego | Debe |
+| H11 | Como vendedor quiero modificar una reserva, cancelar parte de los cupos o pedir la cancelación total, y como administrador quiero resolverla, para atender las solicitudes del cliente y mantener el control de los cupos y las devoluciones. | RF23, RN05 | Implementada en modo local | Cierre | Diego | Debe |
+| H12 | Como administrador quiero ver por período los cupos vendidos, la ocupación, las devoluciones y los ingresos para conocer el rendimiento de la agencia. | RF24 | Implementada · datos del equipo | Cierre | Diego | Debe |
+| H13 | Como usuario quiero una interfaz de escritorio que me muestre solo las opciones de mi rol para realizar mis funciones de forma clara, segura y sin acceder a operaciones no autorizadas. | RF25, RF04, RNF10 | Parcial · consola por rol | 2 y Cierre | Diego | Debe |
+| H14 | Como vendedor de una agencia vinculada a Supabase, quiero guardar una solicitud de reserva cuando no haya conexión y consultar su resultado al recuperarla, para atender al cliente sin duplicar pagos ni comprometer cupos antes de la confirmación. | RF20, RF21, RN03, RN04, RN08, RNF08, RNF10 | Implementada en modo vinculado. Falta evidencia remota | Cierre | Matías | Debería |
+| H15 | Como equipo quiero un README con instrucciones de ejecución, pruebas de aceptación y un registro del uso de IA para que la entrega se pueda repetir y defender. | RNF11, RNF12 | Parcial · falta evidencia del equipo | 2 y Cierre | Diego (todos aportan) | Debe · RNF12, Debería · RNF11 |
+| H16 | Como administrador quiero filtrar paquetes por fecha y cupos, y reutilizar un recorrido anterior para programar otra salida. | RF17, RF18 | Implementada | Cierre | Francisco | Debe · RF18, Debería · RF17 |
 
-**Cobertura:** las 16 historias cubren RF01 a RF25. RNF03 (bloqueo de cuenta) y RNF10 (mensajes seguros y manejo de errores) son **Debe**; RNF11 (rendimiento) es **Debería**. RF09 y RF17 son Debería; RF10 y RF18 son Debe. La sincronización H14 es Debería, mientras que RNF08 conserva Debe para las transacciones y la integridad local. Los controles de seguridad e integridad de la sincronización se exigen si se implementa H14.
+**Cobertura de la versión.** Se mantienen H01–H16 y RF01–RF25. El registro de guías, los filtros y la sincronización están programados. El acceso por consola cubre la separación de roles. El requisito de interfaz gráfica RF25 sigue pendiente. El objetivo de rendimiento RNF11 requiere una medición en el equipo de demostración.
 
-**Orden dentro del Sprint 2:** primero H01, porque todo lo demás guarda datos. Después, en paralelo, H02–H03 (Matías), H04–H07 (Matías y Francisco) y H13 (Diego). Al final H08, H09 y H10, que necesitan el catálogo y el login. Se prioriza el núcleo local (SQLite, acceso seguro, catálogo y reservas) antes de las mejoras opcionales.
+**Dependencias.** H01 habilita las cuentas y el catálogo. H08 y H09 dependen de que existan salidas publicadas. H10, H11 y H12 usan las ventas registradas. H14 amplía H09 en equipos vinculados.
 
 ## Criterios de aceptación
 
@@ -71,7 +71,7 @@ Salen de las columnas "Cómo se verificará" del informe y de los requerimientos
 - **H02:** el primer usuario creado es superadministrador. Un vendedor que intenta crear un administrador recibe un rechazo, también en el servicio y no solo en la pantalla.
 - **H03:** dos cuentas con la misma contraseña tienen hashes distintos. Una clave de menos de 8 caracteres o sin números se rechaza. Al tercer fallo la cuenta se bloquea 5 minutos (Debe). Una contraseña válida durante el bloqueo no permite iniciar sesión. Tras cerrar sesión hay que volver a autenticarse.
 - **H04:** un destino que usa un paquete no se puede eliminar, solo retirar. El listado muestra solo los disponibles.
-- **H05:** asignar un guía a dos salidas con fechas que se cruzan se rechaza (Debe). Si se implementa el registro de guías (RF09, Debería), comprobar que se conservan el nombre, contacto y días disponibles.
+- **H05** · Al registrar un guía se validan los días habilitados y se protegen los datos de contacto. Al publicar una salida se rechazan las asignaciones que se solapan.
 - **H06:** un paquete sin destinos no se guarda. Fechas invertidas o un cupo de cero se rechazan.
 - **H07:** con entradas de $12.000, gastos de $3.000 y margen del 25 %, el precio es **$20.000** por persona.
 - **H08:** una salida agotada, vencida o ya iniciada no aparece para vender, pero sí en el historial.
@@ -80,15 +80,15 @@ Salen de las columnas "Cómo se verificará" del informe y de los requerimientos
 - **H11:** con 3 cupos a $20.000, cancelar 1 registra una devolución de $20.000 y deja 2 cupos activos. Una cancelación total pendiente mantiene los cupos hasta que el administrador la aprueba.
 - **H12:** con 2 cupos activos de 10, la ocupación es del 20 %. Ingresos netos = pagos − devoluciones.
 - **H13:** cada rol ve solo sus opciones. Ningún mensaje muestra SQL, rutas ni datos personales. La vista no contiene SQL. Los mensajes comprensibles y el manejo seguro de errores son obligatorios (RNF10).
-- **H14 (Debería, #26)** En una instalación vinculada, guardar la solicitud cifrada con su referencia. Mientras esté pendiente no se acredita una venta local, no se descuentan cupos ni se entrega comprobante. El vendedor consulta la opción 4. Al recuperar la conexión, con la aplicación abierta, se reintenta el mismo código. Si hay autorización, precio vigente, pago completo y cupos suficientes, se confirma una sola reserva con un solo pago. Un cambio de condiciones exige revisión. Si se pierde la respuesta se conserva la referencia. En una instalación local sin vínculo, H09 funciona sin red ni compromiso de envío.
-- **H15:** otro integrante clona el repositorio, sigue el README y la aplicación arranca. El `.env` real no está en el repositorio. Si se aborda RNF11 (Debería), medir que listar, buscar y confirmar localmente cumplen el objetivo de menos de dos segundos según el protocolo de pruebas del RNF11.
-- **H16:** al reutilizar un recorrido (RF18, Debe), las salidas y reservas anteriores no cambian y se revisan guía, capacidad y precio antes de publicar. Si se implementan los filtros (RF17, Debería), comprobar que las salidas resultantes cumplen la fecha y los cupos solicitados.
+- **H14 · Sincronización implementada (#26).** En una instalación vinculada, SQLite guarda la solicitud cifrada. El vendedor consulta la referencia en la opción 4. Sin respuesta definitiva no se acredita una venta, un ingreso ni un descuento de cupos en el equipo. Al recuperar la conexión con la aplicación abierta, se reintenta el mismo código. Si Supabase aprueba la venta se conserva una sola reserva con su pago. Si ya no hay cupos o cambió el precio, se requiere revisión. Falta adjuntar evidencia de la reconexión real en esta versión.
+- **H15** · Un integrante distinto del autor debe instalar la aplicación desde un clon limpio. El equipo registrará tiempo, resultado, fecha y commit. La medición de RNF11 está pendiente.
+- **H16** · El administrador filtra por fecha y cupos. Al reutilizar un recorrido conserva la venta original y revalida las fechas, los destinos, el guía y el precio de la nueva salida.
 
-## Riesgos del plan
+## Seguimiento de la entrega
 
-- El Sprint 2 dura una semana e incluye H01–H10 y el inicio de H13 y H15. Si al miércoles 09/12 algo no avanza, se baja al Cierre y lo **Debería** se deja fuera antes de comprometer el núcleo obligatorio.
-- El viernes 11/12 (C17) es una sesión de trabajo y revisión de avance. H01–H03 ya funcionan (Matías, 06/12). Para esa fecha deben verse también el acceso con menú por rol (H13, consola como alternativa), los destinos (H04) y el registro de clientes (primera parte de H09); la meta detallada está en la carta Gantt. Las defensas individuales y la entrega del informe y código serán el viernes 18/12.
-- La sincronización H14 no condiciona la entrega ni el funcionamiento de SQLite. Se mantiene opcional y las pruebas externas se documentan por separado.
+- H09 confirma en SQLite sin red en instalaciones locales. En instalaciones vinculadas, H14 requiere la decisión de Supabase. La sincronización de devoluciones queda fuera de la versión.
+- La interfaz de consola permite demostrar las operaciones por rol. La ventana gráfica de #11 y #12 sigue pendiente.
+- Los días 16 y 17/12 están destinados a integración y ensayo. La defensa y la entrega se planificaron para el 18/12.
 
 ## Reuniones de seguimiento
 
@@ -129,15 +129,15 @@ Las fechas de las revisiones de clase son distintas de las reuniones internas de
 
 ### Sprint Backlog al 15/12/2026
 
-La segunda columna corresponde a `main` en `3881279`. La tercera describe el trabajo preparado en una copia de revisión. Los cambios locales adquieren su propio identificador al publicarlos.
+Se compara la base anterior `3881279` con el código publicado en `ad9df6f` el 15/12. Las pruebas del equipo y la revisión cruzada se registran por separado.
 
-| Historia | GitHub | Copia de revisión |
+| Historia | Antes de la integración · `3881279` | Integración publicada · `ad9df6f` |
 |---|---|---|
 | H04 | Destinos operativos, #13 cerrada | Catálogo por rol y permisos comprobados |
-| H05 | Control de agenda operativo. Alta y listado pendientes | Registro y consulta de guías por administrador o superadministrador. Falta revisión de Francisco |
+| H05 | Control de agenda sin el menú de alta y listado | Registro y consulta de guías por administrador o superadministrador. Falta revisión de Francisco |
 | H06 | Creación de paquetes y salidas en el servicio | Menú para crear, listar, modificar, retirar, eliminar y programar |
 | H07 | Cálculo de precio en CLP probado | Entradas y gastos de $15.000 con margen de 25 % dan $20.000 |
 | H08 | Servicio de salidas vigentes | El vendedor consulta la oferta antes de elegir el ID |
 | H16 | Reutilización y filtros de vendedor en el servicio | Menú de reutilización y filtros de administrador |
 
-El [README](../../README.md#estado-del-desarrollo) registra H01–H16. H14 queda como mejora opcional, con las pruebas externas detrás de las funciones de venta, atención y reportes.
+El [README](../../README.md#estado-del-desarrollo) registra la cobertura de H01–H16. Para cerrar #26 se debe alinear el texto de GitHub con el comportamiento publicado y documentar la evidencia correspondiente.

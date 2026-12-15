@@ -1,7 +1,7 @@
 
 # 02 · Diagrama de clases
 
-Revisión del 15/12/2026 sobre la base `3881279` y los cambios locales propuestos. Los archivos de prueba se documentan aparte.
+Código publicado el 15/12/2026 en `ad9df6f`. Los archivos de prueba se documentan aparte.
 
 El diagrama distingue el **dominio**, los **servicios e infraestructura** y la **jerarquía de excepciones**. Representa las clases relevantes y sus relaciones, diferenciando el código implementado del diseño pendiente.
 
@@ -663,7 +663,7 @@ Las pruebas de `test_guias.py` cubren cifrado, permisos, menú e idempotencia de
 | Persona sin método abstracto | `tipo()` abstracto | Corregido |
 | Falta de polimorfismo | Usuario, Cliente y Guia implementan `tipo()` | Implementado en código y UML |
 | Falta de composición | Reserva–Pago y Cancelacion–Devolucion | Corregido en el modelo de negocio |
-| Alcance sin definir | Clases implementadas y pendientes diferenciadas | Falta acuerdo final del equipo |
+| Alcance | Clases de dominio y servicios incluidos en `ad9df6f` | Menús de consola implementados. Interfaz gráfica pendiente |
 | Diferencias UML y código | Clases, atributos, métodos y relaciones actualizados | Revisado según el commit de referencia |
 | Herencia no implementada | Las tres clases heredan de Persona | Implementada |
 | Regresión | Pruebas de servicios, menú y POO | Ver README |

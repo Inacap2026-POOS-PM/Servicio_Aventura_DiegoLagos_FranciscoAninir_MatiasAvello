@@ -3,7 +3,7 @@
 
 **TI3021 · Programación Orientada a Objeto Seguro · Evaluación Sumativa 4 · INACAP**
 
-Aplicación de escritorio desarrollada en Python para la agencia **Viajes Aventura**, orientada a la gestión de destinos, paquetes turísticos, clientes, reservas, pagos, cancelaciones y devoluciones.
+Aplicación de consola desarrollada en Python para la agencia **Viajes Aventura**, orientada a la gestión de destinos, paquetes turísticos, clientes, reservas, pagos, cancelaciones y devoluciones.
 
 Cada paquete combina uno o más destinos y se programa en salidas con fecha, punto de encuentro, guía, precio y cupos disponibles.
 
@@ -33,6 +33,7 @@ El detalle está disponible en [roles y responsabilidades](docs/planificacion/ro
 | Roles y responsabilidades | [Roles](docs/planificacion/roles.md) |
 | Product Backlog y plan de sprints | [Backlog](docs/planificacion/backlog_y_sprints.md) |
 | Carta Gantt | [Carta Gantt](docs/planificacion/carta_gantt.md) |
+| Informe técnico grupal en revisión | [Informe](Informe/README.md) |
 | Trazabilidad y revisión de calidad | [Trazabilidad](docs/trazabilidad_y_revision.md) |
 
 ## Planificación
@@ -52,32 +53,28 @@ El detalle está disponible en [roles y responsabilidades](docs/planificacion/ro
 
 ## Estado del desarrollo
 
-Estado de referencia: 12/12/2026, commit [`1b229b2`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/1b229b244382060a8e0f4937541eed712099b5e2).
+Referencia del 15/12/2026 · [ad9df6f](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/ad9df6fde676e8b3350433a40fdde6cab6e7eb58). El estado describe la cobertura del código publicado. «Implementada» indica que hay código y una vía para utilizar la función. La validación del equipo y el cierre de las issues se registran por separado. En modo local se trabaja sin Supabase. En modo vinculado, una solicitud en espera de respuesta todavía no acredita una venta.
 
-| Historia | Funcionalidad | Estado |
+| Historia | Estado | Alcance |
 |---|---|---|
-| H01 | Base de datos SQLite y repositorios | Implementada; pruebas de integridad realizadas |
-| H02 | Gestión de cuentas y roles | Implementada; validaciones individuales incorporadas |
-| H03 | Inicio y cierre de sesión | Implementada |
-| H04–H08 | Catálogo, destinos, guías, paquetes y precios | Esquema, repositorios y datos de ejemplo disponibles; clase Guia implementada; gestión administrativa y programación transaccional de salidas pendientes |
-| H09 | Reservas y pagos | Implementada; concurrencia, rollback e idempotencia local comprobados |
-| H10–H12 | Historial, cancelaciones y reportes | Pendiente de integración |
-| H13 | Interfaz gráfica | Pendiente de integración |
-| H14 | Sincronización con Supabase | Vinculación, catálogo, usuarios, clientes, reservas y pagos comprobados; recuperación offline/online verificada |
-| H15 | Documentación y pruebas | 11 pruebas automatizadas aprobadas; documentación actualizada |
-| H16 | Filtros y reutilización de paquetes | Pendiente |
+| H01 | Implementada | SQLite con claves foráneas y transacciones locales. |
+| H02 | Implementada | Gestión de cuentas con permisos del superadministrador. |
+| H03 | Implementada | Inicio, bloqueo, caducidad y cierre de sesión. |
+| H04 | Implementada | Alta, consulta, modificación, retiro y eliminación protegida de destinos. |
+| H05 | Implementada | Alta y listado de guías con contacto cifrado. Control de agenda al publicar. |
+| H06 | Implementada | Administración de paquetes y programación de salidas en el menú de consola. |
+| H07 | Implementada | Cálculo en CLP con margen sobre el precio final. |
+| H08 | Implementada | El vendedor consulta fechas, destinos, cupos y precio antes de elegir una salida. |
+| H09 | Implementada | Cliente, reserva y pago completo en SQLite local. |
+| H10 | Implementada | Consulta por código o RUT con filtros. |
+| H11 | Implementada en modo local | Correcciones de observaciones y cancelaciones con devolución interna. La gestión remota queda fuera de esta versión. |
+| H12 | Implementada | Reporte con datos de SQLite por fecha de inicio de salida. |
+| H13 | Parcial | Consola por rol. La interfaz gráfica RF25 queda pendiente. Se aplica el plan de consola de #30. |
+| H14 | Implementada en modo vinculado | Cola cifrada, reintentos y resultado por referencia. Falta documentar la prueba real de reconexión para este commit. |
+| H15 | Parcial | Faltan evidencia de clon limpio, revisión grupal y defensa. |
+| H16 | Implementada | Cambiar fechas conserva el recorrido. Administración filtra por fecha y cupos. |
 
-### Mejoras complementarias
-
-| Issue | Funcionalidad | Estado |
-|---|---|---|
-| #14 | Guías y asignaciones | Entidad, validación de contacto y detección de solapamiento implementadas; falta consultar y validar la agenda real al guardar una salida |
-| #20 | Confirmación de reservas con pago completo | Pruebas de concurrencia, rollback, idempotencia y validación de importes aprobadas |
-| #26 | Sincronización | Pruebas online/offline y escenarios HTTP 401 controlados realizados; criterio original de confirmación local pendiente de acuerdo |
-| #27 | Datos de ejemplo | Generación y repetición comprobadas en el equipo de desarrollo; falta verificar el criterio de cinco minutos desde una copia nueva |
-| #28 | Abstracción, herencia y polimorfismo | Persona, Usuario, Cliente y Guia implementadas; polimorfismo y regresión comprobados; alcance final pendiente de acuerdo |
-
-La versión actual permite utilizar por consola el acceso, administración de cuentas, registro y búsqueda de clientes y solicitud de reservas. Los datos de ejemplo permiten probar reservas sin esperar la integración completa del catálogo. No existe integración con una pasarela de pagos externa: se registra el importe y el medio informado, no se realiza una transacción bancaria.
+La agencia registra el importe y el medio de pago. No realiza transacciones bancarias. La evidencia del clon limpio (#27) y la defensa (#29) siguen pendientes.
 
 ## Tecnologías utilizadas
 
@@ -120,13 +117,10 @@ Servicio_Aventura/
 ├── scripts/          # Herramientas de apoyo
 │   └── datos_ejemplo.py
 ├── tests/            # Pruebas automatizadas
-│   ├── test_concurrencia.py
-│   ├── test_rollback.py
-│   ├── test_idempotencia.py
-│   ├── test_http_401.py
-│   └── test_persona.py
+│   ├── base_agencia.py
+│   └── test_*.py      # Índice completo en Pruebas del sistema
 ├── docs/             # Requerimientos, diagramas y planificación
-├── bitacora-ia/      # Registros individuales del uso de IA
+├── bitacora-ia/      # Registros individuales y consolidado de IA
 ├── Informe/         # Documentación del informe técnico
 ├── main.py          # Punto de entrada del sistema
 ├── requirements.txt # Dependencias de Python
@@ -187,7 +181,7 @@ classDiagram
 
 Usuario representa una cuenta autenticada, sin incluir contraseñas ni hashes. DatosCuenta mantiene los datos de contacto necesarios para gestionar cuentas. Guia reutiliza los validadores de contacto, valida de uno a siete días habilitados sin duplicados y comprueba intervalos inclusivos; para la disponibilidad semanal revisa como máximo siete días. El método `esta_libre()` recibe ocupaciones como argumento, no consulta la base por sí mismo.
 
-La entidad Guia se utiliza en la generación de datos de ejemplo. Su gestión administrativa y la consulta de la agenda real dentro de la transacción que guarda una salida permanecen pendientes (RF09, RF10 y RN07).
+El menú de administración y los ejemplos utilizan `ServicioCatalogo.registrar_guia()`. El servicio cifra nombre, teléfono y correo. `_exigir_guia_libre()` comprueba la agenda dentro de la transacción de publicación. La función `etiqueta_persona()` de presentación usa `tipo()` para mostrar la etiqueta de una cuenta, un cliente o un guía.
 
 El [diagrama UML completo](docs/diagramas/02_diagrama_de_clases.md) distingue las clases implementadas de las previstas. La definición del alcance final debe acordarse con el equipo.
 
@@ -218,7 +212,7 @@ El [diagrama UML completo](docs/diagramas/02_diagrama_de_clases.md) distingue la
 - No se requiere una clave administrativa de Supabase ni la contraseña de PostgreSQL para ejecutar la aplicación.
 - Token de renovación almacenado cifrado localmente y token de acceso mantenido en memoria.
 - Solicitudes pendientes en modo sincronizado almacenadas cifradas.
-- Contacto del guía cifrado antes de persistir mediante el script de ejemplo.
+- Contacto del guía cifrado en el servicio común al menú y al script de ejemplo.
 
 ### Validaciones de formularios
 
@@ -227,7 +221,7 @@ El [diagrama UML completo](docs/diagramas/02_diagrama_de_clases.md) distingue la
 | Nombres y apellidos | Letras y separadores admitidos; rechazo de números y símbolos no permitidos |
 | RUT de cliente | Guion obligatorio y dígito verificador mediante módulo 11 |
 | Teléfono | Formato chileno, normalizado con prefijo +56 |
-| Correo de cliente | Formato válido y dominio Gmail obligatorio |
+| Correo de cliente | Nombre, dominio y extensión válidos. El proveedor es libre |
 | Correo de usuario y guía | Formato de correo válido |
 | Días habilitados del guía | De uno a siete días válidos, sin duplicados; normalizados en orden semanal |
 | Fechas de salida (dominio Guia) | Fechas válidas, orden correcto, días habilitados y ausencia de solapamiento en las ocupaciones recibidas |
@@ -473,17 +467,18 @@ El asistente conserva las claves locales y guarda automáticamente la configurac
 
 Seleccionar la opción de inicio de sesión e ingresar las credenciales de la cuenta local creada en el paso 6.
 
-El superadministrador dispone de las siguientes opciones:
+Para administrar cuentas, el superadministrador dispone de estas opciones.
 
 1. Listar usuarios.
 2. Crear usuario.
 3. Modificar usuario.
 4. Desactivar usuario.
-5. Cerrar sesión mediante la opción `0`.
+
+Las opciones 5 a 9 corresponden al catálogo, la atención y los reportes según el modo de instalación. Para cerrar sesión usa `0`.
 
 Para crear un vendedor, elegir **2. Crear usuario**, completar los campos solicitados y seleccionar el rol **1. Vendedor**. Para crear un administrador, seleccionar **2. Administrador** en la selección de rol. Cada cuenta debe tener credenciales propias.
 
-El vendedor dispone de registro y búsqueda de clientes, confirmación de reservas y, en modo vinculado, consulta del estado de solicitudes. El administrador puede iniciar sesión; su menú de gestión de catálogo todavía está pendiente de integración.
+El vendedor gestiona clientes y reservas. En modo vinculado consulta el estado en la opción 4. Administrador y superadministrador gestionan destinos y guías. Para registrar o listar un guía, elegir la opción 2 como administrador o la 6 como superadministrador. Para paquetes y salidas usar 3 o 7, respectivamente. Consultar salidas como vendedor con 5 y el historial con 6. En modo local el vendedor también puede modificar o cancelar, y la administración resolver solicitudes y consultar reportes.
 
 ### 12. Comprobar la sincronización
 
@@ -544,7 +539,7 @@ Iniciar sesión como superadministrador y seleccionar `1. Generar datos de ejemp
 
 Los identificadores dependen de los registros existentes y se muestran al finalizar. El precio de ejemplo corresponde a $12.000 de entradas, $2.000 de gasto variable y $1.000 de gasto fijo distribuido por pasajero, con margen sobre venta del 25 %: `15000 / (1 - 0.25) = 20000`. Este cálculo no sustituye el servicio general de precios.
 
-El script utiliza `Guia.normalizado()`, cifra nombre, teléfono y correo y serializa los días habilitados como JSON mediante `json.dumps()`. Reutiliza los repositorios, consultas parametrizadas y una transacción. Una segunda ejecución sobre los datos de ejemplo esperados no genera duplicados. No restablece cupos vendidos ni modifica automáticamente salidas vencidas o agotadas. La idempotencia comprueba el paquete marcado y sus capacidades; no es una auditoría exhaustiva de registros modificados manualmente.
+El script delega en `ServicioCatalogo.registrar_guia()`, que utiliza `Guia.normalizado()`, cifra nombre, teléfono y correo y serializa los días habilitados como JSON mediante `json.dumps()`. Reutiliza los repositorios, consultas parametrizadas y una transacción. Una segunda ejecución sobre los datos de ejemplo esperados no genera duplicados. No restablece cupos vendidos ni modifica automáticamente salidas vencidas o agotadas. La idempotencia comprueba el paquete marcado y sus capacidades; no es una auditoría exhaustiva de registros modificados manualmente.
 
 ### Probar una reserva
 
@@ -555,7 +550,21 @@ El script utiliza `Guia.normalizado()`, cifra nombre, teléfono y correo y seria
 5. En modo vinculado, consultar la opción 4 hasta que el resultado sea confirmado o requiera revisión.
 6. Confirmar una reserva en la salida de un cupo; intentar otra y comprobar que se rechace.
 
-La generación y la segunda ejecución se comprobaron en el equipo de desarrollo, al igual que el rechazo de una segunda venta del último cupo. Falta cronometrar una reserva desde una copia nueva del repositorio para validar el criterio de cinco minutos de la issue #27. No utilizar datos personales reales.
+La revisión automatizada previa cubrió la generación repetida de datos de ejemplo y el rechazo de una segunda venta del último cupo. Falta cronometrar una reserva desde una copia nueva del repositorio para validar el criterio de cinco minutos de la issue #27. No utilizar datos personales reales.
+
+### Atención de clientes y reportes en consola
+
+| Rol | Menú |
+|---|---|
+| Vendedor | 3 muestra las salidas antes de reservar. 4 consulta solicitudes vinculadas. 5 lista salidas. 6 busca por código o RUT y filtra por vendedor o paquete. 7 permite corregir observaciones o cancelar cupos en modo local. |
+| Administrador | 1 destinos, 2 guías, 3 paquetes y salidas, 4 resolver cancelaciones totales en local, 5 reporte. |
+| Superadministrador | 1 a 4 cuentas. 5 destinos, 6 guías, 7 paquetes y salidas, 8 resolver cancelaciones en local, 9 reporte. |
+
+En modo local se aceptan solicitudes de cambio antes del inicio de la salida. El vendedor indica cantidad y motivo. La cancelación parcial libera los cupos y registra el reembolso al medio original en la misma transacción. Si se solicitan todos los cupos activos se conserva el saldo hasta la decisión administrativa. Una solicitud pendiente impide tramitar otra sobre la misma reserva. Las correcciones conservan el vendedor original y registran quién las efectuó.
+
+El período incluye ambas fechas de inicio de salida. El reporte usa la información confirmada que existe en SQLite. Los ingresos netos son los pagos menos las devoluciones. El resultado estimado resta los gastos fijos y, por cada cupo activo, las entradas y el gasto variable. Se trata de una estimación del viaje que supone que estos costos variables se evitan al cancelar. No equivale a un cierre contable.
+
+En una instalación vinculada las correcciones y cancelaciones permanecen deshabilitadas para evitar cambios locales que Supabase desconozca. Las devoluciones se registran en CLP sin transferir dinero.
 
 ## Configuración privada
 
@@ -565,7 +574,7 @@ El archivo `.env.example` documenta los nombres de variables utilizados por el p
 |---|---|
 | `AVENTURA_CLAVE_CIFRADO` | Clave local de cifrado Fernet |
 | `AVENTURA_CLAVE_INDICE` | Clave independiente para índices HMAC |
-| `AVENTURA_SINCRONIZAR` | Habilitación del modo sincronizado |
+| `AVENTURA_SINCRONIZAR` | Activa el modo sincronizado. Cambiar a 0 no borra una vinculación ya guardada |
 | `SUPABASE_URL` | Dirección del proyecto remoto |
 | `SUPABASE_PUBLISHABLE_KEY` | Clave publicable del proyecto |
 | `SUPABASE_SSLROOTCERT` | Ruta opcional de un certificado CA adicional, cuando la instalación lo requiera |
@@ -608,15 +617,16 @@ Para respaldar una instalación, cerrar la aplicación y conservar de manera seg
 | Operación | Comportamiento |
 |---|---|
 | Inicio de sesión local | No requiere conexión con Supabase |
-| Registro y consulta de clientes | Se realiza en SQLite; los cambios se envían cuando hay conexión |
+| Registro y consulta de clientes | SQLite local. Solo se envían cambios en instalaciones vinculadas |
 | Cotización de reserva | Utiliza el catálogo y los cupos conocidos localmente |
-| Reserva en modo vinculado | Guarda una solicitud local pendiente de confirmación remota |
+| Reserva en modo local | Confirma pago completo y reserva en la misma transacción SQLite |
+| Reserva en modo vinculado | Guarda una solicitud cifrada en espera de respuesta |
 | Confirmación remota | Supabase vuelve a validar disponibilidad, precio y permisos; registra reserva y pago de forma transaccional si procede |
 | Reintento de una solicitud | Conserva el código de operación para evitar duplicar el mismo pago o reserva |
 | Recuperación de conexión | El hilo de sincronización procesa las operaciones pendientes mientras la aplicación está abierta |
 | Conflicto remoto | La solicitud puede quedar en estado `requiere_revision` |
 
-En modo vinculado, una solicitud pendiente no significa que exista una reserva confirmada ni un pago registrado. No cobrar nuevamente ni crear otra solicitud para sustituir una operación cuyo resultado aún se desconoce. Revisar primero su estado y referencia.
+En modo vinculado, una solicitud pendiente indica que el equipo todavía desconoce el resultado definitivo. No cobrar nuevamente ni crear otra solicitud para sustituir una operación cuyo resultado aún se desconoce. Revisar primero su estado y referencia.
 
 En modo exclusivamente local, el servicio de reservas utiliza la transacción SQLite. Este modo no equivale a una venta confirmada por Supabase y no debe mezclarse con el modo remoto sin una migración adecuada.
 
@@ -625,12 +635,12 @@ En modo exclusivamente local, el servicio de reservas utiliza la transacción SQ
 | Estado | Significado |
 |---|---|
 | `pendiente` | Solicitud local en espera de confirmación remota |
-| `confirmada` | Reserva y pago registrado |
+| `confirmada` | Reserva y pago registrados |
 | `requiere_revision` | Operación que requiere revisión |
 
 Para reproducir la prueba offline, utilizar una instalación vinculada y una salida con cupos. Desconectar internet, registrar una solicitud ficticia, comprobar su estado pendiente en la opción 4, restablecer la conexión con la aplicación abierta y verificar su confirmación. Consultar los totales de reservas y pagos en el proyecto de pruebas para confirmar la persistencia.
 
-Esta prueba se realizó durante el desarrollo. H14 originalmente contempla confirmación local; el comportamiento actual deja la solicitud pendiente hasta la confirmación remota. La diferencia requiere acuerdo explícito con el docente.
+**Decisión H09/H14 (#20 y #26).** H09 tiene prioridad «Debe» y H14 conserva «Debería», según la [revisión de Nilson](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/26#issuecomment-7713683986). Ambas están programadas. El modo de instalación determina quién confirma. Sin vínculo, SQLite confirma sin internet y sin promesa de envío. Vinculado, incluso con internet, la solicitud se encola y Supabase confirma si siguen vigentes el precio, el pago completo y los cupos. Una caída de red no cambia de modo. Si la respuesta se pierde, se conserva la referencia porque el servidor podría haber registrado ya la venta. Un rechazo definitivo requiere revisión con el cliente. Ver [trazabilidad](docs/trazabilidad_y_revision.md).
 
 ## Solución de problemas
 
@@ -663,14 +673,24 @@ Las pruebas automatizadas utilizan servicios reales y, cuando corresponde, SQLit
 
 ### Archivos de pruebas
 
-| Archivo | Objetivo | Métodos |
-|---|---|---:|
-| [test_concurrencia.py](tests/test_concurrencia.py) | Dos vendedores compiten por el último cupo | 1 |
-| [test_rollback.py](tests/test_rollback.py) | Revertir escrituras cuando falla el pago | 1 |
-| [test_idempotencia.py](tests/test_idempotencia.py) | Reintentos, conflicto de código e importe incorrecto | 2 |
-| [test_http_401.py](tests/test_http_401.py) | Recuperación exitosa, 401 persistente y renovación rechazada | 3 |
-| [test_persona.py](tests/test_persona.py) | Abstracción, herencia/polimorfismo, validación de guía y disponibilidad | 4 |
-| **Total** | | **11** |
+| Archivo | Métodos |
+|---|---:|
+| [test_acceso.py](tests/test_acceso.py) | 5 |
+| [test_cifrado.py](tests/test_cifrado.py) | 4 |
+| [test_concurrencia.py](tests/test_concurrencia.py) | 1 |
+| [test_destinos.py](tests/test_destinos.py) | 7 |
+| [test_guias.py](tests/test_guias.py) | 6 |
+| [test_http_401.py](tests/test_http_401.py) | 3 |
+| [test_idempotencia.py](tests/test_idempotencia.py) | 2 |
+| [test_menus.py](tests/test_menus.py) | 2 |
+| [test_paquetes_salidas.py](tests/test_paquetes_salidas.py) | 13 |
+| [test_persona.py](tests/test_persona.py) | 4 |
+| [test_postventa.py](tests/test_postventa.py) | 5 |
+| [test_precio.py](tests/test_precio.py) | 6 |
+| [test_rollback.py](tests/test_rollback.py) | 1 |
+| [test_salidas_vigentes.py](tests/test_salidas_vigentes.py) | 8 |
+| [test_solicitudes.py](tests/test_solicitudes.py) | 2 |
+| **Total** | **69** |
 
 ### Ejecutar las pruebas
 
@@ -691,33 +711,20 @@ Pruebas individuales:
 .\.venv\Scripts\python.exe -m unittest tests.test_persona -v
 ```
 
-El 12/12/2026, el responsable de las pruebas confirmó que la suite integrada de 11 métodos finalizó correctamente (`OK`), con los resultados esperados y sin fallos reportados. La revisión de sintaxis no sustituye las pruebas de ejecución.
+### Evidencia automatizada del 15/12/2026
 
-### Evidencias y alcance
+La revisión automatizada asistida por IA aprobó 69 pruebas en una copia aislada. La reproducción por el equipo está pendiente. El código correspondiente se publicó en `ad9df6f`. El resultado anterior pertenece a la copia aislada previa a la publicación. Los resultados corresponden a SQLite temporal y respuestas controladas. No se usaron credenciales del proyecto. No se midió el tiempo de instalación y no se verificó Supabase real en esta revisión.
 
-| Comprobación | Resultado registrado durante el desarrollo |
-|---|---|
-| SQLite | Rollback, concurrencia y restricciones PRIMARY KEY, FOREIGN KEY, UNIQUE, NOT NULL y CHECK comprobados |
-| Concurrencia local | Dos vendedores cotizaron el último cupo; una confirmación, un pago y un evento; la otra solicitud fue rechazada |
-| Rollback | Fallo controlado durante el pago mediante trigger temporal; cero reservas, pagos y eventos incompletos; cupo conservado y recuperación posterior comprobada |
-| Idempotencia local | Cinco ejecuciones de la misma solicitud; una reserva, un pago y un evento. Se rechazó reutilizar el código con datos distintos y una nueva venta sin cupos |
-| Validación de importes | Importes inferiores y superiores rechazados; sin reservas, pagos, eventos ni descuento de cupos |
-| HTTP 401 | Tres pruebas aprobadas con respuestas controladas: recuperación exitosa, bloqueo ante 401 persistente y renovación rechazada; almacenamiento cifrado del token renovado comprobado |
-| Abstracción y POO | Cuatro pruebas aprobadas: abstracción, herencia, polimorfismo de Usuario, Cliente y Guia, conservación de permisos y normalización, validación y disponibilidad del guía |
-| Disponibilidad del guía | Intervalos inclusivos, días habilitados, solapamientos y fechas inválidas comprobados en el dominio |
-| Supabase real | Vinculación, catálogo, usuarios, clientes, reservas y pagos comprobados; rechazo de venta sin cupos y recuperación offline/online verificados |
+| Criterio | Resultado observado | Fecha | Commit de referencia |
+|---|---|---|---|
+| Suite de la versión anterior | 45/45 | 15/12/2026 | `3881279` |
+| Bloqueo al tercer fallo | La clave correcta se rechaza a los 299 s y funciona a los 300 s | 15/12/2026 | `ad9df6f` |
+| Contraseña y sesión | Hashes bcrypt distintos, claves débiles rechazadas, cierre e inactividad bloquean operaciones | 15/12/2026 | `ad9df6f` |
+| Datos y permisos | RUT recuperable con y sin puntos, cifrado de guías y rechazo a vendedor | 15/12/2026 | `ad9df6f` |
+| Consultas parametrizadas | Texto especial guardado como dato, tabla accesible | 15/12/2026 | `ad9df6f` |
+| H14 local | En espera y revisión no hay venta local. Reaplicar una confirmación conserva una reserva y un pago | 15/12/2026 | `ad9df6f` |
 
-Las comprobaciones individuales y la ejecución integrada fueron satisfactorias según la confirmación del responsable de pruebas del 12/12/2026: 11 de 11 métodos aprobados. Se conserva la distinción entre pruebas locales, respuestas HTTP controladas y operaciones comprobadas contra Supabase real. La aprobación se limita a los escenarios ejecutados y no implica una auditoría integral del sistema.
-
-### Validación pendiente
-
-- Repetir las pruebas de regresión al integrar nuevas funcionalidades del catálogo; conservar evidencias de ejecución.
-- Medir el criterio de cinco minutos de la issue #27 desde una instalación nueva.
-- Integrar la disponibilidad de Guia en la transacción de programación de salidas y probar asignaciones concurrentes e incompatibles.
-- Revisar pruebas sistemáticas de bloqueo, expiración de sesión, revocación y seguridad de transporte.
-- Idempotencia y concurrencia remotas, y HTTP 401 contra una instancia real de Supabase: pendientes; las respuestas HTTP controladas no sustituyen estas pruebas.
-- Medir el rendimiento de la sincronización de manera reproducible.
-- Acordar el alcance final y consolidar evidencias de aceptación durante H15.
+La demostración presencial de la clase abstracta, las pruebas contra un proyecto remoto y el ensayo de defensa están reservados al equipo.
 
 Para verificar la persistencia remota sin mostrar datos personales, usar consultas de solo lectura en el proyecto de pruebas:
 
@@ -728,6 +735,49 @@ FROM aventura.pago;
 ```
 
 Utilizar exclusivamente datos ficticios. No modificar la base habitual ni compartir información privada.
+
+## Aceptación por criterio
+
+El código fuente de referencia se publicó en `ad9df6f`. Los resultados registrados proceden de la revisión automatizada anterior en una copia aislada. Las comprobaciones manuales del equipo siguen pendientes. La fecha corresponde a la revisión del estado y el SHA identifica el código de referencia.
+
+| Historia | Criterio | Resultado observado o pendiente | Fecha | Código de referencia |
+|---|---|---|---|---|
+| H01 | Esquema y ejecución local | SQLite temporal inicializado, sin servicios externos. Integridad comprobada tras rollback. | 15/12/2026 | `ad9df6f` |
+| H01 | Texto parametrizado | O'Higgins se recupera completo. Nombre de destino con caracteres especiales se conserva sin alterar la tabla. | 15/12/2026 | `ad9df6f` |
+| H02 | Primera cuenta | La preparación de la suite crea y autentica al superadministrador. | 15/12/2026 | `ad9df6f` |
+| H02 | Permisos | ServicioUsuarios rechaza que el vendedor cree administradores. | 15/12/2026 | `ad9df6f` |
+| H03 | Claves e identidad | Misma contraseña, hashes bcrypt distintos. Claves débiles rechazadas. Aviso idéntico para usuario inexistente y contraseña incorrecta. | 15/12/2026 | `ad9df6f` |
+| H03 | Bloqueo | El tercer fallo bloquea. Con reloj de prueba a 299 s la clave correcta se rechaza y a 300 s se admite. | 15/12/2026 | `ad9df6f` |
+| H03 | Cerrar sesión e inactividad | Acción protegida rechazada tras cerrar sesión o agotar 900 s. | 15/12/2026 | `ad9df6f` |
+| H04 | Alta, edición y consulta | Se conservan los datos normalizados. El vendedor no puede gestionarlos. | 15/12/2026 | `ad9df6f` |
+| H04 | Retiro y borrado | Un destino referenciado queda protegido. Se puede retirar y se excluye de los disponibles. | 15/12/2026 | `ad9df6f` |
+| H05 | Agenda | El servicio rechaza fechas solapadas y días no habilitados. | 15/12/2026 | `ad9df6f` |
+| H05 | Guías | Nombre, correo y teléfono cifrados y recuperables. Se rechazan días repetidos y datos inválidos. Se comprueban menú y permisos. | 15/12/2026 | `ad9df6f` |
+| H06 | Recorrido | Paquete vacío rechazado. Orden y suma de entradas conservados. Retiro y borrado protegidos. | 15/12/2026 | `ad9df6f` |
+| H06 | Salida | Rechazo de intervalo incorrecto, capacidad inválida y paquete retirado. Fallo intermedio revierte las escrituras. | 15/12/2026 | `ad9df6f` |
+| H07 | Precio | $12.000 de entradas y $3.000 de gastos con margen del 25 % producen $20.000 por persona. Reparto fijo y redondeo comprobados. | 15/12/2026 | `ad9df6f` |
+| H08 | Vigencia | Solo se ofrecen salidas publicadas futuras con cupos y paquete activo. Agotadas y vencidas siguen en el historial de salidas. | 15/12/2026 | `ad9df6f` |
+| H09 | Cliente | RUT con guion y dígito correcto. Se encuentra con y sin puntos. Correo inválido rechazado. Se acepta un dominio distinto de Gmail. | 15/12/2026 | `ad9df6f` |
+| H09 | Concurrencia | Dos solicitudes sobre el último cupo dejan una venta, un pago y un evento. | 15/12/2026 | `ad9df6f` |
+| H09 | Transacción local | Un fallo al guardar el pago deja cero escrituras parciales. Se recupera el cupo y funciona la siguiente operación. | 15/12/2026 | `ad9df6f` |
+| H09 | Pago y reintentos | Importe incorrecto rechazado. Mismo código y contenido conservan la venta. Contenido distinto rechazado. | 15/12/2026 | `ad9df6f` |
+| H09 | Movilización y pago | Movilización opcional. Los importes de prueba se registran internamente sin transferencias bancarias. | 15/12/2026 | `ad9df6f` |
+| H10 | RUT, código e historial | Dos formatos de RUT y el código recuperan la misma compra. Se prueban filtros por vendedor y paquete. Falta una prueba específica con viajes ya pasados. | 15/12/2026 | `ad9df6f` |
+| H11 | Corrección de observaciones | Otro vendedor puede corregir la observación. Se conserva el vendedor original y se admite el reintento de la venta. | 15/12/2026 | `ad9df6f` |
+| H11 | Implementada en modo local | Correcciones de observaciones y cancelaciones con devolución interna. La gestión remota queda fuera de esta versión. |
+| H11 | Total | Una solicitud pendiente conserva dos cupos. Aprobar devuelve $40.000 y deja diez libres. Rechazar mantiene la venta. Doble resolución bloqueada. | 15/12/2026 | `ad9df6f` |
+| H11 | Alcance | Operaciones locales. Base vinculada rechaza la cancelación para evitar divergencia. | 15/12/2026 | `ad9df6f` |
+| H12 | Período y ocupación | Dos cupos sobre diez dan 20 %. $60.000 menos $20.000 dan $40.000 netos. Al completar la devolución quedan $0 netos. Se verificó el costo estimado. | 15/12/2026 | `ad9df6f` |
+| H12 | Autorización | Administrador y superadministrador consultan. Vendedor y rango inválido rechazados. | 15/12/2026 | `ad9df6f` |
+| H13 | Consola por rol | Pruebas de menú con entradas controladas. Se listan salidas antes de pedir el ID. Se programa con dos destinos, se reserva, se cancela y se consulta un reporte. | 15/12/2026 | `ad9df6f` |
+| H13 | RF25 y errores | Interfaz gráfica pendiente. Consultas en infraestructura. Los mensajes de acceso se prueban con datos ficticios. Falta revisión visual por rol. | 15/12/2026 | `ad9df6f` |
+| H14 | Pendiente y revisión | Una solicitud pendiente o en revisión no registra un pago ni una reserva local. Mantiene el cupo disponible. | 15/12/2026 | `ad9df6f` |
+| H14 | Confirmación repetida | Dos respuestas controladas iguales dejan una reserva y un pago local. Falta ensayo remoto en esta versión. | 15/12/2026 | `ad9df6f` |
+| H14 | Reconexión | Pruebas de recuperación de sesión con respuestas controladas. El corte y retorno de internet real queda pendiente del equipo. | 15/12/2026 | `ad9df6f` |
+| H15 | Instalación limpia y secretos | No se incluyó .env real. Falta el tiempo medido por Diego o Francisco en copia limpia y la evidencia de revisión cruzada. | 15/12/2026 | `ad9df6f` |
+| H15 | Rendimiento | RNF11 pendiente de medición en el equipo de demostración. El tiempo total de la suite no mide la latencia del sistema. | 15/12/2026 | `ad9df6f` |
+| H16 | Reutilización | La nueva salida revalida guía, fechas y destinos. La anterior y sus ventas se conservan. | 15/12/2026 | `ad9df6f` |
+| H16 | Filtros | Se comprueban fecha y cupos en el servicio del vendedor. El administrador filtra y reutiliza desde consola. | 15/12/2026 | `ad9df6f` |
 
 ## Buenas prácticas de desarrollo
 
@@ -749,7 +799,8 @@ El uso de inteligencia artificial se documenta de acuerdo con RNF12, indicando q
 
 Los registros individuales están disponibles en:
 
-- [Bitácoras IA del equipo](bitacora-ia/)
+- [Bitácora consolidada de IA](bitacora-ia/bitacora_ia.md)
+- [Francisco · Parte 2](bitacora-ia/bitacora_francisco_parte_2.md)
 - [Diego · Parte 1](bitacora-ia/bitacora_diego_parte_1.md)
 - [Diego · Parte 2](bitacora-ia/bitacora_diego_parte_2.md)
 - [Francisco · Parte 1](bitacora-ia/bitacora_francisco_parte_1.md)
