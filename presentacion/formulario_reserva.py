@@ -304,9 +304,8 @@ def registrar_reserva(clientes, reservas):
             )
 
             print(
-                "Pendiente de confirmación: "
-                "no hay un pago registrado "
-                "ni cupos asignados."
+                "Pendiente de confirmación. Esta referencia no garantiza cupos. "
+                "Consulta su estado antes de repetir la operación."
             )
 
             print(

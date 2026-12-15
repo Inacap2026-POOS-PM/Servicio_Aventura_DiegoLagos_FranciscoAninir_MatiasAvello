@@ -9,7 +9,7 @@ La ES4 dura **4 semanas**, de la semana 15 a la 18. Calendario actualizado segú
 - **Última semana:** clases el **miércoles 16/12**, el **jueves 17/12** y el **viernes 18/12**.
 - **Viernes 18/12:** defensas individuales y entrega del informe y el código en el AAI, hasta las 23:00.
 
-Los sprints y las historias (H01–H16) están en [backlog_y_sprints.md](backlog_y_sprints.md). Estado al **miércoles 09/12**.
+Los sprints y las historias (H01–H16) están en [backlog_y_sprints.md](backlog_y_sprints.md). Fechas previstas y avance al **15/12/2026**. El estado incluye la copia de revisión. La columna de estado no sustituye la evidencia de las reuniones.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "Calibri, Carlito, Arial, sans-serif", "titleColor": "#000000", "sectionBkgColor": "#DDEBF7", "altSectionBkgColor": "#FFFFFF", "sectionBkgColor2": "#DDEBF7", "gridColor": "#BFBFBF", "taskBkgColor": "#9BC2E6", "taskBorderColor": "#2F75B5", "taskTextColor": "#000000", "taskTextDarkColor": "#000000", "taskTextOutsideColor": "#000000", "activeTaskBkgColor": "#FFE699", "activeTaskBorderColor": "#BF8F00", "doneTaskBkgColor": "#A9D08E", "doneTaskBorderColor": "#548235", "critBkgColor": "#F8696B", "critBorderColor": "#C00000"}, "themeCSS": ".section { stroke: #BFBFBF; stroke-width: 1px; opacity: 0.7; } .grid .tick line { stroke: #BFBFBF; opacity: 1; } .grid .tick text { fill: #000000; }", "gantt": {"barHeight": 22, "barGap": 6, "fontSize": 12, "sectionFontSize": 13, "leftPadding": 80, "topAxis": true}}}%%
@@ -22,6 +22,7 @@ gantt
     todayMarker off
 
     section Sprint 1
+    Seguimiento en línea 28/11 :milestone, r1, 2026-11-28, 0d
     C15 · guía y entrevista                       :milestone, m15, 2026-11-27, 0d
     Requerimientos (Francisco y Matías)           :done, req, 2026-11-27, 2026-12-02
     Roles del equipo (Diego)                      :done, rol, 2026-11-27, 2026-12-03
@@ -29,23 +30,25 @@ gantt
     Backlog, sprints y Gantt (Diego)              :done, bkl, 2026-12-02, 2026-12-03
 
     section Sprint 2
+    Seguimiento en línea 05/12 :milestone, r2, 2026-12-05, 0d
     C16 · revisión de la parte teórica            :milestone, m16, 2026-12-04, 0d
     H01-H03 Base SQLite y acceso seguro (Matías)  :done, acc, 2026-12-04, 2026-12-06
     Correcciones docentes hasta terminar (Diego y Francisco) :active, cor, 2026-12-09, 2026-12-17
-    H13 Login gráfico y menú por rol (Diego)      :active, gui, 2026-12-09, 2026-12-10
-    H04 Destinos (Francisco)                      :active, des, 2026-12-09, 2026-12-10
-    H09 Registro de clientes (Matías)             :active, cli, 2026-12-09, 2026-12-10
+    H13 Acceso y menú por rol (Diego)      :active, gui, 2026-12-09, 2026-12-10
+    H04 Destinos (Matías)                      :done, des, 2026-12-09, 2026-12-10
+    H09 Registro de clientes (Matías)             :done, cli, 2026-12-09, 2026-12-10
 
     section Cierre
+    Seguimiento en línea 12/12 :milestone, r3, 2026-12-12, 0d
     C17 · revisión de avance                      :milestone, m17, 2026-12-11, 0d
-    H05-H07 Guías, paquetes, salidas y precio (Francisco) :crit, cat, 2026-12-11, 2026-12-13
-    H09 Reserva con pago (Matías)                 :crit, res, 2026-12-11, 2026-12-14
+    H05-H07 Guías y catálogo (Matías y Francisco) :crit, cat, 2026-12-11, 2026-12-13
+    H09 Reserva con pago (Matías)                 :done, res, 2026-12-11, 2026-12-14
     H13 Vistas por rol (Diego)                    :vis, 2026-12-11, 2026-12-15
     Informe Técnico Grupal (todos)                :crit, inf, 2026-12-12, 2026-12-17
     H08 Salidas para vender (Francisco)           :crit, ven, 2026-12-14, 2026-12-15
     H10 Búsqueda e historial (Diego)              :his, 2026-12-14, 2026-12-15
     H11 Cancelaciones y devoluciones (Diego)      :can, 2026-12-15, 2026-12-16
-    H14 Sincronización, opcional (Matías)         :sin, 2026-12-15, 2026-12-17
+    H14 Solicitudes pendientes, opcional (Matías)         :active, sin, 2026-12-15, 2026-12-17
     Clase mié 16/12 · integración                 :milestone, c16b, 2026-12-16, 0d
     H16 Reutilizar recorrido (Francisco)          :reu, 2026-12-16, 2026-12-16
     H12 Reportes (Diego)                          :rep, 2026-12-16, 2026-12-17
@@ -70,36 +73,36 @@ Cada sprint parte con una clase y termina justo antes de la siguiente.
 | Product Backlog, plan de sprints y carta Gantt | Diego | 02/12 | 03/12 | Requerimientos | Hecho |
 | **Hito C16:** revisión de la parte teórica | Todos | 04/12 | 04/12 | Sprint 1 | Hecho |
 | H01–H03 Base SQLite, cuentas y login con bcrypt | Matías | 04/12 | 06/12 | Modelo relacional | Hecho (commit `7e8f44a`) |
-| Correcciones docentes: #4 (Diego), #1, #6 y #8 (Francisco) | Diego y Francisco | 09/12 | 17/12 | Revisión del 04/12 | En curso; las issues siguen abiertas hasta terminar el trabajo |
-| H13 Ventana de inicio de sesión y menú por rol | Diego | 09/12 | 10/12 | H03 | En curso |
-| H04 Destinos | Francisco | 09/12 | 10/12 | H01 | En curso |
-| H09 Registro de clientes (RUT validado y cifrado) | Matías | 09/12 | 10/12 | H01 | En curso |
+| Correcciones docentes: #4 (Diego), #1, #6 y #8 (Francisco) | Diego y Francisco | 09/12 | 17/12 | Revisión del 04/12 | En curso; ver estados en el backlog |
+| H13 Acceso y menú por rol | Diego | 09/12 | 10/12 | H03 | En curso |
+| H04 Destinos | Matías | 09/12 | 10/12 | H01 | Hecho |
+| H09 Registro de clientes (RUT validado y cifrado) | Matías | 09/12 | 10/12 | H01 | Hecho en modo local (#19 y #20) |
 | **Hito C17:** sesión de trabajo y revisión de avance | Todos | 11/12 | 11/12 | Sprint 2 | — |
-| H05–H07 Guías, paquetes, salidas y cálculo de precio | Francisco | 11/12 | 13/12 | H04 | Por hacer |
-| H09 Confirmar reserva con pago completo | Matías | 11/12 | 14/12 | H06–H07 y registro de clientes | Por hacer |
-| H13 Vistas de administrador, vendedor y superadministrador | Diego | 11/12 | 15/12 | Login gráfico | Por hacer |
+| H05–H07 Guías, paquetes, salidas y precio | Matías (guías) y Francisco (agenda y paquetes) | 11/12 | 13/12 | H04 | Servicios y menús en revisión |
+| H09 Confirmar reserva con pago completo | Matías | 11/12 | 14/12 | H06–H07 y registro de clientes | Hecho en modo local (#19 y #20) |
+| H13 Vistas de administrador, vendedor y superadministrador | Diego | 11/12 | 15/12 | H03 | Consola. Interfaz gráfica pendiente |
 | Informe Técnico Grupal | Diego (todos aportan) | 12/12 | 17/12 | Parte teórica corregida | Por hacer |
-| H08 Salidas vigentes con cupos para vender | Francisco | 14/12 | 15/12 | H06–H07 | Por hacer |
-| H10 Búsqueda e historial de reservas | Diego | 14/12 | 15/12 | H09 | Por hacer |
-| H11 Modificación, cancelaciones y devoluciones | Diego | 15/12 | 16/12 | H09 | Por hacer |
-| H14 Sincronización con Supabase (**Debería**, solo si el núcleo está completo) | Matías | 15/12 | 17/12 | H09 | Opcional |
+| H08 Salidas vigentes con cupos para vender | Francisco | 14/12 | 15/12 | H06–H07 | Menú de ventas en revisión |
+| H10 Búsqueda e historial de reservas | Diego | 14/12 | 15/12 | H09 | En revisión local |
+| H11 Modificación, cancelaciones y devoluciones | Diego | 15/12 | 16/12 | H09 | En revisión local |
+| H14 Solicitud pendiente y confirmación en Supabase (**Debería**) | Matías | 15/12 | 17/12 | H09 | Parcial. Falta evidencia remota de #26 |
 | **Hito:** clase del miércoles · integración en la interfaz | Todos | 16/12 | 16/12 | — | — |
-| H16 Reutilizar un recorrido (RF18) y filtros (RF17, Debería) | Francisco | 16/12 | 16/12 | H06 | Por hacer |
-| H12 Reportes por período | Diego | 16/12 | 17/12 | H09 y H11 | Por hacer |
-| H15 Pruebas de aceptación y README de ejecución | Todos | 16/12 | 17/12 | Historias terminadas | Por hacer |
+| H16 Reutilizar recorrido y filtros | Francisco | 16/12 | 16/12 | H06 | Menú de reutilización y filtros en revisión |
+| H12 Reportes por período | Diego | 16/12 | 17/12 | H09 y H11 | En revisión local |
+| H15 Pruebas de aceptación y README de ejecución | Todos | 16/12 | 17/12 | Historias terminadas | En revisión local |
 | Trazabilidad y revisión de calidad (#10) | Diego | 17/12 | 17/12 | Correcciones, historias y pruebas terminadas | Por hacer |
 | **Hito:** clase del jueves · ensayo de defensas | Todos | 17/12 | 17/12 | Pruebas | — |
 | Revisión final del informe y del código, y subida al AAI | Diego | 18/12 | 18/12 (hasta las 23:00) | Informe y pruebas | Por hacer |
 | **Hito:** clase del viernes · defensas individuales y entrega | Todos | 18/12 | 18/12 | Todo lo anterior | — |
 
-## Meta para la C17 (viernes 11/12)
+## Meta original para la C17 (viernes 11/12)
 
 Lo que el equipo debe mostrar funcionando en la revisión de avance:
 
-1. **Correcciones docentes en avance:** la carta Gantt (#5) ya está al nuevo calendario y cerrada. Las demás issues de corrección siguen abiertas hasta terminar el trabajo, y la trazabilidad (#10) se actualiza al final, cuando todo lo relacionado esté terminado.
+1. **Correcciones docentes en avance:** la carta Gantt (#5) ya está al nuevo calendario y cerrada. El backlog separa correcciones cerradas y abiertas. La trazabilidad (#10) se actualiza al final, cuando todo lo relacionado esté terminado.
 2. **Acceso seguro (Matías, hecho):** cuenta inicial, login con bcrypt, bloqueo al tercer fallo y gestión de cuentas.
 3. **Login gráfico (Diego):** la ventana de inicio de sesión usa `ServicioAcceso` y abre un menú distinto según el rol.
-4. **Destinos (Francisco):** registrar, modificar, retirar y listar destinos guardados en SQLite.
+4. **Destinos (Matías):** registrar, modificar, retirar y listar destinos guardados en SQLite.
 5. **Clientes (Matías):** registrar un cliente con RUT validado y datos cifrados.
 
 **Regla de corte:** si el domingo 13/12 H09 no confirma reservas, H14 y los filtros de H16 (RF17) quedan fuera para asegurar el núcleo.

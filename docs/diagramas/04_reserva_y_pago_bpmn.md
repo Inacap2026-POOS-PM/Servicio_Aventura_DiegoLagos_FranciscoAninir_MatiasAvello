@@ -5,7 +5,7 @@
 1. El cliente solicita un viaje indicando sus necesidades y cantidad de personas. El agente consulta las salidas disponibles y presenta las alternativas, el detalle de las entradas incluidas y el precio final.
 2. El cliente elige la salida y la cantidad de cupos. Si no acepta la oferta, termina la atención sin reserva. Si acepta, el agente confirma la disponibilidad. Si no hay cupos suficientes, informa y ofrece otra salida; la atención termina sin reserva para esa salida y puede iniciarse una nueva solicitud.
 3. El cliente entrega sus datos; el agente los registra y solicita el pago total. El cliente realiza el pago y el agente comprueba que sea completo y que todavía existan cupos suficientes para confirmar la venta. Si alguna condición no se cumple, informa que no se confirma la reserva y devuelve íntegramente cualquier importe recibido por el mismo medio de pago, cuando corresponda. No se descuentan cupos.
-4. Con cupos suficientes y pago completo, el agente confirma y registra la reserva, entrega el comprobante y el cliente lo recibe. La venta conserva la identidad del vendedor que la registró.
+4. Si el resultado está pendiente, el agente entrega una referencia y consulta el estado antes de continuar. Con cupos suficientes y pago completo, el agente confirma y registra la reserva, entrega el comprobante y el cliente lo recibe. La venta conserva la identidad del vendedor que la registró.
 
 ```mermaid
 flowchart LR
@@ -29,7 +29,9 @@ flowchart LR
         V3[Informar falta de cupos<br/>y ofrecer otra salida]
         F2(((Sin reserva)))
         V4[Registrar datos y<br/>solicitar pago total]
-        V5[Recibir pago y confirmar cupos]
+        V5[Recibir pago y comprobar cupos]
+        G4{¿Resultado disponible?}
+        V8[Entregar referencia y consultar estado]
         G3{¿Pago completo<br/>y cupos suficientes?}
         V6[Informar y devolver<br/>lo recibido si corresponde]
         F3(((Sin reserva)))
@@ -39,7 +41,9 @@ flowchart LR
     G1 -- No --> F1
     G1 -- Sí --> V2 --> G2
     G2 -- No --> V3 --> F2
-    G2 -- Sí --> C3 --> V4 --> C4 --> V5 --> G3
+    G2 -- Sí --> C3 --> V4 --> C4 --> V5 --> G4
+    G4 -- Pendiente --> V8 --> G4
+    G4 -- Sí --> G3
     G3 -- No --> V6 --> F3
     G3 -- Sí --> V7 --> C5 --> FIN
 
@@ -48,7 +52,7 @@ flowchart LR
     classDef gw fill:#fff3cd,stroke:#e0a800
     class INI start
     class FIN,F1,F2,F3 endev
-    class G1,G2,G3 gw
+    class G1,G2,G3,G4 gw
 ```
 
 ## Condiciones del negocio
@@ -59,4 +63,4 @@ flowchart LR
 
 ## Trazabilidad
 
-RF16, RF19–RF21; RN02–RN04, RN06 y RN08. El inicio de sesión y los mecanismos internos de seguridad, persistencia, concurrencia y continuidad se documentan en los [requerimientos no funcionales](../requerimientos/02_requerimientos_no_funcionales.md), los [casos de uso](01_casos_de_uso.md) y las [clases](02_diagrama_de_clases.md), según corresponda; no son actividades de este proceso comercial.
+H09 y H14. RF16, RF19–RF21, RN02–RN04, RN06 y RN08. El inicio de sesión y los mecanismos internos de seguridad, persistencia, concurrencia y continuidad se documentan en los [requerimientos no funcionales](../requerimientos/02_requerimientos_no_funcionales.md), los [casos de uso](01_casos_de_uso.md) y las [clases](02_diagrama_de_clases.md), según corresponda; no son actividades de este proceso comercial.

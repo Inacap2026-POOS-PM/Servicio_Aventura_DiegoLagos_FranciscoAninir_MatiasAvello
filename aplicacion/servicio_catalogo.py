@@ -8,10 +8,11 @@ from datetime import date
 from dominio.destino import Destino
 from dominio.errores import (
     AccesoDenegado,
+    Configuracion,
     Conflicto,
     DatosInvalidos,
 )
-from dominio.guia import Guia
+from dominio.guia import Guia, normalizar_dias_habilitados
 from dominio.pago import validar_entero_positivo
 from dominio.paquete import Paquete
 from dominio.salida import Salida, SalidaCatalogo
@@ -34,7 +35,8 @@ ROLES_CATALOGO = frozenset({
 class ServicioCatalogo:
     """Coordina las operaciones autorizadas del catálogo."""
 
-    def __init__(self, acceso, hoy=date.today):
+    def __init__(self, acceso, hoy=date.today, *, seguridad=None):
+        self.seguridad = seguridad
         self.acceso = acceso
         self.hoy = hoy
         self.base = acceso.base
@@ -53,6 +55,50 @@ class ServicioCatalogo:
                 "Tu cuenta no tiene permiso "
                 "para gestionar el catálogo."
             )
+
+    def _proteccion(self):
+        if self.seguridad is None:
+            raise Configuracion("Falta configurar la protección de datos.")
+        return self.seguridad
+
+    def registrar_guia(self, guia: Guia, *, conexion=None) -> int:
+        """Usa la misma transacción al generar todo el catálogo de ejemplo."""
+        if conexion is None:
+            with self.base.transaccion() as con:
+                return self.registrar_guia(guia, conexion=con)
+        self._autorizar(conexion)
+        if not isinstance(guia, Guia) or guia.id_guia is not None:
+            raise DatosInvalidos("Revisa la ficha del nuevo guía.")
+        ficha = guia.normalizado()
+        cifrar = self._proteccion().cifrar
+        return self.repo.guias.insertar(conexion, {
+            "nombre_cif": cifrar(ficha.nombre),
+            "telefono_cif": cifrar(ficha.telefono),
+            "correo_cif": cifrar(ficha.correo),
+            "dias_habilitados": json.dumps(ficha.dias_habilitados, ensure_ascii=False),
+        })
+
+    @staticmethod
+    def _dias_guia(fila):
+        try:
+            return normalizar_dias_habilitados(json.loads(fila["dias_habilitados"]))
+        except (ValueError, TypeError, DatosInvalidos) as error:
+            raise Conflicto("No se pudo comprobar la agenda del guía.") from error
+
+    def listar_guias(self) -> list[Guia]:
+        with self.base.transaccion(escritura=False) as con:
+            self._autorizar(con)
+            descifrar = self._proteccion().descifrar
+            return [
+                Guia(
+                    nombre=descifrar(f["nombre_cif"]),
+                    telefono=descifrar(f["telefono_cif"]),
+                    correo=descifrar(f["correo_cif"]),
+                    dias_habilitados=self._dias_guia(f),
+                    id_guia=f["id_guia"],
+                )
+                for f in self.repo.listar_guias(con)
+            ]
 
     @staticmethod
     def _validar_destino(destino):
@@ -458,9 +504,7 @@ class ServicioCatalogo:
             nombre="",
             telefono="",
             correo="",
-            dias_habilitados=tuple(
-                json.loads(fila["dias_habilitados"])
-            ),
+            dias_habilitados=self._dias_guia(fila),
             id_guia=id_guia,
         )
 
@@ -663,3 +707,17 @@ class ServicioCatalogo:
             self._autorizar(con)
 
             return self._leer_salidas(con)
+
+    def listar_paquetes(self) -> list[Paquete]:
+        with self.base.transaccion(False) as con:
+            self._autorizar(con)
+            return [self._obtener_paquete(con, i) for i in self.repo.ids_paquetes(con)]
+
+    def filtrar_salidas(self, desde: date, hasta: date, cupos: int) -> list[SalidaCatalogo]:
+        """Filtro administrativo sin conceder permisos de venta."""
+        validar_entero_positivo(cupos)
+        if type(desde) is not date or type(hasta) is not date or desde > hasta:
+            raise DatosInvalidos("Revisa las fechas del período.")
+        hoy = self.hoy()
+        return [s for s in self.historial_salidas() if s.se_puede_vender(hoy)
+                and desde <= s.inicio <= hasta and s.cupos_disponibles() >= cupos]

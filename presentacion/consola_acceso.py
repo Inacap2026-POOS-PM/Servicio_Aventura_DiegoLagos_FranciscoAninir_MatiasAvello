@@ -1,6 +1,13 @@
 
 """Menús de acceso y gestión de Servicio Aventura."""
 
+from aplicacion.servicio_cancelaciones import ServicioCancelaciones
+from aplicacion.servicio_reportes import ServicioReportes
+from presentacion.formulario_paquete import menu_paquetes, mostrar_salidas
+from presentacion.vista_cancelaciones import gestionar_reserva, resolver_solicitudes
+from presentacion.vista_reportes import mostrar_reporte
+from presentacion.vista_reservas import historial
+from presentacion.validaciones_formulario import FormularioCancelado
 from dominio.datos_contacto import (
     normalizar_nombre,
     normalizar_telefono,
@@ -28,8 +35,9 @@ from presentacion.entrada_segura import (
 
 from presentacion.formulario_cliente import gestionar_clientes
 from presentacion.formulario_destino import menu_destinos
+from presentacion.formulario_guia import menu_guias
 from presentacion.formulario_reserva import registrar_reserva
-from presentacion.mensajes import mostrar_error
+from presentacion.mensajes import etiqueta_persona, mostrar_error
 from presentacion.validaciones_formulario import leer_validado
 
 
@@ -343,6 +351,7 @@ def _mostrar_menu_superadministrador(catalogo):
 
     if catalogo is not None:
         print("5. Gestionar destinos")
+        print("6. Gestionar guías")
 
 
 def _mostrar_menu_vendedor(reservas):
@@ -366,7 +375,7 @@ def _mostrar_menu(
     print("             SERVICIO AVENTURA")
     print("=" * 45)
 
-    print(f"Usuario: {actual.nombre_usuario}")
+    print(f"{etiqueta_persona(actual)}: {actual.nombre_usuario}")
     print(f"Rol: {actual.rol.value.capitalize()}")
 
     print("-" * 45)
@@ -379,6 +388,7 @@ def _mostrar_menu(
         catalogo,
     ):
         print("1. Gestionar destinos")
+        print("2. Gestionar guías")
 
     elif (
         actual.rol is Rol.VENDEDOR
@@ -386,6 +396,20 @@ def _mostrar_menu(
     ):
         _mostrar_menu_vendedor(reservas)
 
+    if reservas is not None:
+        local = not hasattr(reservas, "sincronizador")
+        if actual.rol is Rol.VENDEDOR:
+            if catalogo is not None:
+                print("5. Ver salidas disponibles")
+            print("6. Buscar reserva e historial")
+            if local:
+                print("7. Modificar reserva o cancelar cupos")
+        elif _puede_gestionar_catalogo(actual, catalogo):
+            n = 7 if actual.puede_administrar_cuentas() else 3
+            print(f"{n}. Paquetes y salidas")
+            if local:
+                print(f"{n+1}. Resolver cancelaciones totales")
+            print(f"{n+2}. Reporte por período")
     print("0. Cerrar sesión")
     print("-" * 45)
 
@@ -480,32 +504,12 @@ def _gestionar_vendedor(opcion, clientes, reservas):
         gestionar_clientes(opcion, clientes)
 
 
-def _es_opcion_catalogo(actual, opcion, catalogo):
-
-    if not _puede_gestionar_catalogo(
-        actual,
-        catalogo,
-    ):
-        return False
-
-    opciones = {
-        Rol.SUPERADMINISTRADOR: "5",
-        Rol.ADMINISTRADOR: "1",
-    }
-
-    return opcion == opciones.get(actual.rol)
-
-
-def _ejecutar_catalogo(catalogo):
-
-    try:
-        menu_destinos(catalogo)
-
-    except AccesoDenegado as error:
-        mostrar_error(error)
-        return False
-
-    return True
+def _menu_catalogo(actual, opcion, catalogo):
+    if not _puede_gestionar_catalogo(actual, catalogo):
+        return None
+    if actual.rol is Rol.SUPERADMINISTRADOR:
+        return {"5": menu_destinos, "6": menu_guias}.get(opcion)
+    return {"1": menu_destinos, "2": menu_guias}.get(opcion)
 
 
 def _ejecutar_cuentas(opcion, usuarios):
@@ -539,6 +543,34 @@ def _ejecutar_vendedor(opcion, clientes, reservas):
     return True
 
 
+def _operacion_agencia(actual, opcion, reservas, catalogo):
+    if reservas is None:
+        return False
+    local = not hasattr(reservas, "sincronizador")
+    if actual.rol is Rol.VENDEDOR:
+        if opcion in ("3", "5") and catalogo is not None:
+            hay_salidas = mostrar_salidas(catalogo.listar_salidas_vigentes())
+            return opcion == "5" or not hay_salidas
+        if opcion == "6":
+            historial(reservas)
+            return True
+        if opcion == "7" and local:
+            gestionar_reserva(ServicioCancelaciones(reservas.acceso, reservas.seguridad))
+            return True
+    elif _puede_gestionar_catalogo(actual, catalogo):
+        n = 7 if actual.puede_administrar_cuentas() else 3
+        if opcion == str(n):
+            menu_paquetes(catalogo)
+            return True
+        if opcion == str(n+1) and local:
+            resolver_solicitudes(ServicioCancelaciones(reservas.acceso, reservas.seguridad))
+            return True
+        if opcion == str(n+2):
+            mostrar_reporte(ServicioReportes(reservas.acceso))
+            return True
+    return False
+
+
 def _ejecutar_opcion(
     actual,
     opcion,
@@ -548,12 +580,27 @@ def _ejecutar_opcion(
     catalogo=None,
 ):
 
-    if _es_opcion_catalogo(
-        actual,
-        opcion,
-        catalogo,
-    ):
-        return _ejecutar_catalogo(catalogo)
+    try:
+        if _operacion_agencia(actual, opcion, reservas, catalogo):
+            return True
+    except FormularioCancelado:
+        print("Operación cancelada.")
+        return True
+    except AccesoDenegado as error:
+        mostrar_error(error)
+        return False
+    except (DatosInvalidos, Conflicto, Configuracion, Almacenamiento) as error:
+        mostrar_error(error)
+        return True
+
+    menu = _menu_catalogo(actual, opcion, catalogo)
+    if menu is not None:
+        try:
+            menu(catalogo)
+        except AccesoDenegado as error:
+            mostrar_error(error)
+            return False
+        return True
 
     if actual.puede_administrar_cuentas():
         _ejecutar_cuentas(opcion, usuarios)

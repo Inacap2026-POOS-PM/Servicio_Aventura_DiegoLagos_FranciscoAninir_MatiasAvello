@@ -1,7 +1,7 @@
 
 """Generación segura e idempotente de datos de prueba."""
 
-import json
+from aplicacion.servicio_catalogo import ServicioCatalogo
 
 from datetime import date, timedelta
 from pathlib import Path
@@ -84,37 +84,6 @@ def crear_destinos(con, repositorio):
     )
 
     return primero, segundo
-
-
-def crear_guia(con, repositorio, seguridad):
-    """Registra un guía ficticio con sus datos protegidos."""
-
-    guia = Guia(
-        nombre="Guía de Ejemplo",
-        telefono="+56900000000",
-        correo="guia@example.invalid",
-        dias_habilitados=DIAS_SEMANA,
-    ).normalizado()
-
-    return repositorio.guias.insertar(
-        con,
-        {
-            "nombre_cif": seguridad.cifrar(
-                guia.nombre
-            ),
-            "telefono_cif": seguridad.cifrar(
-                guia.telefono
-            ),
-            "correo_cif": seguridad.cifrar(
-                guia.correo
-            ),
-            "dias_habilitados": json.dumps(
-                guia.dias_habilitados,
-                ensure_ascii=False,
-                separators=(",", ":"),
-            ),
-        },
-    )
 
 
 def crear_paquete(con, repositorio, destinos):
@@ -236,10 +205,10 @@ def generar_datos(base, seguridad, acceso):
             repositorio,
         )
 
-        id_guia = crear_guia(
-            con,
-            repositorio,
-            seguridad,
+        catalogo = ServicioCatalogo(acceso, seguridad=seguridad)
+        id_guia = catalogo.registrar_guia(
+            Guia("Guía de Ejemplo", "+56900000000", "guia@example.invalid", DIAS_SEMANA),
+            conexion=con,
         )
 
         id_paquete = crear_paquete(

@@ -143,3 +143,9 @@ class Reserva:
     @property
     def total_clp(self):
         return self.cantidad_inicial * self.precio_unit_clp
+
+def normalizar_codigo(valor):
+    codigo = valor.strip().upper() if isinstance(valor, str) else ""
+    if not re.fullmatch(r"VA-[0-9A-F]{32}", codigo):
+        raise DatosInvalidos("Revisa el código de la reserva.")
+    return codigo

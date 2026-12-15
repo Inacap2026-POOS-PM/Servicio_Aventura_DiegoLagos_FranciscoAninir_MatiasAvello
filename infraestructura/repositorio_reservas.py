@@ -42,7 +42,27 @@ class RepositorioReservas:
     @staticmethod
     def por_codigo(con, codigo):
         return con.execute("""
-            SELECT r.*, p.monto_clp, p.medio
+            SELECT r.*, p.monto_clp, p.medio, e.datos_json AS evento_original
             FROM reserva AS r LEFT JOIN pago AS p ON p.id_reserva = r.id_reserva
+            LEFT JOIN operacion_sincronizada e ON e.id_evento=r.codigo
+                AND e.tipo='reserva_confirmada'
             WHERE r.codigo = ?
         """, (codigo,)).fetchone()
+
+    @staticmethod
+    def historial(con, codigo, indice, vendedor, paquete):
+        return con.execute("""
+            SELECT r.codigo, r.fecha, r.estado, r.observaciones_cif, r.id_vendedor, u.nombre_usuario AS vendedor,
+                   s.id_salida, s.inicio, s.termino, t.nombre AS paquete, t.id_paquete,
+                   r.cantidad_inicial, r.precio_unit_clp, p.monto_clp, p.medio,
+                   coalesce(sum(CASE WHEN a.estado='aprobada' THEN a.cantidad ELSE 0 END),0) AS devueltos,
+                   max(CASE WHEN a.estado='pendiente' THEN 1 ELSE 0 END) AS pendiente
+            FROM reserva r JOIN cliente c USING(id_cliente)
+            JOIN usuario u ON u.id_usuario=r.id_vendedor
+            JOIN salida s USING(id_salida) JOIN paquete t USING(id_paquete)
+            JOIN pago p USING(id_reserva) LEFT JOIN cancelacion a USING(id_reserva)
+            WHERE (r.codigo=:codigo OR c.rut_idx=:indice)
+              AND (:vendedor IS NULL OR r.id_vendedor=:vendedor)
+              AND (:paquete IS NULL OR t.id_paquete=:paquete)
+            GROUP BY r.id_reserva ORDER BY r.fecha DESC,r.id_reserva DESC
+        """, {"codigo":codigo, "indice":indice, "vendedor":vendedor, "paquete":paquete}).fetchall()

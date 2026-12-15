@@ -27,7 +27,7 @@ flowchart LR
         CS(["Cerrar sesión"])
 
         GPS(["Gestionar paquetes y programar salidas"])
-        REU(["Reutilizar paquete"])
+        REU(["Reutilizar salida"])
         CDF(["Combinar destinos, fechas y cupos"])
         CP(["Calcular precio"])
         VAG(["Verificar agenda del guía"])
@@ -100,7 +100,8 @@ classDiagram
 1. El vendedor elige la salida e ingresa los datos del cliente, la cantidad de cupos y el medio de pago.
 2. El sistema valida los datos del cliente («include» Validar datos del cliente).
 3. Antes de guardar, el sistema vuelve a comprobar que todavía hay cupos suficientes. Si otro vendedor tomó los últimos cupos, informa y no confirma la reserva.
-4. Se registra el pago completo («include» Registrar pago completo) y se entrega el código de la reserva.
+4. Una vez confirmados los cupos y el pago completo, se entrega el código de la reserva («include» Registrar pago completo).
+5. **Alternativa de H14.** Si aún no se conoce el resultado, el vendedor entrega una referencia de seguimiento y consulta la misma solicitud. Si se confirma, completa el paso 4. Si requiere revisión, informa al cliente y revisa las alternativas disponibles.
 
 ## Trazabilidad entre casos de uso y requerimientos
 
@@ -114,8 +115,8 @@ classDiagram
 | Gestionar paquetes y programar salidas | Administrador | RF11, RF12, RF15 |
 | Combinar destinos, fechas y cupos | Administrador («include») | RF11, RF12 |
 | Calcular precio | Administrador («include») | RF13, RF14, RN01, RN02 |
-| Verificar agenda y asignar guía a la salida | Administrador («include») | RF10, RN07 |
-| Reutilizar paquete del historial | Administrador («extend») | RF18 |
+| Verificar agenda del guía | Administrador («include») | RF10, RN07 |
+| Reutilizar salida del historial | Administrador («extend») | RF18 |
 | Consultar destinos y salidas disponibles | Vendedor | RF08, RF16, RF17, RN06 |
 | Confirmar reserva con pago completo | Vendedor | RF19–RF21, RN03, RN04, RN08 |
 | Validar datos del cliente (RUT, correo) | Vendedor («include») | RNF07 |
@@ -125,3 +126,18 @@ classDiagram
 | Resolver cancelación total | Administrador | RF23, RN05 |
 
 Una cancelación parcial autorizada por el vendedor conserva los demás cupos. Si la solicitud dejaría la reserva sin cupos, se trata como total y requiere la decisión del administrador. El reembolso se aplica después de la aprobación.
+
+
+## Correspondencia con la implementación
+
+| Caso de uso | Operación en el programa |
+|---|---|
+| Gestionar destinos | `Destino.normalizado()` y `ServicioCatalogo.registrar_destino()`, `modificar_destino()`, `listar_destinos()`, `retirar_destino()`, `eliminar_destino()` |
+| Gestionar guías | `Guia.normalizado()`, `ServicioCatalogo.registrar_guia()` y `listar_guias()` |
+| Verificar agenda del guía | `RepositorioCatalogo.agenda_guia()` y `Guia.esta_libre()` en la publicación |
+| Gestionar paquetes y programar salidas | `ServicioCatalogo.crear_paquete()` y `programar_salida()` |
+| Reutilizar salida | `ServicioCatalogo.reutilizar_salida()` conserva el recorrido anterior |
+| Consultar destinos y salidas disponibles | `ServicioCatalogo.listar_salidas_vigentes()`, `SalidaCatalogo.se_puede_vender()` y `cupos_disponibles()` |
+| Confirmar reserva | `ServicioReservas.confirmar()` en modo local. En modo vinculado, `ServicioReservasRemotas.confirmar()` guarda una solicitud. Solo una respuesta aceptada permite dar la venta por confirmada. |
+
+La corrección de observaciones y las cancelaciones se atienden en modo local. El historial y los reportes usan reservas registradas en el equipo. El administrador filtra ofertas con `ServicioCatalogo.filtrar_salidas()`. Los casos de uso describen objetivos. El alcance implementado se detalla por historia en el README.

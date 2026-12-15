@@ -68,17 +68,8 @@ def normalizar_rut(valor: str) -> str:
 
 
 def normalizar_correo_cliente(valor: str) -> str:
-    """Valida el correo y exige el dominio Gmail."""
-
-    correo = normalizar_correo(valor)
-
-    if not correo.endswith("@gmail.com"):
-
-        raise DatosInvalidos(
-            "El correo del cliente debe terminar en @gmail.com."
-        )
-
-    return correo
+    """RF19 exige un correo válido sin restringir el proveedor."""
+    return normalizar_correo(valor)
 
 
 @dataclass(frozen=True, repr=False)

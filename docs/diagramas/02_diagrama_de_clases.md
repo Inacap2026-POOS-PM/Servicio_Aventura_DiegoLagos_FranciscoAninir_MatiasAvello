@@ -1,7 +1,7 @@
 
 # 02 · Diagrama de clases
 
-Estado de referencia: 12/12/2026, commit [`1b229b2`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/1b229b244382060a8e0f4937541eed712099b5e2).
+Revisión del 15/12/2026 sobre la base `3881279` y los cambios locales propuestos. Los archivos de prueba se documentan aparte.
 
 El diagrama distingue el **dominio**, los **servicios e infraestructura** y la **jerarquía de excepciones**. Representa las clases relevantes y sus relaciones, diferenciando el código implementado del diseño pendiente.
 
@@ -17,7 +17,7 @@ Visibilidad: `+` público · `-` privado por convención · `#` protegido por co
 
 ## 2.1 Dominio (`dominio/`)
 
-Persona define el contrato `tipo()`, implementado por Usuario, Cliente y Guia. Usuario representa una cuenta autenticada y DatosCuenta contiene los datos necesarios para gestionar cuentas. Guia contiene las validaciones de contacto y disponibilidad semanal; la integración transaccional de su agenda en el catálogo aún está pendiente.
+El contrato `Persona.tipo()` permite mostrar etiquetas de usuario, cliente y guía. Las autorizaciones dependen del rol y de la sesión. Para publicar una salida, el catálogo comprueba la agenda en la transacción de escritura.
 
 Paquete describe un recorrido; Salida establece fechas, guía, precio y capacidad. Las relaciones del modelo de negocio se materializan en parte mediante identificadores y claves foráneas, no necesariamente mediante referencias directas entre objetos.
 
@@ -70,42 +70,56 @@ classDiagram
         +esta_libre(inicio, fin, ocupaciones) bool
     }
     class Destino {
-        <<pendiente>>
-        -id_destino: int
-        -nombre: str
-        -descripcion: str
-        -ubicacion: str
-        -entrada_clp: int
-        -disponible: bool
-        +validar() bool
+        +nombre: str
+        +descripcion: str
+        +ubicacion: str
+        +entrada_clp: int
+        +disponible: bool
+        +id_destino: int opcional
+        +normalizado() Destino
     }
     class Paquete {
-        <<pendiente>>
-        -id_paquete: int
-        -nombre: str
-        -descripcion: str
-        -destinos: list~Destino~
-        -activo: bool
-        +agregar_destino(destino) None
+        +nombre: str
+        +descripcion: str
+        +destinos: tuple~Destino~
+        +activo: bool
+        +id_paquete: int opcional
+        +agregar_destino(destino) Paquete
         +calcular_entradas() int
+        +normalizado() Paquete
+        +exigir_destinos_disponibles() None
     }
     class Salida {
-        <<pendiente>>
-        -id_salida: int
-        -inicio: date
-        -termino: date
-        -lugar: str
-        -cupo_maximo: int
-        -entradas_clp: int
-        -gasto_var_clp: int
-        -gasto_fijo_clp: int
-        -pax_previstos: int
-        -margen_pct: float
-        -precio_clp: int
-        -estado: str
+        +inicio: date
+        +termino: date
+        +lugar: str
+        +cupo_maximo: int
+        +gasto_var_clp: int
+        +gasto_fijo_clp: int
+        +pax_previstos: int
+        +margen_pct: float
+        +entradas_clp: int
+        +estado: str
+        +id_salida: int opcional
+        +normalizado(hoy) Salida
         +calcular_precio() int
-        +cupos_disponibles() int
     }
+    class SalidaCatalogo {
+        +id_salida: int
+        +paquete: str
+        +destinos: tuple~Destino~
+        +inicio: date
+        +termino: date
+        +lugar: str
+        +precio_clp: int
+        +cupo_maximo: int
+        +cupos_vendidos: int
+        +estado: str
+        +paquete_activo: bool
+        +cupos_disponibles() int
+        +se_puede_vender(hoy) bool
+    }
+
     class Cotizacion {
         +id_salida: int
         +cantidad: int
@@ -142,26 +156,23 @@ classDiagram
         +validar_importe(total_clp) None
     }
     class Cancelacion {
-        <<pendiente>>
-        -tipo: str
-        -cantidad: int
-        -motivo: str
-        -estado: str
-        -fecha: datetime
-        +aprobar(decisor) None
-        +rechazar(decisor, motivo) None
+        +cantidad: int
+        +motivo: str
+        +validar(activos)
+        +es_total(activos)
     }
     class Devolucion {
-        <<pendiente>>
-        -monto_clp: int
-        -fecha: datetime
-        +calcular_importe() int
+        +monto_clp: int
+        +medio: str
+        +cupos_activos: int
     }
 
     Persona <|-- Usuario
     Persona <|-- Cliente
     Persona <|-- Guia
     Usuario --> Rol : tiene
+    SalidaCatalogo "0..*" o-- "1..*" Destino : muestra recorrido
+    SalidaCatalogo ..> Salida : consulta de venta
     Paquete "0..*" o-- "1..*" Destino : incluye
     Paquete "1" --> "0..*" Salida : se programa en
     Guia "1" --> "0..*" Salida : guia
@@ -206,7 +217,7 @@ classDiagram
 
 **Reserva – Pago:** la composición solicitada por el docente expresa la dependencia del registro persistente de pago respecto de la reserva confirmada. El servicio local escribe reserva, pago y evento en la misma transacción; el remoto confirma mediante PostgreSQL. El objeto Python `Pago` de `SolicitudReserva` contiene los datos previos a persistir y puede existir antes de la confirmación. La relación conceptual no implica eliminación en cascada de datos históricos.
 
-**Cancelacion – Devolucion:** la devolución depende de la cancelación que la origina. La multiplicidad `0..1` admite cancelaciones pendientes o rechazadas sin devolución. Es una composición del diseño previsto; su servicio todavía no está implementado.
+**Cancelacion – Devolucion:** la devolución depende de la cancelación que la origina. La multiplicidad `0..1` admite cancelaciones pendientes o rechazadas sin devolución. El servicio local crea la devolución en la misma transacción de aprobación.
 
 ### Alcance de las clases de dominio
 
@@ -215,16 +226,17 @@ classDiagram
 | Persona | `dominio/persona.py` | Implementada |
 | Usuario, Rol, DatosCuenta | `dominio/usuario.py` | Implementadas |
 | Cliente | `dominio/cliente.py` | Implementada |
-| Guia | `dominio/guia.py` | Implementada; contacto cifrado a través del script de ejemplo; agenda transaccional pendiente |
-| Destino | `dominio/destino.py` | Clase pendiente; persistencia disponible |
-| Paquete | `dominio/paquete.py` | Clase pendiente; persistencia disponible |
-| Salida | `dominio/salida.py` | Clase pendiente; persistencia disponible |
+| Guia | `dominio/guia.py` | Registro y listado autorizados, datos protegidos y agenda |
+| Destino | `dominio/destino.py` | Implementada. Campos públicos y normalización |
+| Paquete | `dominio/paquete.py` | Implementada. `destinos` es `tuple[Destino, ...]`. Agregar devuelve un nuevo paquete |
+| Salida | `dominio/salida.py` | Valida y calcula el precio. La FK del guía y el precio calculado se guardan en la tabla |
+| SalidaCatalogo | `dominio/salida.py` | Proyección de lectura con destinos, precio, disponibilidad y condición de venta. Sin tabla propia |
 | Cotizacion, SolicitudReserva, Reserva | `dominio/reserva.py` | Implementadas |
 | Pago | `dominio/pago.py` | Implementada |
-| Cancelacion | `dominio/cancelacion.py` | Clase pendiente; persistencia disponible |
-| Devolucion | `dominio/devolucion.py` | Clase pendiente; persistencia disponible |
+| Cancelacion | `dominio/cancelacion.py` | Implementada en modo local |
+| Devolucion | `dominio/devolucion.py` | Implementada en modo local |
 
-Las clases pendientes están fuera del código funcional del commit de referencia, pero se mantienen en el diseño previsto. Su inclusión definitiva en la entrega del 18/12 debe acordarse con el equipo y el docente. Tener una tabla o un archivo vacío no significa que una clase esté implementada.
+La gestión de cancelaciones opera sobre SQLite local. Las instalaciones vinculadas requieren una operación remota equivalente antes de habilitar esa escritura.
 
 `Cliente.id_cliente` y `Guia.id_guia` admiten `None` antes del registro; `SolicitudReserva.movilizacion` admite `bool` o `None`. `Cotizacion.total_clp` y `Reserva.total_clp` son propiedades calculadas.
 
@@ -232,7 +244,7 @@ Las clases pendientes están fuera del código funcional del commit de referenci
 
 `normalizado()` valida el contacto, el identificador opcional y entre uno y siete días semanales sin duplicados. `esta_libre(inicio, fin, ocupaciones)` valida fechas de tipo `date`, descarta solapamientos inclusivos (`inicio <= ocupado_fin` y `fin >= ocupado_inicio`) y verifica los días habilitados. Para comprobar la semana revisa un máximo de siete días; la revisión de ocupaciones depende de la cantidad de intervalos recibidos.
 
-El script de ejemplo usa `Guia.normalizado()` antes de cifrar los datos de contacto y guarda la disponibilidad mediante JSON. El método `esta_libre()` no consulta SQLite. Para completar la issue #14, el servicio de catálogo debe consultar la agenda real y comprobar disponibilidad dentro de la transacción que crea o modifica una salida. No se afirma que el bloqueo transaccional de asignaciones ya esté integrado.
+El alta desde el menú y el script comparten `ServicioCatalogo.registrar_guia()`. La disponibilidad se guarda en JSON. `_exigir_guia_libre()` consulta `agenda_guia()` y llama a `Guia.esta_libre()` antes de insertar una salida. La comprobación no requiere descifrar el teléfono.
 
 ## 2.2 Servicios e infraestructura (`aplicacion/`, `infraestructura/`, `sqlite/`)
 
@@ -275,23 +287,34 @@ classDiagram
         -_autorizar(con) None
     }
     class ServicioCatalogo {
-        <<pendiente>>
-        +gestionar_destino(datos) int
-        +gestionar_guia(datos) int
-        +crear_paquete(datos) int
-        +programar_salida(datos) int
-        +listar_salidas_vigentes() list
+        -_autorizar(con)
+        +registrar_guia(guia, conexion) int
+        +listar_guias() list~Guia~
+        +registrar_destino(destino) int
+        +obtener_destino(identificador) Destino
+        +modificar_destino(identificador, destino) None
+        +listar_destinos(solo_disponibles) list~Destino~
+        +retirar_destino(identificador) None
+        +eliminar_destino(identificador) None
+        +crear_paquete(nombre, descripcion, ids_destinos) int
+        +modificar_paquete(id_paquete, nombre, descripcion, ids_destinos) None
+        +retirar_paquete(id_paquete) None
+        +eliminar_paquete(id_paquete) None
+        +obtener_paquete(id_paquete) Paquete
+        -_exigir_guia_libre(con, id_guia, inicio, termino)
+        +programar_salida(id_paquete, id_guia, salida) int
+        +reutilizar_salida(id_salida, inicio, termino, id_guia) int
+        -_publicar(con, id_paquete, id_guia, salida)
+        +listar_salidas_vigentes(desde, hasta, cupos) list~SalidaCatalogo~
+        +historial_salidas() list~SalidaCatalogo~
+        +listar_paquetes() list~Paquete~
+        +filtrar_salidas(desde, hasta, cupos) list~SalidaCatalogo~
     }
     class ServicioReservas {
-        +acceso: ServicioAcceso
-        +base: ConexionSQL
-        +seguridad: Seguridad
-        +repo: RepositorioReservas
-        +cotizar(id_salida, cantidad) Cotizacion
-        +confirmar(solicitud) Reserva
         -_autorizar(con)
-        -_cotizar(con, id_salida, cantidad) Cotizacion
-        -_comprobar_repeticion(fila, solicitud, vendedor) None
+        +cotizar(id_salida, cantidad)
+        +confirmar(solicitud) Reserva
+        +buscar(valor, vendedor, paquete)
     }
     class ServicioReservasRemotas {
         +sincronizador: SincronizadorSupabase
@@ -305,16 +328,14 @@ classDiagram
         +total_clp: int
     }
     class ServicioCancelaciones {
-        <<pendiente>>
-        +cancelar_parcial(reserva, cantidad, motivo)
-        +solicitar_total(reserva, motivo)
-        +resolver(cancelacion, aprobar)
+        -_autorizar(con, administrador)
+        +corregir_observaciones(codigo, texto)
+        +cancelar(codigo, cantidad, motivo)
+        +pendientes()
+        +resolver(codigo, identificador, aprobar)
     }
     class ServicioReportes {
-        <<pendiente>>
-        +ocupacion(periodo) list
-        +ingresos_netos(periodo) int
-        +resultado_por_salida(periodo) list
+        +por_periodo(desde, hasta)
     }
     class Seguridad {
         -_cifrador
@@ -357,22 +378,44 @@ classDiagram
         +paquetes: RepositorioBase
         +recorrido: RepositorioBase
         +salidas: RepositorioBase
+        +listar_destinos(con, solo_disponibles)$
+        +actualizar_destino(con, identificador, datos)$
+        +retirar_destino(con, identificador)$
+        +destino_utilizado(con, identificador)$
+        +destinos_de_paquete(con, id_paquete)$
+        +actualizar_paquete(con, id_paquete, nombre, descripcion)$
+        +retirar_paquete(con, id_paquete)$
+        +paquete_con_salidas(con, id_paquete)$
+        +borrar_recorrido(con, id_paquete)$
+        +eliminar_paquete(con, id_paquete)$
+        +listar_guias(con)$
+        +agenda_guia(con, id_guia)$
+        +listar_salidas(con)$
+        +tiene_vinculo_remoto(con)$
+        +eliminar_destino(con, identificador)$
+        +ids_paquetes(con)$
     }
     class RepositorioReservas {
         +reservas: RepositorioBase
         +pagos: RepositorioBase
         +operaciones: RepositorioBase
-        +salida(con, identificador)
-        +cliente_existe(con, identificador) bool
-        +cupos_vendidos(con, id_salida) int
-        +por_codigo(con, codigo)
+        +salida(con, identificador)$
+        +cliente_existe(con, identificador)$
+        +cupos_vendidos(con, id_salida)$
+        +por_codigo(con, codigo)$
+        +historial(con, codigo, indice, vendedor, paquete)$
     }
     class RepositorioCancelaciones {
         +cancelaciones: RepositorioBase
         +devoluciones: RepositorioBase
+        +detalle(con, codigo)$
+        +pendientes(con)$
+        +resolver(con, identificador, estado, usuario)$
+        +marcar_cancelada(con, identificador)$
+        +corregir(con, identificador, vendedor, texto)$
     }
     class RepositorioReportes {
-        <<pendiente>>
+        +por_periodo(con, desde, hasta)$
     }
     class RepositorioSincronizacion {
         +base: ConexionSQL
@@ -443,14 +486,20 @@ classDiagram
     ServicioClientes --> ServicioAcceso
     ServicioClientes --> RepositorioClientes
     ServicioClientes --> Seguridad
-    ServicioCatalogo ..> RepositorioCatalogo : previsto
+    ServicioCatalogo --> RepositorioCatalogo
+    ServicioCatalogo --> ServicioAcceso
+    ServicioCatalogo --> Seguridad
+    ServicioCatalogo ..> RepositorioReservas : cupos vendidos
     ServicioReservas --> ServicioAcceso
     ServicioReservas --> RepositorioReservas
     ServicioReservas --> Seguridad
     ServicioReservasRemotas --> SincronizadorSupabase
     ServicioReservasRemotas ..> ResultadoSolicitud
-    ServicioCancelaciones ..> RepositorioCancelaciones : previsto
-    ServicioReportes ..> RepositorioReportes : previsto
+    ServicioCancelaciones --> ServicioAcceso
+    ServicioCancelaciones --> Seguridad
+    ServicioReportes --> ServicioAcceso
+    ServicioCancelaciones ..> RepositorioCancelaciones
+    ServicioReportes ..> RepositorioReportes
     RepositorioBase <|-- RepositorioClientes
     RepositorioCatalogo --> "5" RepositorioBase : reutiliza
     RepositorioReservas --> "3" RepositorioBase : reutiliza
@@ -481,9 +530,9 @@ classDiagram
 | `aplicacion/servicio_clientes.py` | ServicioClientes |
 | `aplicacion/servicio_reservas.py` | ServicioReservas |
 | `aplicacion/servicio_reservas_remotas.py` | ServicioReservasRemotas, ResultadoSolicitud |
-| `aplicacion/servicio_catalogo.py` | ServicioCatalogo, pendiente |
-| `aplicacion/servicio_cancelaciones.py` | ServicioCancelaciones, pendiente |
-| `aplicacion/servicio_reportes.py` | ServicioReportes, pendiente |
+| `aplicacion/servicio_catalogo.py` | ServicioCatalogo |
+| `aplicacion/servicio_cancelaciones.py` | ServicioCancelaciones |
+| `aplicacion/servicio_reportes.py` | ServicioReportes |
 | `infraestructura/seguridad.py` | Seguridad |
 | `infraestructura/repositorio_base.py` | RepositorioBase |
 | `infraestructura/repositorio_usuarios.py` | RepositorioUsuarios |
@@ -491,7 +540,7 @@ classDiagram
 | `infraestructura/repositorio_catalogo.py` | RepositorioCatalogo |
 | `infraestructura/repositorio_reservas.py` | RepositorioReservas |
 | `infraestructura/repositorio_cancelaciones.py` | RepositorioCancelaciones |
-| `infraestructura/repositorio_reportes.py` | RepositorioReportes, pendiente |
+| `infraestructura/repositorio_reportes.py` | RepositorioReportes |
 | `infraestructura/repositorio_sincronizacion.py` | RepositorioSincronizacion |
 | `infraestructura/sincronizador_supabase.py` | SincronizadorSupabase |
 | `infraestructura/conexion_supabase.py` | ConexionSupabase |
@@ -505,6 +554,8 @@ RepositorioBase es concreto, no abstracto. RepositorioClientes hereda de él; Re
 classDiagram
     direction TB
     class Exception
+    class FormularioCancelado
+    Exception <|-- FormularioCancelado
     class ErrorAgencia
     class DatosInvalidos
     class AccesoDenegado
@@ -558,22 +609,7 @@ Seguridad mantiene las operaciones criptográficas; ServicioAcceso administra se
 
 ### Polimorfismo
 
-Las tres subclases implementan `tipo()` con resultados diferentes. El ejemplo siguiente ilustra una función que recibe cualquiera de las tres mediante el contrato común; no constituye un archivo adicional del proyecto.
-
-```python
-from dominio.persona import Persona
-
-def identificar_persona(persona: Persona) -> str:
-    return persona.tipo()
-```
-
-| Clase | Resultado | Estado |
-|---|---|---|
-| Usuario | `usuario` | Implementado |
-| Cliente | `cliente` | Implementado |
-| Guia | `guia` | Implementado |
-
-También existe especialización del método `confirmar()` en los servicios local y remoto, con resultados distintos: Reserva confirmada localmente y ResultadoSolicitud en modo vinculado.
+En `presentacion/mensajes.py`, `etiqueta_persona(persona)` invoca `persona.tipo()`. La consola usa la misma función para identificar al usuario autenticado y confirmar el alta de clientes y guías. `FormularioCancelado` representa una salida voluntaria del formulario, separada de los errores de negocio.
 
 ## 2.4 Integridad y seguridad de las operaciones
 
@@ -600,13 +636,13 @@ La idempotencia local fue comprobada mediante reintentos. La prueba de idempoten
 | Idempotencia y validación de pagos | `tests/test_idempotencia.py` | Evitar duplicación y rechazar importes incorrectos. |
 | HTTP 401 | `tests/test_http_401.py` | Renovación controlada y bloqueo de envíos no autorizados mediante respuestas HTTP controladas. |
 
-La suite contiene 11 métodos de prueba. Las pruebas que requieren base de datos utilizan instalaciones temporales. Para ejecutar el conjunto desde la raíz:
+La batería y los resultados por historia se encuentran en el README. Para ejecutar las pruebas desde la raíz se usa el siguiente comando.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-El 12/12/2026, el responsable de las pruebas confirmó la ejecución satisfactoria de los cuatro métodos de `test_persona` y de la suite integrada (11 de 11 pruebas aprobadas). Las comprobaciones cubren la abstracción, herencia, polimorfismo, validaciones y regresión de los servicios incluidos. La disponibilidad comprobada en el dominio no sustituye una prueba de asignaciones reales de guías en el catálogo.
+Las pruebas de `test_guias.py` cubren cifrado, permisos, menú e idempotencia de ejemplos. `test_paquetes_salidas.py` comprueba solapamientos y días no habilitados.
 
 ## 2.6 Trazabilidad con las issues
 
@@ -630,7 +666,7 @@ El 12/12/2026, el responsable de las pruebas confirmó la ejecución satisfactor
 | Alcance sin definir | Clases implementadas y pendientes diferenciadas | Falta acuerdo final del equipo |
 | Diferencias UML y código | Clases, atributos, métodos y relaciones actualizados | Revisado según el commit de referencia |
 | Herencia no implementada | Las tres clases heredan de Persona | Implementada |
-| Regresión | Pruebas de POO y servicios incluidos ejecutadas | 11 de 11 pruebas aprobadas, según confirmación del responsable |
-| Agenda del guía | Validación de dominio implementada | Falta integración transaccional en el catálogo |
+| Regresión | Pruebas de servicios, menú y POO | Ver README |
+| Agenda del guía | Consulta dentro de la transacción de publicación | Implementada |
 
 Mantener el diagrama actualizado al integrar nuevas funcionalidades. Las clases pendientes no se presentan como terminadas. Referencia de notación: [diagramas de clases Mermaid](https://mermaid.js.org/syntax/classDiagram.html).

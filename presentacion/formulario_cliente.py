@@ -20,7 +20,7 @@ from dominio.errores import (
 )
 
 from presentacion.validaciones_formulario import leer_validado
-from presentacion.mensajes import mostrar_error
+from presentacion.mensajes import etiqueta_persona, mostrar_error
 
 
 AVISO_CLIENTE = (
@@ -60,7 +60,7 @@ def gestionar_clientes(opcion, servicio):
 
             servicio.registrar(cliente)
 
-            print("\nCliente registrado correctamente.")
+            print(f"\n{etiqueta_persona(cliente)} registrado correctamente.")
 
         elif opcion == "2":
             print("\n--- BUSCAR CLIENTE ---")

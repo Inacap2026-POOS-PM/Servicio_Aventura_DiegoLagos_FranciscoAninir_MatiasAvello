@@ -10,6 +10,8 @@ from dominio.reserva import (
     SinCupos, SolicitudReserva,
 )
 from dominio.usuario import Rol
+from dominio.cliente import normalizar_rut
+from dominio.reserva import normalizar_codigo
 from infraestructura.repositorio_reservas import RepositorioReservas
 
 
@@ -64,7 +66,14 @@ class ServicioReservas:
         }
         if any(fila[campo] != valor for campo, valor in esperados.items()):
             raise Conflicto("No se pudo confirmar la operación. Revisa la reserva existente.")
-        anterior = self.seguridad.descifrar(fila["observaciones_cif"]) if fila["observaciones_cif"] else ""
+        # Una corrección posterior no cambia el contenido de la venta original.
+        original = fila["observaciones_cif"]
+        if fila["evento_original"] is not None:
+            try:
+                original = json.loads(fila["evento_original"])["reserva"]["observaciones_cif"]
+            except (KeyError, TypeError, json.JSONDecodeError) as error:
+                raise Conflicto("No se pudo comprobar la reserva original.") from error
+        anterior = self.seguridad.descifrar(original) if original else ""
         if anterior != solicitud.observaciones:
             raise Conflicto("No se pudo confirmar la operación. Revisa la reserva existente.")
 
@@ -118,3 +127,27 @@ class ServicioReservas:
                 resultado = self._comprobante(reserva)
         # Solo se entrega el comprobante después de un commit satisfactorio.
         return resultado
+
+    def buscar(self, valor, vendedor=None, paquete=None):
+        """Buscar por código o índice HMAC del RUT, sin revelar el contacto."""
+        with self.base.transaccion(False) as con:
+            self._autorizar(con)
+            for filtro in (vendedor, paquete):
+                if filtro is not None:
+                    validar_entero_positivo(filtro)
+            if not isinstance(valor, str):
+                raise DatosInvalidos("Ingresa el RUT o el código.")
+            texto = valor.strip().upper()
+            codigo = indice = None
+            if texto.startswith("VA-"):
+                codigo = normalizar_codigo(texto)
+            else:
+                indice = self.seguridad.indice("rut", normalizar_rut(texto))
+            historial = []
+            for fila in self.repo.historial(con, codigo, indice, vendedor, paquete):
+                item = dict(fila)
+                item["activos"] = item["cantidad_inicial"] - item["devueltos"]
+                cifrado = item.pop("observaciones_cif")
+                item["observaciones"] = self.seguridad.descifrar(cifrado) if cifrado else ""
+                historial.append(item)
+            return historial

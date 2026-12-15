@@ -201,6 +201,13 @@ class RepositorioCatalogo:
         )
 
     @staticmethod
+    def listar_guias(con):
+        return con.execute("""
+            SELECT id_guia, nombre_cif, telefono_cif, correo_cif, dias_habilitados
+            FROM guia ORDER BY id_guia
+        """).fetchall()
+
+    @staticmethod
     def agenda_guia(con, id_guia):
         """Consulta las fechas en que el guía ya tiene salidas."""
 
@@ -274,3 +281,9 @@ class RepositorioCatalogo:
             """,
             (identificador,),
         )
+
+    @staticmethod
+    def ids_paquetes(con):
+        return [fila[0] for fila in con.execute(
+            "SELECT id_paquete FROM paquete ORDER BY nombre, id_paquete"
+        )]

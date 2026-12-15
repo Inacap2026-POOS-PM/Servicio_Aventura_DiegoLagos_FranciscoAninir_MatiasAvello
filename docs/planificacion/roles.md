@@ -24,7 +24,7 @@ El equipo trabaja con un enfoque ágil. Cada integrante tiene roles asignados, p
 ## Tareas del líder de proyecto (según la guía de la ES4)
 
 1. **Coordinar las actividades del equipo:** mantener el Product Backlog y la carta Gantt al día, y repartir los issues.
-2. **Gestionar reuniones de seguimiento:** al menos una por semana (en la clase del viernes) y registrar cada una en [backlog_y_sprints.md](backlog_y_sprints.md#reuniones-de-seguimiento).
+2. **Gestionar reuniones de seguimiento:** al menos una por semana, distinguiendo el trabajo interno de las revisiones de clase y registrar cada una en [backlog_y_sprints.md](backlog_y_sprints.md#reuniones-de-seguimiento).
 3. **Supervisar el cumplimiento de tareas:** revisar el avance de cada issue y avisar cuando algo se atrasa respecto de la [carta Gantt](carta_gantt.md).
 4. **Mantener la comunicación con el docente:** llevar las dudas del equipo a la clase. Por ejemplo, el significado del indicador de movilización de RF19.
 
@@ -38,7 +38,7 @@ Ningún cambio importante entra a `main` sin que otro integrante lo haya revisad
 | Matías | Las consultas y repositorios de Francisco |
 | Francisco | La interfaz y las pruebas de Diego |
 
-> Propuesta: se confirma en la reunión del viernes 04/12.
+> La tabla indica el reparto de revisión previsto. Falta confirmar los acuerdos individuales. Para el ensayo de #29, Diego explica el bloqueo, Francisco la disputa del último cupo y Matías la validación y persistencia de destinos. Registrar el ensayo después de realizarlo.
 
 ## Cómo se trabaja en GitHub
 

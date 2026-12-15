@@ -96,7 +96,7 @@ def iniciar(carpeta, configurar=False, vincular=False):
         seguridad,
     )
 
-    catalogo = ServicioCatalogo(acceso)
+    catalogo = ServicioCatalogo(acceso, seguridad=seguridad)
 
     usar_remoto = (
         vincular

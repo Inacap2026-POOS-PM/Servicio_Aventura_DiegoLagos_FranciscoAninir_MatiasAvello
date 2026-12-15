@@ -1,6 +1,7 @@
 
 """Presentación centralizada de mensajes de error del sistema."""
 
+from dominio.persona import Persona
 from dominio.errores import (
     ErrorAgencia,
     DatosInvalidos,
@@ -64,3 +65,8 @@ def mostrar_error(error: ErrorAgencia) -> None:
     """Muestra un mensaje de error en la consola."""
 
     print(f"\n[ERROR] {mensaje_error(error)}")
+
+
+def etiqueta_persona(persona: Persona) -> str:
+    """La etiqueta depende de la entidad. Los permisos se verifican por rol."""
+    return {"usuario": "Usuario", "cliente": "Cliente", "guia": "Guía"}[persona.tipo()]
