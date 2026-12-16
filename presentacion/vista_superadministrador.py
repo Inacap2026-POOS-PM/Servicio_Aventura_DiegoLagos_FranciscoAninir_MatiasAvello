@@ -8,7 +8,7 @@ from presentacion.componentes import Vista
 
 ROLES = {"Vendedor": Rol.VENDEDOR, "Administrador": Rol.ADMINISTRADOR}
 CAMPOS = (("nombre_usuario", "Usuario"), ("nombre", "Nombre completo"),
-          ("telefono", "Teléfono +569…"), ("correo", "Correo"))
+          ("telefono", "Teléfono (+569…)"), ("correo", "Correo"))
 
 
 class VistaCuentas(Vista):
@@ -16,21 +16,21 @@ class VistaCuentas(Vista):
         super().__init__(padre, ventana, "Cuentas del personal", ("ID", "Usuario", "Rol", "Estado"))
         self.usuarios = ventana.usuarios
         self.editando = None
-        self.campos = {}
-        for i, (nombre, texto) in enumerate(CAMPOS):
-            entrada = ctk.CTkEntry(self.barra, placeholder_text=texto, width=190)
-            entrada.grid(row=i // 3, column=i % 3, padx=(0, 8), pady=4)
-            self.campos[nombre] = entrada
+        self.campos = {nombre: ctk.CTkEntry(self.barra, width=190) for nombre, _ in CAMPOS}
         self.rol = ctk.CTkOptionMenu(self.barra, values=list(ROLES), width=190)
-        self.rol.grid(row=1, column=1, padx=(0, 8), pady=4)
-        self.clave = ctk.CTkEntry(self.barra, placeholder_text="Contraseña (vacía: no cambia)",
-                                  show="•", width=190)
-        self.clave.grid(row=1, column=2, padx=(0, 8), pady=4)
+        self.clave = ctk.CTkEntry(self.barra, show="*", width=190)
+        etiquetas = [texto for _, texto in CAMPOS] + ["Rol", "Contraseña (vacía: no cambia)"]
+        controles = [*self.campos.values(), self.rol, self.clave]
+        # Etiqueta fija sobre cada control: a diferencia del texto de ayuda, no se borra al escribir.
+        for i, (texto, control) in enumerate(zip(etiquetas, controles)):
+            fila, columna = 2 * (i // 3), i % 3
+            ctk.CTkLabel(self.barra, text=texto).grid(row=fila, column=columna, sticky="w")
+            control.grid(row=fila + 1, column=columna, padx=(0, 8), pady=(0, 6))
         botones = (("Crear cuenta", self.crear), ("Editar seleccionada", self.editar),
                    ("Guardar cambios", self.guardar), ("Desactivar", self.desactivar))
         for i, (texto, accion) in enumerate(botones):
             ctk.CTkButton(self.barra, text=texto, width=150, command=accion).grid(
-                row=2, column=i, padx=(0, 8), pady=4)
+                row=4, column=i, padx=(0, 8), pady=4)
         self.refrescar()
 
     def refrescar(self):

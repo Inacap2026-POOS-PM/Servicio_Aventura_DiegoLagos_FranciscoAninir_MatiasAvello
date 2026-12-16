@@ -16,7 +16,7 @@ class InicioSesion(ctk.CTkFrame):
                      font=ctk.CTkFont(size=20, weight="bold")).pack(padx=40, pady=(24, 0))
         ctk.CTkLabel(caja, text="Ingresa con tu cuenta de la agencia").pack(padx=40, pady=(0, 8))
         self.usuario = ctk.CTkEntry(caja, placeholder_text="Usuario", width=260)
-        self.clave = ctk.CTkEntry(caja, placeholder_text="Contraseña", show="•", width=260)
+        self.clave = ctk.CTkEntry(caja, placeholder_text="Contraseña", show="*", width=260)
         boton = ctk.CTkButton(caja, text="Entrar", command=self.entrar, width=260)
         self.aviso = ctk.CTkLabel(caja, text=aviso, wraplength=260)
         for parte in (self.usuario, self.clave, boton, self.aviso):
