@@ -1,1 +1,245 @@
+# Informe Técnico Grupal · Viajes Aventura
 
+**TI3021 · Programación Orientada a Objeto Seguro · Evaluación Sumativa 4 (30 %) · INACAP**
+**Docente:** Nilson Guerra · **Entrega:** viernes 18/12/2026 · **Repositorio:** [https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello)
+
+| Integrante | Usuario GitHub | Roles |
+|---|---|---|
+| Diego Lagos | `diegolagoslagos5-ctrl` | Líder de proyecto · Responsable de calidad |
+| Matías Avello | `K1ngScode` | Responsable de seguridad · Responsable de datos |
+| Francisco Aniñir | `franciscosan75223-sys` | Responsable de datos · Responsable de calidad |
+
+> Este es el único documento del proyecto: reúne el documento teórico (#10) y el informe técnico (#25), como pidió la revisión docente del 11/12. Cada sección resume lo esencial y enlaza su capítulo detallado en `docs/`. Las tablas de requerimientos y del backlog se copian de esos capítulos para que coincidan.
+
+## Índice
+
+1. [Problemática](#1-problemática)
+2. [Requerimientos](#2-requerimientos)
+3. [Diagramas UML y BPMN](#3-diagramas-uml-y-bpmn)
+4. [Planificación ágil](#4-planificación-ágil)
+5. [Justificación técnica](#5-justificación-técnica)
+6. [Código fuente y aplicación funcional](#6-código-fuente-y-aplicación-funcional)
+7. [Uso de inteligencia artificial](#7-uso-de-inteligencia-artificial)
+8. [Alcance y trabajo futuro](#8-alcance-y-trabajo-futuro)
+9. [Anexos](#9-anexos)
+
+## 1. Problemática
+
+Viajes Aventura vende paquetes turísticos que combinan uno o más destinos y se programan en salidas con fecha, punto de encuentro, guía, precio y cupos. Hoy la agencia depende de un cuaderno, lo que le genera estos problemas:
+
+- **Acceso y control del personal.** Cualquiera puede ver o cambiar los registros, no se sabe qué empleado registró una venta y no hay control de las cuentas ni de lo que cada uno puede hacer.
+- **Catálogo y cálculo manual.** No hay un catálogo de destinos con costos y disponibilidad, los recorridos se arman a mano, el precio se calcula a mano y un mismo guía puede quedar asignado a dos salidas que se cruzan.
+- **Ventas y cupos.** Se puede vender más cupos de los que hay, los pagos y reservas quedan incompletos y es difícil encontrar una reserva cuando el cliente consulta.
+- **Postventa y gestión.** Corregir reservas, cancelar y devolver dinero es difícil, y no hay historial ni información del rendimiento de la agencia.
+
+El sistema reemplaza el cuaderno por una aplicación de escritorio en Python con base de datos. La usan solo los empleados: el **vendedor** atiende a los clientes y registra sus reservas, el **administrador** gestiona el catálogo y el **superadministrador** administra las cuentas. El cliente no tiene cuenta en el sistema.
+
+## 2. Requerimientos
+
+Los criterios de aceptación, el origen y el problema que resuelve cada requerimiento están en [docs/requerimientos/](../docs/requerimientos/). Prioridad según MoSCoW.
+
+### 2.1 Requerimientos funcionales (25)
+
+| ID | Requerimiento | Prioridad | Historia | Estado |
+|---|---|---|---|---|
+| RF01 | El sistema debe permitir a cualquier usuario iniciar sesión con nombre de usuario y contraseña. | Debe | H03 | Implementado |
+| RF02 | El sistema debe permitir cerrar la sesión activa. | Debe | H03 | Implementado |
+| RF03 | Al iniciar por primera vez, el sistema debe crear una única cuenta de superadministrador en el equipo autorizado y cerrar el alta inicial. Este crea, modifica o desactiva las demás cuentas y les asigna el rol de vendedor o administrador. | Debe | H02 | Implementado |
+| RF04 | El sistema debe mostrar a cada usuario solo las funciones que su rol permite. | Debe | H02, H13 | Implementado |
+| RF05 | El sistema debe permitir al administrador registrar un destino con nombre, descripción, ubicación, costo de entrada y estado de disponibilidad. | Debe | H04 | Implementado |
+| RF06 | El sistema debe permitir al administrador modificar los datos de un destino. | Debe | H04 | Implementado |
+| RF07 | El administrador puede retirar un destino del catálogo. Solo puede eliminarlo si ningún paquete o registro histórico lo utiliza. | Debe | H04 | Implementado |
+| RF08 | El sistema debe listar los destinos disponibles. | Debe | H04 | Implementado |
+| RF09 | El sistema debe permitir al administrador registrar guías con nombre, contacto y días disponibles. | Debería | H05 | Implementado · alta y listado |
+| RF10 | Cada salida debe tener un guía habilitado para sus fechas. El sistema debe impedir que un guía quede asignado a salidas que se solapan. | Debe | H05 | Implementado |
+| RF11 | El sistema debe permitir al administrador crear un paquete combinando uno o más destinos. | Debe | H06 | Implementado |
+| RF12 | El administrador define para cada salida del paquete las fechas, el punto de encuentro y el cupo máximo. | Debe | H06 | Implementado |
+| RF13 | El sistema debe calcular el costo base del paquete sumando los costos de entrada de sus destinos. | Debe | H07 | Implementado |
+| RF14 | El sistema debe calcular el precio por persona en pesos chilenos a partir de las entradas, los gastos por pasajero, la parte de gastos fijos y el margen sobre la venta. | Debe | H07 | Implementado |
+| RF15 | El administrador puede modificar o retirar paquetes. La eliminación física se permite únicamente si no existen salidas ni reservas que deban conservarse. | Debe | H06 | Implementado |
+| RF16 | El vendedor debe ver las salidas publicadas que aún no comenzaron y tienen cupos. Se muestran recorrido, fecha, cupos libres y precio final por persona. | Debe | H08 | Implementado |
+| RF17 | El vendedor y el administrador pueden filtrar las salidas de los paquetes por fecha de inicio y cupos disponibles. | Debería | H16 | Implementado · fecha y cupos |
+| RF18 | El administrador debe poder tomar una salida vencida como base, mantener sus destinos y cambiar solo las fechas cuando el resto siga vigente. Antes de publicar, el sistema revalida guía, capacidad y precio. Las ventas anteriores conservan sus datos. | Debe | H16 | Implementado |
+| RF19 | El vendedor registra la salida, nombre, apellido, RUT, teléfono y correo del cliente, cantidad de cupos, medio de pago y observaciones. RF19 conserva un indicador de movilización pendiente de aclaración. | Debe | H09 | Implementado · movilización opcional |
+| RF20 | Confirmar solo con pago completo y cupos suficientes. La operación registra el pago y la reserva juntos, revalida el saldo y revierte los cambios si falla. | Debe | H09, H14 | Implementado · confirmación según el modo |
+| RF21 | La reserva debe conservar la identidad del vendedor que registró la venta. Si interviene otro empleado, se conserva también el responsable de esa operación. | Debe | H09, H14 | Implementado |
+| RF22 | El sistema debe permitir buscar una reserva por RUT del cliente o por código de reserva. | Debe | H10 | Implementado |
+| RF23 | En modo local el vendedor puede corregir observaciones, cancelar parte de los cupos a petición del cliente o solicitar la cancelación total. El administrador resuelve la total. Al aprobar, se liberan los cupos correspondientes y se registra la devolución al medio original. | Debe | H11 | Implementado en SQLite · se corrigen observaciones |
+| RF24 | El historial muestra fecha de compra, salida, vendedor y cupos comprados, devueltos y vigentes. Permite filtrar por vendedor o paquete. El administrador consulta por período cupos vendidos, ocupación, devoluciones, ingresos y resultado de las salidas. | Debe | H10, H12 | Implementado · registros locales |
+| RF25 | El requisito de alcance es una interfaz gráfica de escritorio en Python para los tres roles. El programa tiene consola por rol y una ventana gráfica opcional. | Debe | H13 | Parcial · la ventana muestra solo las opciones del rol y cubre las consultas; registrar ventas y editar el catálogo siguen en la consola |
+
+### 2.2 Requerimientos no funcionales (12)
+
+| ID | Prioridad | Categoría | Requisito |
+|---|---|---|---|
+| RNF01 | Debe | Seguridad | Al crear o cambiar una contraseña, generar una sal aleatoria nueva con bcrypt y guardar el hash resultante en el registro del usuario. |
+| RNF02 | Debe | Seguridad | Aplicar la política del informe al crear o cambiar la clave. Se exigen al menos ocho caracteres, con letras y números. |
+| RNF03 | Debe | Seguridad | Limitar los intentos de acceso y bloquear temporalmente la cuenta tras tres fallos consecutivos. |
+| RNF04 | Debe | Seguridad | Pasar los valores como parámetros en las consultas de lectura y escritura en SQLite y en las operaciones de H14 con Supabase. |
+| RNF05 | Debe | Seguridad | Cargar la configuración privada desde el entorno local. El repositorio incluye únicamente nombres de variables y valores de ejemplo. |
+| RNF06 | Debe | Seguridad | Verificar permisos también en el servicio que ejecuta la acción. El primer usuario es superadministrador y da de alta a las demás cuentas. |
+| RNF07 | Debe | Validación | Validar los datos antes de guardarlos. Revisar dígito del RUT, teléfono, correo, fechas, cantidades y precios. Distinguir capacidad inicial, saldo y costo de entrada. |
+| RNF08 | Debe | Persistencia | En modo local confirmar reserva, pago y evento en una transacción. Revalidar cupos. En modo vinculado guardar la solicitud cifrada hasta la decisión de Supabase. |
+| RNF09 | Debe | Mantenibilidad | Separar interfaz, servicios de aplicación, dominio y acceso a datos. Mantener coherencia con las clases y relaciones del equipo. |
+| RNF10 | Debe | Usabilidad | Mostrar mensajes comprensibles ante fallos y tiempos de espera. Capturar excepciones específicas, resolver el fallo o propagarlo y registrar solo información depurada. |
+| RNF11 | Debería | Rendimiento | Listar, buscar y confirmar localmente en menos de dos segundos en el equipo de demostración. En modo vinculado, sincronizar fuera de la interacción. |
+| RNF12 | Debe | Calidad | Mantener el proyecto en Git con instrucciones de ejecución y un registro del apoyo de IA y de la validación realizada por el equipo. |
+
+### 2.3 Reglas de negocio (8)
+
+| ID | Regla | Relacionado con |
+|---|---|---|
+| RN01 | Costo base del paquete = suma de los costos de entrada de sus destinos (por ejemplo, Mina de Lota + un museo). | RF13 |
+| RN02 | El precio por persona cubre las entradas y los gastos previstos. Para un margen sobre el precio de venta, dividir el costo unitario por (1 − margen). Redondear al peso. El precio incluye la suma de las entradas al publicar la salida. Las tarifas actuales se muestran como referencia y no modifican esa suma. Antes de confirmar, el vendedor le muestra al cliente el detalle con la entrada de cada destino y el precio final. | RF14 |
+| RN03 | Cupos libres de una salida = capacidad − cupos vendidos vigentes. Los cupos vendidos vigentes son los confirmados menos las cantidades de cancelaciones aprobadas. El saldo mínimo es cero. | RF16, RF20 |
+| RN04 | Una reserva únicamente podrá confirmarse cuando existan cupos suficientes y el cliente haya realizado el pago completo. Si dos clientes solicitan el último cupo, tendrá prioridad quien confirme primero su compra. Las reservas no confirmadas no descontarán cupos. Si se recibió dinero, se devuelve íntegramente por el medio original. | RF20 |
+| RN05 | Una cancelación aprobada libera solo los cupos devueltos. El sistema registra el reembolso al precio unitario original y por el mismo medio de pago. Una solicitud pendiente conserva los cupos activos. | RF23 |
+| RN06 | Una salida agotada, vencida o ya iniciada se mantiene en el historial y se excluye del catálogo de ventas. | RF16, RF18 |
+| RN07 | Cada salida tiene un guía habilitado. No puede haber dos asignaciones simultáneas para el mismo guía. | RF10 |
+| RN08 | El cliente compra por medio de un vendedor. La venta queda ligada a quien la registró y el cliente puede recibir atención de otro agente autorizado. | RF19, RF21 |
+
+## 3. Diagramas UML y BPMN
+
+Los diagramas están escritos en Mermaid y GitHub los dibuja al abrir cada archivo.
+
+| Diagrama | Qué muestra | Archivo |
+|---|---|---|
+| Casos de uso (UML) | Qué puede hacer cada rol: superadministrador, administrador y vendedor | [01_casos_de_uso.md](../docs/diagramas/01_casos_de_uso.md) |
+| Clases (UML) | Dominio (`Persona` y sus subclases `Usuario`, `Cliente` y `Guia`; destinos, paquetes, salidas, reservas, pagos, cancelaciones), servicios, repositorios y la capa de presentación | [02_diagrama_de_clases.md](../docs/diagramas/02_diagrama_de_clases.md) |
+| BPMN · gestión de paquetes | Desde crear el paquete con sus destinos hasta publicar una salida con guía y precio | [03_gestion_de_paquetes_bpmn.md](../docs/diagramas/03_gestion_de_paquetes_bpmn.md) |
+| BPMN · reserva y pago | Desde la consulta del cliente hasta la reserva confirmada con pago completo | [04_reserva_y_pago_bpmn.md](../docs/diagramas/04_reserva_y_pago_bpmn.md) |
+| Modelo relacional | Tablas de SQLite, claves y restricciones | [05_modelo_relacional.md](../docs/diagramas/05_modelo_relacional.md) |
+
+La [matriz de trazabilidad](../docs/trazabilidad_y_revision.md) une cada requerimiento con su caso de uso, su proceso BPMN, la clase o método que lo implementa, la tabla donde se guarda y su historia del backlog.
+
+## 4. Planificación ágil
+
+### 4.1 Roles y responsabilidades
+
+| Rol | Se hace cargo de | No significa que… |
+|---|---|---|
+| **Líder de proyecto** | Plazos, reparto de tareas y comunicación del equipo. | Decida solo: los acuerdos se toman en equipo. |
+| **Responsable de datos** | Modelo de datos, base de datos (SQLite y Supabase) y repositorios. | Sea el único que escribe SQL. |
+| **Responsable de seguridad** | Hash de contraseñas con bcrypt y sal, manejo de secretos (`.env`), validación de datos, consultas parametrizadas y cifrado de datos personales. | Los demás no revisen seguridad: todos la revisan. |
+| **Responsable de calidad** | Que el sistema corra, que se pruebe y que se documente (README, pruebas de aceptación, registro del uso de IA). | Sea quien arregla todo al final. |
+
+Detalle de la revisión cruzada y del trabajo en GitHub en [roles.md](../docs/planificacion/roles.md).
+
+### 4.2 Product Backlog
+
+Cada historia tiene el formato «como [rol] quiero [acción] para [beneficio]», sus criterios de aceptación, un responsable y un sprint. Las historias completas están en [backlog_y_sprints.md](../docs/planificacion/backlog_y_sprints.md).
+
+| Historia | Descripción | Requerimientos | Estado | Sprint | Responsable | Prioridad |
+|---|---|---|---|---|---|---|
+| H01 | Como equipo quiero la base SQLite con todas las tablas y sus repositorios para guardar los datos del sistema. | RNF04, RNF08, RNF09 | Implementada | 2 | Matías | Debe |
+| H02 | Como superadministrador quiero crear, modificar y desactivar cuentas de vendedor y de administrador para controlar quién usa el sistema. | RF03, RF04, RNF06 | Implementada | 2 | Matías | Debe |
+| H03 | Como usuario quiero iniciar y cerrar sesión con mi contraseña para que nadie más opere con mi cuenta. | RF01, RF02, RNF01–RNF03 | Implementada | 2 | Matías | Debe |
+| H04 | Como administrador quiero registrar, modificar, retirar y listar destinos para mantener el catálogo al día. | RF05–RF08 | Implementada | 2 | Matías | Debe |
+| H05 | Como administrador quiero registrar guías y que el sistema impida asignar un guía a dos salidas que se cruzan para organizar las asignaciones y evitar viajes sin un guía disponible. | RF09, RF10, RN07 | Implementada | 2 | Matías (guías), Francisco (agenda y revisión) | Debe · RF10 y RN07, Debería · RF09 |
+| H06 | Como administrador quiero crear un paquete con uno o más destinos y programar sus salidas con fechas, punto de encuentro, guía y cupos para ofrecer viajes organizados con condiciones claras y capacidad definida. | RF11, RF12, RF15 | Implementada | 2 | Francisco | Debe |
+| H07 | Como administrador quiero que el sistema calcule el precio por persona en pesos para evitar errores de cálculo manual, cubrir los costos y aplicar el margen de ganancia acordado. | RF13, RF14, RN01, RN02 | Implementada | 2 | Francisco | Debe |
+| H08 | Como vendedor quiero ver solo las salidas vigentes con cupos y su precio final para ofrecer lo que realmente se puede vender. | RF16, RN03, RN06 | Implementada | 2 | Francisco | Debe |
+| H09 | Como vendedor quiero registrar al cliente y confirmar una reserva con pago completo y cupos suficientes para entregar un comprobante válido. | RF19–RF21, RN03, RN04, RN08, RNF07, RNF08 | Implementada en SQLite | 2 | Matías | Debe |
+| H10 | Como vendedor quiero buscar una reserva por RUT o por código y ver el historial para atender consultas de los clientes. | RF22, RF24 | Implementada | 2 | Diego | Debe |
+| H11 | Como vendedor quiero modificar una reserva, cancelar parte de los cupos o pedir la cancelación total, y como administrador quiero resolverla, para atender las solicitudes del cliente y mantener el control de los cupos y las devoluciones. | RF23, RN05 | Implementada en modo local | Cierre | Diego | Debe |
+| H12 | Como administrador quiero ver por período los cupos vendidos, la ocupación, las devoluciones y los ingresos para conocer el rendimiento de la agencia. | RF24 | Implementada · datos del equipo | Cierre | Diego | Debe |
+| H13 | Como usuario quiero una interfaz de escritorio que me muestre solo las opciones de mi rol para realizar mis funciones de forma clara, segura y sin acceder a operaciones no autorizadas. | RF25, RF04, RNF10 | Parcial · consola por rol y ventana gráfica para consultas | 2 y Cierre | Diego | Debe |
+| H14 | Como vendedor de una agencia vinculada a Supabase, quiero guardar una solicitud de reserva cuando no haya conexión y consultar su resultado al recuperarla, para atender al cliente sin duplicar pagos ni comprometer cupos antes de la confirmación. | RF20, RF21, RN03, RN04, RN08, RNF08, RNF10 | Implementada en modo vinculado. [Evidencias de la prueba remota](../docs/evidencias/README.md) | Cierre | Matías | Debería |
+| H15 | Como equipo quiero un README con instrucciones de ejecución, pruebas de aceptación y un registro del uso de IA para que la entrega se pueda repetir y defender. | RNF11, RNF12 | Parcial · falta evidencia del equipo | 2 y Cierre | Diego (todos aportan) | Debe · RNF12, Debería · RNF11 |
+| H16 | Como administrador quiero filtrar paquetes por fecha y cupos, y reutilizar un recorrido anterior para programar otra salida. | RF17, RF18 | Implementada | Cierre | Francisco | Debe · RF18, Debería · RF17 |
+
+### 4.3 Sprints y carta Gantt
+
+| Iteración | Fechas | Objetivo |
+|---|---|---|
+| Sprint 1 | 27/11 al 03/12 | Organización y diseño: requerimientos, roles, diagramas y planificación |
+| Sprint 2 | 04/12 al 10/12 | Núcleo: base SQLite, cuentas, inicio de sesión con hash y bloqueo, registro de clientes |
+| Cierre | 11/12 al 18/12 | Catálogo, ventas, postventa, reportes, interfaz por rol, pruebas, informe y defensa |
+
+La [carta Gantt](../docs/planificacion/carta_gantt.md) muestra estas fechas por tarea. El cierre de cada sprint y las reuniones de seguimiento (fecha, asistentes, avances, bloqueos y acuerdos) están en [backlog_y_sprints.md](../docs/planificacion/backlog_y_sprints.md#reuniones-de-seguimiento). El avance de cada tarea se siguió en las [issues de GitHub](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues), con la revisión del docente en sus comentarios.
+
+## 5. Justificación técnica
+
+| Decisión | Por qué |
+|---|---|
+| Python con programación orientada a objetos en capas: presentación → aplicación → dominio, con infraestructura aparte | Cada capa tiene una sola responsabilidad. Los permisos se revisan en los servicios de `aplicacion/`, no en las pantallas: aunque alguien abra una opción que no le corresponde, el servicio la rechaza. |
+| Herencia y polimorfismo en `Persona` | `Usuario`, `Cliente` y `Guia` comparten la validación de nombre, teléfono y correo. `etiqueta_persona()` llama a `tipo()` sin saber qué subclase recibe. |
+| SQLite como base obligatoria | Funciona sin internet y sin servidor. Con claves foráneas y transacciones, `BEGIN IMMEDIATE` revalida los cupos dentro de la misma transacción que guarda la reserva y el pago: si dos vendedores compiten por el último cupo, solo uno lo obtiene. Si algo falla, se revierte todo. |
+| Supabase como sincronización opcional («Debería») | Así lo recomendó la revisión docente del 04/12. Las operaciones remotas usan funciones RPC con permisos restringidos y la aplicación no necesita la clave administrativa. En modo vinculado la venta se confirma cuando Supabase la acepta. |
+| bcrypt con sal y factor 12 para las contraseñas | Es lento a propósito, lo que encarece los ataques de fuerza bruta. Dos cuentas con la misma contraseña tienen hashes distintos. |
+| Bloqueo de 5 minutos al tercer intento y aviso genérico | Frena los intentos repetidos. El mismo aviso para usuario inexistente, clave incorrecta o cuenta bloqueada impide averiguar qué usuarios existen. Para un usuario inexistente se compara igual un hash, así la respuesta tarda lo mismo. |
+| Fernet (`cryptography`) para los datos personales e índice HMAC-SHA256 para buscar | El RUT, el nombre, el teléfono y el correo se guardan cifrados. Para buscar un RUT se compara su índice HMAC, nunca el texto plano. |
+| Consultas parametrizadas y validación en el dominio | Un nombre como `x'); DROP TABLE destino;--` se guarda como dato y no altera la base. RUT con dígito verificador, teléfono chileno y correo se validan antes de guardar. |
+| Mensajes de error centralizados (RNF10) | El usuario ve el texto de `ErrorAgencia`, nunca SQL, rutas ni trazas. Los fallos técnicos quedan en un registro local. |
+| Consola completa y ventana gráfica opcional (CustomTkinter) | La consola cubre todas las operaciones y funciona en cualquier equipo. La ventana (`--ventana`) usa los mismos servicios y muestra solo las opciones del rol. |
+| Librerías de PyPI con versiones acotadas | `bcrypt`, `cryptography`, `python-dotenv`, `httpx` y `customtkinter`, declaradas en `requirements.txt`. Los secretos se guardan en `.env`, que no entra al repositorio. |
+| Pruebas con `unittest`, SQLite temporal y reloj inyectado | Cada prueba usa una base nueva y nunca la del equipo. El reloj inyectado permite probar el bloqueo de 5 minutos sin esperar. |
+
+## 6. Código fuente y aplicación funcional
+
+### 6.1 Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| `dominio/` | Entidades y validaciones: `Persona`, `Usuario`, `Cliente`, `Guia`, `Destino`, `Paquete`, `Salida`, `Reserva`, `Pago`, `Cancelacion`, `Devolucion` |
+| `aplicacion/` | Servicios con la autorización por rol: acceso, usuarios, clientes, catálogo, reservas, cancelaciones y reportes |
+| `infraestructura/` | Repositorios con consultas parametrizadas, `Seguridad` (bcrypt, Fernet, HMAC) y la conexión con Supabase |
+| `sqlite/` | Conexión y esquema local (`esquema_local.sql`) |
+| `presentacion/` | Consola por rol y ventana gráfica |
+| `tests/` | 82 pruebas automatizadas |
+
+### 6.2 Cómo se ejecuta
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py --configurar   # crea la cuenta inicial (superadministrador)
+.\.venv\Scripts\python.exe main.py                # consola
+.\.venv\Scripts\python.exe main.py --ventana      # ventana gráfica
+```
+
+Los pasos completos, la configuración de Supabase y la solución de problemas están en el [README](../README.md#cómo-ejecutar).
+
+### 6.3 Autenticación y persistencia
+
+- **Autenticación:** `ServicioAcceso.iniciar_sesion()` verifica el hash bcrypt, cuenta los fallos y bloquea la cuenta 5 minutos al tercero. La sesión vence tras 15 minutos de inactividad y cada operación protegida la vuelve a exigir.
+- **Persistencia:** SQLite guarda cuentas, clientes, destinos, guías, paquetes, salidas, reservas, pagos, cancelaciones y devoluciones ([modelo relacional](../docs/diagramas/05_modelo_relacional.md)).
+- **CRUD operativo:** cuentas (crear, modificar, desactivar, listar), destinos (registrar, modificar, retirar, eliminar si no se usa, listar), guías, paquetes y salidas, clientes, reservas con pago, cancelaciones con devolución y reportes por período.
+
+### 6.4 Pruebas y evidencias
+
+La ejecución completa del 16/12/2026 aprobó las 82 pruebas. Entre ellas: bloqueo al tercer intento, hashes distintos para la misma contraseña, RUT cifrado y encontrado con o sin puntos, texto con comillas guardado como dato, un solo cupo vendido ante dos confirmaciones simultáneas, reversión completa ante un fallo, precio de $20.000 por persona con entradas de $12.000, gastos de $3.000 y margen del 25 %, y menú distinto por rol en la ventana. El resultado de cada criterio, con fecha y commit, está en la [tabla de aceptación](../README.md#aceptación-por-criterio) del README, y las capturas en [docs/evidencias](../docs/evidencias/README.md).
+
+**Ventana gráfica por rol:**
+
+| Inicio de sesión rechazado | Vendedor: búsqueda por RUT |
+|---|---|
+| ![Inicio de sesión rechazado con aviso genérico](../docs/evidencias/22-ventana-inicio-sesion.png) | ![Vendedor buscando una reserva por RUT con puntos](../docs/evidencias/23-ventana-vendedor-busqueda.png) |
+| **Administrador: reporte por período** | **Superadministrador: cuentas** |
+| ![Administrador consultando el reporte por período](../docs/evidencias/24-ventana-administrador-reporte.png) | ![Superadministrador gestionando las cuentas](../docs/evidencias/25-ventana-superadministrador-cuentas.png) |
+
+## 7. Uso de inteligencia artificial
+
+Cada integrante registró en [bitacora-ia/](../bitacora-ia/) para qué usó la IA, qué propuso, qué se aceptó o se descartó y cómo se comprobó. La [bitácora consolidada](../bitacora-ia/bitacora_ia.md) lo resume en una línea por parte. El criterio del equipo fue que la IA propone y el equipo valida: ningún cambio se dio por bueno sin ejecutar las pruebas o revisar el resultado, y varias propuestas se corrigieron o se descartaron (por ejemplo, cerrar issues antes de cumplir sus criterios o reasignar tareas sin acuerdo del equipo).
+
+## 8. Alcance y trabajo futuro
+
+Lo que quedó fuera de esta versión, o solo parcial, con su motivo:
+
+| Tema | Estado | Motivo |
+|---|---|---|
+| Ventana gráfica (RF25, H13) | Parcial | Cubre el inicio de sesión, el menú por rol y las consultas. Registrar clientes y ventas, cancelar cupos y editar el catálogo se hacen por consola, que está completa. Se priorizó el núcleo «Debe», como pidió la revisión del 14/12 (#33). |
+| Cancelaciones en una instalación vinculada a Supabase (H11) | Fuera | En modo vinculado se rechazan para que SQLite y Supabase no queden distintos. Funcionan en modo local. |
+| Sincronización (H14) | Parcial | Falta probar el reenvío HTTP completo tras perder una respuesta y dos confirmaciones simultáneas del último cupo en Supabase. |
+| Rendimiento (RNF11) | Sin medir | Falta medirlo en el equipo de la demostración. |
+| Indicador de movilización (RF19) | Opcional | Se mantiene opcional hasta que el docente precise su significado. |
+| Revisión cruzada y ensayo (#29) | En curso | Antes de la defensa del 18/12. |
+
+## 9. Anexos
+
+- Requerimientos completos: [funcionales](../docs/requerimientos/01_requerimientos_funcionales.md) y [no funcionales con reglas de negocio](../docs/requerimientos/02_requerimientos_no_funcionales.md).
+- Diagramas: [índice](../docs/diagramas/README.md).
+- Planificación: [roles](../docs/planificacion/roles.md), [backlog y sprints](../docs/planificacion/backlog_y_sprints.md) y [carta Gantt](../docs/planificacion/carta_gantt.md).
+- [Matriz de trazabilidad](../docs/trazabilidad_y_revision.md).
+- [README](../README.md): instalación, seguridad, pruebas y aceptación por criterio.
+- [Evidencias](../docs/evidencias/README.md) y [bitácoras de IA](../bitacora-ia/bitacora_ia.md).
