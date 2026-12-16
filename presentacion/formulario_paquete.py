@@ -6,6 +6,7 @@ from dominio.destino import (normalizar_nombre_destino, normalizar_descripcion_d
 from dominio.errores import DatosInvalidos
 from dominio.salida import Salida, validar_gasto_clp, validar_margen
 from presentacion.formulario_reserva import leer_entero, leer_opcion
+from presentacion.mensajes import mostrar_error
 from presentacion.validaciones_formulario import leer_validado
 
 
@@ -90,11 +91,25 @@ def mostrar_salidas(salidas):
     for s in salidas:
         lugares = ", ".join(f"{d.nombre} (${d.entrada_clp})" for d in s.destinos)
         print(f"ID {s.id_salida} · {s.paquete} · {s.inicio} al {s.termino} · {s.lugar}")
-        print(f"Recorrido y entradas incluidas: {lugares}")
+        print(f"Recorrido y entradas a tarifa actual: {lugares}")
+        print(f"Total de entradas incluido al publicar: ${s.entradas_clp} CLP por persona.")
+        if sum(d.entrada_clp for d in s.destinos) != s.entradas_clp:
+            print("Las tarifas cambiaron. Se mantiene el precio publicado de la salida.")
         print(f"Cupos libres: {s.cupos_disponibles()} · Precio por persona: ${s.precio_clp} CLP")
     if not salidas:
         print("No hay salidas para esta consulta.")
     return bool(salidas)
+
+
+def filtrar_salidas(consultar):
+    """Cada rol consulta con su propio método autorizado del catálogo."""
+    desde = fecha("Desde")
+    hasta = fecha("Hasta")
+    while hasta < desde:
+        mostrar_error(DatosInvalidos("La fecha final debe ser igual o posterior a la inicial."))
+        hasta = fecha("Hasta")
+    cupos = leer_entero("Cupos requeridos: ")
+    mostrar_salidas(consultar(desde, hasta, cupos))
 
 
 def _programar(catalogo, reutilizar):
@@ -136,8 +151,7 @@ def menu_paquetes(catalogo):
     elif opcion in ("3", "4"):
         _programar(catalogo, opcion == "4")
     elif opcion == "8":
-        mostrar_salidas(catalogo.filtrar_salidas(fecha("Desde"), fecha("Hasta"),
-                                                 leer_entero("Cupos requeridos: ")))
+        filtrar_salidas(catalogo.filtrar_salidas)
     elif _listar_paquetes(catalogo):
         identificador = leer_entero("ID del paquete: ")
         accion = "retirar" if opcion == "6" else "eliminar definitivamente"

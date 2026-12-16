@@ -233,6 +233,7 @@ class RepositorioCatalogo:
                 s.termino,
                 s.lugar,
                 s.precio_clp,
+                s.entradas_clp,
                 s.cupo_maximo,
                 s.estado,
                 p.nombre AS paquete,

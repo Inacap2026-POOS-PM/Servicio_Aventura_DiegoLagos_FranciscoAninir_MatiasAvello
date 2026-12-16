@@ -645,6 +645,7 @@ class ServicioCatalogo:
                 termino=date.fromisoformat(fila["termino"]),
                 lugar=fila["lugar"],
                 precio_clp=fila["precio_clp"],
+                entradas_clp=fila["entradas_clp"],
                 cupo_maximo=fila["cupo_maximo"],
                 # La misma cuenta que se usa al confirmar una reserva.
                 cupos_vendidos=RepositorioReservas.cupos_vendidos(
@@ -670,7 +671,10 @@ class ServicioCatalogo:
 
         validar_entero_positivo(cupos)
 
-        if desde and hasta and desde > hasta:
+        if any(valor is not None and type(valor) is not date for valor in (desde, hasta)):
+            raise DatosInvalidos("Revisa las fechas del período.")
+
+        if desde is not None and hasta is not None and desde > hasta:
             raise DatosInvalidos(
                 "La fecha inicial no puede ser posterior a la final."
             )

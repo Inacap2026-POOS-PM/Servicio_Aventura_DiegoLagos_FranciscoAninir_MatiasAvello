@@ -14,4 +14,4 @@ Diagramas del modelado de la solución, del [informe técnico grupal](../../Info
 
 ## Alcance
 
-Los diagramas describen el código de `ad9df6f` y las reglas del negocio. H09 conserva la confirmación local y H14 distingue la solicitud de una venta confirmada. H13 tiene menús de consola por rol. La interfaz gráfica queda pendiente. La movilización sigue siendo opcional hasta que el docente precise su significado.
+Los diagramas describen la versión de trabajo del 16/12/2026 sobre `ba09dfb`. RF17 permite filtrar salidas desde ventas y administración. El catálogo diferencia las tarifas vigentes de los importes publicados. H09 conserva la confirmación local y H14 distingue la solicitud de una venta confirmada. H13 tiene menús de consola por rol. La interfaz gráfica queda pendiente. La movilización sigue siendo opcional hasta que el docente precise su significado.

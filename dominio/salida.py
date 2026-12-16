@@ -96,7 +96,7 @@ class Salida:
 
 @dataclass(frozen=True)
 class SalidaCatalogo:
-    """Salida como se muestra en el catálogo, sin costos ni margen."""
+    """Salida del catálogo con entradas incluidas y precio fijado al publicarla."""
 
     id_salida: int
     paquete: str
@@ -110,6 +110,7 @@ class SalidaCatalogo:
     cupos_vendidos: int
     estado: str
     paquete_activo: bool
+    entradas_clp: int
 
     def cupos_disponibles(self) -> int:
         """Capacidad menos cupos vendidos vigentes; mínimo cero (RN03)."""

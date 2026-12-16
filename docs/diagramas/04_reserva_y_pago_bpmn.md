@@ -32,10 +32,10 @@ flowchart LR
         V5[Recibir pago y comprobar cupos]
         G4{¿Resultado disponible?}
         V8[Entregar referencia y consultar estado]
-        G3{¿Pago completo<br/>y cupos suficientes?}
-        V6[Informar y devolver<br/>lo recibido si corresponde]
+        G3{¿Pago completo, precio vigente<br/>y cupos suficientes?}
+        V6[Informar el motivo y revisar alternativas<br/>Devolver lo recibido si corresponde]
         F3(((Sin reserva)))
-        V7[Confirmar y registrar reserva;<br/>entregar comprobante]
+        V7[Confirmar la reserva y entregar comprobante]
     end
     INI --> C1 --> V1 --> C2 --> G1
     G1 -- No --> F1
@@ -56,6 +56,8 @@ flowchart LR
 ```
 
 ## Condiciones del negocio
+
+- En una instalación vinculada, el pago y la reserva se acreditan al recibir la confirmación de Supabase. Ante un cambio de precio o falta de cupos, el estado pasa a `requiere_revision`. El vendedor consulta la misma referencia antes de ofrecer otra alternativa. En una instalación local, SQLite confirma la operación en el equipo.
 
 - Solo se ofrecen salidas vigentes, publicadas y con cupos libres (RN06). El precio incluye las entradas de todos los destinos; se informa el precio por persona y el total antes de confirmar (RN02).
 - Solo se confirma una reserva con pago completo y cupos suficientes (RN04). Si dos clientes solicitan el último cupo, tiene prioridad quien confirme primero su compra. Una reserva no confirmada no descuenta cupos (RN03 y RN04). La disponibilidad debe mantenerse al confirmar la venta; si deja de existir, no se confirma la reserva.

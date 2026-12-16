@@ -93,7 +93,7 @@ class TestSalidasVigentes(unittest.TestCase):
     def vender(self, id_salida, cantidad):
         cliente = self.clientes.registrar(Cliente(
             "Cliente", "Prueba", "12.345.678-5",
-            "+56900000003", "cliente.prueba@gmail.com",
+            "+56900000003", "cliente.prueba@example.invalid",
         ))
         return self.reservas.confirmar(SolicitudReserva(
             id_salida=id_salida, id_cliente=cliente, cantidad=cantidad,
@@ -209,6 +209,39 @@ class TestSalidasVigentes(unittest.TestCase):
         self.assertEqual(salida.id_salida, nueva)
         self.assertEqual(salida.precio_clp, 24_000)
         self.assertEqual(salida.cupos_disponibles(), 10)
+
+    def test_historial_de_una_salida_pasada(self):
+        self.entrar("vendedor_prueba")
+        compra = self.vender(self.primera, 2)
+        self.hoy = date(2027, 1, 15)
+        disponibles = self.catalogo.listar_salidas_vigentes()
+        self.assertEqual([s.id_salida for s in disponibles], [self.segunda])
+        historial = self.reservas.buscar("12345678-5")
+        self.assertEqual(historial, self.reservas.buscar(compra.codigo))
+        self.assertEqual(len(historial), 1)
+        fila = historial[0]
+        self.assertEqual(fila["id_salida"], self.primera)
+        self.assertEqual((fila["activos"], fila["monto_clp"]), (2, 40_000))
+
+    def test_tarifa_actual_no_reemplaza_el_total_publicado(self):
+        museo = self.leer(
+            "SELECT id_destino FROM destino WHERE nombre LIKE 'Museo%'"
+        )[0][0]
+        self.catalogo.modificar_destino(
+            museo, Destino("Museo de prueba", "Ficticio", "Concepción", 10_000)
+        )
+        self.entrar("vendedor_prueba")
+        salida = self.catalogo.listar_salidas_vigentes()[0]
+        self.assertEqual(sum(d.entrada_clp for d in salida.destinos), 15_000)
+        self.assertEqual(salida.entradas_clp, 12_000)
+        self.assertEqual(salida.precio_clp, 20_000)
+        self.assertEqual(self.reservas.cotizar(salida.id_salida, 1).precio_unit_clp, 20_000)
+
+    def test_fechas_invalidas_del_filtro(self):
+        self.entrar("vendedor_prueba")
+        for filtros in ({"desde": "2027-01-01"}, {"hasta": False}):
+            with self.subTest(filtros=filtros), self.assertRaises(DatosInvalidos):
+                self.catalogo.listar_salidas_vigentes(**filtros)
 
     def test_filtra_por_fecha_y_cupos(self):
         self.entrar("vendedor_prueba")

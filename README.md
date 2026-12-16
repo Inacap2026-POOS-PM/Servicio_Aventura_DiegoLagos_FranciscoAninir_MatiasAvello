@@ -1,4 +1,3 @@
-
 # Viajes Aventura · Sistema de gestión de paquetes turísticos
 
 **TI3021 · Programación Orientada a Objeto Seguro · Evaluación Sumativa 4 · INACAP**
@@ -7,7 +6,7 @@ Aplicación de consola desarrollada en Python para la agencia **Viajes Aventura*
 
 Cada paquete combina uno o más destinos y se programa en salidas con fecha, punto de encuentro, guía, precio y cupos disponibles.
 
-Los vendedores atienden a los clientes y registran sus reservas. El cliente no necesita una cuenta en el sistema. El administrador está destinado a gestionar el catálogo y el superadministrador administra las cuentas de acceso.
+Los vendedores atienden a los clientes y registran sus reservas. El cliente no necesita una cuenta en el sistema. El administrador gestiona el catálogo y el superadministrador administra las cuentas de acceso.
 
 El sistema utiliza SQLite como base de datos local y Supabase (PostgreSQL) como base remota mediante una API REST sobre HTTPS. En modo sincronizado, las solicitudes de reserva pueden quedar pendientes sin conexión; los cupos y el registro del pago se confirman cuando Supabase acepta la operación. No existe integración con una pasarela de pagos externa.
 
@@ -33,7 +32,7 @@ El detalle está disponible en [roles y responsabilidades](docs/planificacion/ro
 | Roles y responsabilidades | [Roles](docs/planificacion/roles.md) |
 | Product Backlog y plan de sprints | [Backlog](docs/planificacion/backlog_y_sprints.md) |
 | Carta Gantt | [Carta Gantt](docs/planificacion/carta_gantt.md) |
-| Informe técnico grupal en revisión | [Informe](Informe/README.md) |
+| Informe técnico grupal · borrador | [Informe y anexos](Informe/README.md) |
 | Trazabilidad y revisión de calidad | [Trazabilidad](docs/trazabilidad_y_revision.md) |
 
 ## Planificación
@@ -53,7 +52,11 @@ El detalle está disponible en [roles y responsabilidades](docs/planificacion/ro
 
 ## Estado del desarrollo
 
-Referencia del 15/12/2026 · [ad9df6f](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/ad9df6fde676e8b3350433a40fdde6cab6e7eb58). El estado describe la cobertura del código publicado. «Implementada» indica que hay código y una vía para utilizar la función. La validación del equipo y el cierre de las issues se registran por separado. En modo local se trabaja sin Supabase. En modo vinculado, una solicitud en espera de respuesta todavía no acredita una venta.
+Versión de trabajo del 16/12/2026 basada en [`ba09dfb`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/ba09dfb3b1a2e47c5872d57e6f7b1f29f487cbfe). La integración funcional corresponde a [`ad9df6f`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/ad9df6fde676e8b3350433a40fdde6cab6e7eb58) y la última ejecución documentada de 70 pruebas corresponde a [`c4ab908`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/c4ab90815b8cadfd244c0b28c953f3562aed1cde).
+
+Esta revisión incorpora la opción 8 del vendedor para filtrar salidas, distingue los precios actuales de las entradas del total incluido al publicar y añade cuatro pruebas pendientes de ejecución.
+
+«Implementada» indica que existe código y una vía para usar la función. La validación del equipo y el cierre de cada issue se registran por separado. En modo local, SQLite confirma la venta. En modo vinculado, la solicitud queda pendiente hasta que Supabase responda.
 
 | Historia | Estado | Alcance |
 |---|---|---|
@@ -72,7 +75,7 @@ Referencia del 15/12/2026 · [ad9df6f](https://github.com/Inacap2026-POOS-PM/Ser
 | H13 | Parcial | Consola por rol. La interfaz gráfica RF25 queda pendiente. Se aplica el plan de consola de #30. |
 | H14 | Implementada en modo vinculado | Cola cifrada, reintentos y resultado por referencia. Ver [evidencias de reconexión y reintento](docs/evidencias/README.md). |
 | H15 | Parcial | Faltan evidencia de clon limpio, revisión grupal y defensa. |
-| H16 | Implementada | Cambiar fechas conserva el recorrido. Administración filtra por fecha y cupos. |
+| H16 | Implementada | Cambiar fechas conserva el recorrido. Administración y ventas pueden filtrar por fecha y cupos. |
 
 La agencia registra el importe y el medio de pago. No realiza transacciones bancarias. La evidencia del clon limpio (#27) y la defensa (#29) siguen pendientes.
 
@@ -478,7 +481,7 @@ Las opciones 5 a 9 corresponden al catálogo, la atención y los reportes según
 
 Para crear un vendedor, elegir **2. Crear usuario**, completar los campos solicitados y seleccionar el rol **1. Vendedor**. Para crear un administrador, seleccionar **2. Administrador** en la selección de rol. Cada cuenta debe tener credenciales propias.
 
-El vendedor gestiona clientes y reservas. En modo vinculado consulta el estado en la opción 4. Administrador y superadministrador gestionan destinos y guías. Para registrar o listar un guía, elegir la opción 2 como administrador o la 6 como superadministrador. Para paquetes y salidas usar 3 o 7, respectivamente. Consultar salidas como vendedor con 5 y el historial con 6. En modo local el vendedor también puede modificar o cancelar, y la administración resolver solicitudes y consultar reportes.
+El vendedor gestiona clientes y reservas. En modo vinculado consulta el estado en la opción 4. Administrador y superadministrador gestionan destinos y guías. Para registrar o listar un guía, elegir la opción 2 como administrador o la 6 como superadministrador. Para paquetes y salidas usar 3 o 7, respectivamente. El vendedor lista la oferta con 5, consulta el historial con 6 y filtra las salidas con 8. En modo local el vendedor también puede modificar o cancelar, y la administración resolver solicitudes y consultar reportes.
 
 ### 12. Comprobar la sincronización
 
@@ -539,6 +542,8 @@ Iniciar sesión como superadministrador y seleccionar `1. Generar datos de ejemp
 
 Los identificadores dependen de los registros existentes y se muestran al finalizar. El precio de ejemplo corresponde a $12.000 de entradas, $2.000 de gasto variable y $1.000 de gasto fijo distribuido por pasajero, con margen sobre venta del 25 %: `15000 / (1 - 0.25) = 20000`. Este cálculo no sustituye el servicio general de precios.
 
+La tarifa actual de un destino puede cambiar después de publicar la salida. La consulta distingue las tarifas actuales del total de entradas fijado al publicar. La cotización conserva el precio de esa salida. Al reutilizar el recorrido se calculan los importes con las tarifas vigentes.
+
 El script delega en `ServicioCatalogo.registrar_guia()`, que utiliza `Guia.normalizado()`, cifra nombre, teléfono y correo y serializa los días habilitados como JSON mediante `json.dumps()`. Reutiliza los repositorios, consultas parametrizadas y una transacción. Una segunda ejecución sobre los datos de ejemplo esperados no genera duplicados. No restablece cupos vendidos ni modifica automáticamente salidas vencidas o agotadas. La idempotencia comprueba el paquete marcado y sus capacidades; no es una auditoría exhaustiva de registros modificados manualmente.
 
 ### Probar una reserva
@@ -552,17 +557,25 @@ El script delega en `ServicioCatalogo.registrar_guia()`, que utiliza `Guia.norma
 
 La revisión automatizada previa cubrió la generación repetida de datos de ejemplo y el rechazo de una segunda venta del último cupo. Falta cronometrar una reserva desde una copia nueva del repositorio para validar el criterio de cinco minutos de la issue #27. No utilizar datos personales reales.
 
+### Filtrar salidas y comprobar el precio
+
+1. Como vendedor, elige **8. Filtrar salidas por fecha y cupos**. Ingresa la fecha inicial, la fecha final en formato AAAA-MM-DD y la cantidad mínima de cupos. Los extremos del período se incluyen.
+2. Con los datos de ejemplo recién generados, usa el intervalo que abarca ambas salidas y pide dos cupos. Solo debe aparecer la de diez. Al pedir uno deben aparecer ambas.
+3. Consulta la misma salida después de que administración cambie una tarifa de entrada en una base de pruebas. La tarifa de referencia se actualiza y el total de entradas al publicar y el precio por persona se conservan.
+4. Reutiliza el recorrido en fechas compatibles con el guía. La nueva salida debe usar los precios vigentes y la anterior debe conservar su importe.
+5. Para vender, elige la opción 3 e indica el ID de la salida. El filtro es una consulta. La venta vuelve a verificar la disponibilidad y el total.
+
 ### Atención de clientes y reportes en consola
 
 | Rol | Menú |
 |---|---|
-| Vendedor | 3 muestra las salidas antes de reservar. 4 consulta solicitudes vinculadas. 5 lista salidas. 6 busca por código o RUT y filtra por vendedor o paquete. 7 permite corregir observaciones o cancelar cupos en modo local. |
+| Vendedor | 3 muestra las salidas antes de reservar. 4 consulta solicitudes vinculadas. 5 lista salidas. 6 busca por código o RUT y filtra por vendedor o paquete. 7 permite corregir observaciones o cancelar cupos en modo local. 8 filtra salidas por fechas y cupos. |
 | Administrador | 1 destinos, 2 guías, 3 paquetes y salidas, 4 resolver cancelaciones totales en local, 5 reporte. |
 | Superadministrador | 1 a 4 cuentas. 5 destinos, 6 guías, 7 paquetes y salidas, 8 resolver cancelaciones en local, 9 reporte. |
 
 En modo local se aceptan solicitudes de cambio antes del inicio de la salida. El vendedor indica cantidad y motivo. La cancelación parcial libera los cupos y registra el reembolso al medio original en la misma transacción. Si se solicitan todos los cupos activos se conserva el saldo hasta la decisión administrativa. Una solicitud pendiente impide tramitar otra sobre la misma reserva. Las correcciones conservan el vendedor original y registran quién las efectuó.
 
-El período incluye ambas fechas de inicio de salida. El reporte usa la información confirmada que existe en SQLite. Los ingresos netos son los pagos menos las devoluciones. El resultado estimado resta los gastos fijos y, por cada cupo activo, las entradas y el gasto variable. Se trata de una estimación del viaje que supone que estos costos variables se evitan al cancelar. No equivale a un cierre contable.
+El reporte incluye las salidas cuya fecha de inicio está dentro del período consultado, incluidos ambos extremos. El reporte usa la información confirmada que existe en SQLite. Los ingresos netos son los pagos menos las devoluciones. El resultado estimado resta los gastos fijos y, por cada cupo activo, las entradas y el gasto variable. Se trata de una estimación del viaje que supone que estos costos variables se evitan al cancelar. No equivale a un cierre contable.
 
 En una instalación vinculada las correcciones y cancelaciones permanecen deshabilitadas para evitar cambios locales que Supabase desconozca. Las devoluciones se registran en CLP sin transferir dinero.
 
@@ -673,6 +686,8 @@ Las pruebas automatizadas utilizan servicios reales y, cuando corresponde, SQLit
 
 ### Archivos de pruebas
 
+Hay **74 métodos de prueba** en esta versión. La última ejecución documentada aprobó 70 en `c4ab908`. Los cuatro casos nuevos cubren el menú de filtros del vendedor, las fechas inválidas, la búsqueda de un viaje pasado y el precio de una salida tras cambiar una tarifa. Falta ejecutar la suite completa con estos cambios.
+
 | Archivo | Métodos |
 |---|---:|
 | [test_acceso.py](tests/test_acceso.py) | 5 |
@@ -682,15 +697,15 @@ Las pruebas automatizadas utilizan servicios reales y, cuando corresponde, SQLit
 | [test_guias.py](tests/test_guias.py) | 6 |
 | [test_http_401.py](tests/test_http_401.py) | 3 |
 | [test_idempotencia.py](tests/test_idempotencia.py) | 2 |
-| [test_menus.py](tests/test_menus.py) | 2 |
+| [test_menus.py](tests/test_menus.py) | 3 |
 | [test_paquetes_salidas.py](tests/test_paquetes_salidas.py) | 13 |
 | [test_persona.py](tests/test_persona.py) | 4 |
 | [test_postventa.py](tests/test_postventa.py) | 5 |
 | [test_precio.py](tests/test_precio.py) | 6 |
 | [test_rollback.py](tests/test_rollback.py) | 1 |
-| [test_salidas_vigentes.py](tests/test_salidas_vigentes.py) | 8 |
+| [test_salidas_vigentes.py](tests/test_salidas_vigentes.py) | 11 |
 | [test_solicitudes.py](tests/test_solicitudes.py) | 3 |
-| **Total** | **70** |
+| **Total** | **74** |
 
 ### Ejecutar las pruebas
 
@@ -717,6 +732,7 @@ El commit `c4ab908` superó las 70 pruebas en una copia limpia con entorno virtu
 
 | Criterio | Resultado observado | Fecha | Commit de referencia |
 |---|---|---|---|
+| Suite de referencia | 70 de 70 pruebas aprobadas en 52,574 s con SQLite temporal y respuestas HTTP controladas | 15/12/2026 | `c4ab908` |
 | Suite de la versión anterior | 45/45 | 15/12/2026 | `3881279` |
 | Bloqueo al tercer fallo | La clave correcta se rechaza a los 299 s y funciona a los 300 s | 15/12/2026 | `ad9df6f` |
 | Contraseña y sesión | Hashes bcrypt distintos, claves débiles rechazadas, cierre e inactividad bloquean operaciones | 15/12/2026 | `ad9df6f` |
@@ -724,7 +740,7 @@ El commit `c4ab908` superó las 70 pruebas en una copia limpia con entorno virtu
 | Consultas parametrizadas | Texto especial guardado como dato, tabla accesible | 15/12/2026 | `ad9df6f` |
 | H14 local | En espera y revisión no hay venta local. Reaplicar una confirmación conserva una reserva y un pago | 15/12/2026 | `ad9df6f` |
 
-La demostración presencial de la clase abstracta, las pruebas contra un proyecto remoto y el ensayo de defensa están reservados al equipo.
+Las [evidencias de H14](docs/evidencias/README.md) documentan la desconexión, la reconexión y el reintento de la función remota. Quedan por comprobar el reenvío HTTP completo tras perder una respuesta y la competencia por el último cupo en Supabase. La demostración de la clase abstracta y el ensayo de defensa corresponden al equipo.
 
 Para verificar la persistencia remota sin mostrar datos personales, usar consultas de solo lectura en el proyecto de pruebas:
 
@@ -738,7 +754,7 @@ Utilizar exclusivamente datos ficticios. No modificar la base habitual ni compar
 
 ## Aceptación por criterio
 
-El código fuente de referencia se publicó en `ad9df6f`. Los resultados registrados proceden de la revisión automatizada anterior en una copia aislada. Las comprobaciones manuales del equipo siguen pendientes. La fecha corresponde a la revisión del estado y el SHA identifica el código de referencia.
+Las filas con `ad9df6f` corresponden a la revisión de la integración. La prueba de almacenamiento cifrado de H14 se incorporó en `c4ab908`. Las capturas manuales identifican los resultados observados, pero no permiten atribuir la ejecución a un commit concreto. Las comprobaciones sin evidencia se indican como pendientes.
 
 | Historia | Criterio | Resultado observado o pendiente | Fecha | Código de referencia |
 |---|---|---|---|---|
@@ -762,22 +778,28 @@ El código fuente de referencia se publicó en `ad9df6f`. Los resultados registr
 | H09 | Transacción local | Un fallo al guardar el pago deja cero escrituras parciales. Se recupera el cupo y funciona la siguiente operación. | 15/12/2026 | `ad9df6f` |
 | H09 | Pago y reintentos | Importe incorrecto rechazado. Mismo código y contenido conservan la venta. Contenido distinto rechazado. | 15/12/2026 | `ad9df6f` |
 | H09 | Movilización y pago | Movilización opcional. Los importes de prueba se registran internamente sin transferencias bancarias. | 15/12/2026 | `ad9df6f` |
-| H10 | RUT, código e historial | Dos formatos de RUT y el código recuperan la misma compra. Se prueban filtros por vendedor y paquete. Falta una prueba específica con viajes ya pasados. | 15/12/2026 | `ad9df6f` |
+| H10 | RUT, código e historial | Dos formatos de RUT y el código recuperan la misma compra. Se prueban filtros por vendedor y paquete. El caso adicional de viaje pasado se registra por separado. | 15/12/2026 | `ad9df6f` |
+| H10 | Salida pasada | Prueba añadida para conservar la búsqueda por RUT y código cuando la salida deja de ofrecerse. Pendiente de ejecución. | 16/12/2026 | Versión de trabajo |
 | H11 | Corrección de observaciones | Otro vendedor puede corregir la observación. Se conserva el vendedor original y se admite el reintento de la venta. | 15/12/2026 | `ad9df6f` |
-| H11 | Implementada en modo local | Correcciones de observaciones y cancelaciones con devolución interna. La gestión remota queda fuera de esta versión. |
+| H11 | Cancelación parcial | De tres cupos a $20.000 CLP se cancela uno. Se registra una devolución de $20.000 al medio original, quedan dos cupos activos y el ingreso neto es de $40.000. [Prueba de postventa](tests/test_postventa.py) | 15/12/2026 | `ad9df6f` |
 | H11 | Total | Una solicitud pendiente conserva dos cupos. Aprobar devuelve $40.000 y deja diez libres. Rechazar mantiene la venta. Doble resolución bloqueada. | 15/12/2026 | `ad9df6f` |
 | H11 | Alcance | Operaciones locales. Base vinculada rechaza la cancelación para evitar divergencia. | 15/12/2026 | `ad9df6f` |
 | H12 | Período y ocupación | Dos cupos sobre diez dan 20 %. $60.000 menos $20.000 dan $40.000 netos. Al completar la devolución quedan $0 netos. Se verificó el costo estimado. | 15/12/2026 | `ad9df6f` |
 | H12 | Autorización | Administrador y superadministrador consultan. Vendedor y rango inválido rechazados. | 15/12/2026 | `ad9df6f` |
 | H13 | Consola por rol | Pruebas de menú con entradas controladas. Se listan salidas antes de pedir el ID. Se programa con dos destinos, se reserva, se cancela y se consulta un reporte. | 15/12/2026 | `ad9df6f` |
 | H13 | RF25 y errores | Interfaz gráfica pendiente. Consultas en infraestructura. Los mensajes de acceso se prueban con datos ficticios. Falta revisión visual por rol. | 15/12/2026 | `ad9df6f` |
+| H14 | Solicitud cifrada | [La prueba de solicitudes](tests/test_solicitudes.py) comprueba que el contenido guardado no se interpreta directamente como JSON y se recupera al descifrarlo. | 15/12/2026 | `c4ab908` |
 | H14 | Pendiente y revisión | Una solicitud pendiente o en revisión no registra un pago ni una reserva local. Mantiene el cupo disponible. | 15/12/2026 | `ad9df6f` |
 | H14 | Confirmación repetida | El reintento en la función remota devolvió la misma respuesta y mantuvo los totales. [Figuras 09 a 11](docs/evidencias/README.md) | 15/12/2026 | Evidencia manual |
 | H14 | Reconexión | La solicitud quedó pendiente sin descontar cupos. Tras la reconexión se registraron una reserva y un pago adicionales. [Figuras 01 a 08](docs/evidencias/README.md) | 15/12/2026 | Evidencia manual |
+| H14 | Revalidación de cupos y precio | Ambos conflictos devolvieron `requiere_revision`. [Figuras 12 a 14](docs/evidencias/README.md#revalidación-de-cupos-y-precio) | 15/12/2026 | Evidencia manual |
+| H14 | Instalación exclusivamente local | Se confirmó una reserva con un pago. La primera salida pasó de diez a nueve cupos y la segunda conservó el suyo. [Figuras 15 a 18](docs/evidencias/README.md#venta-en-una-instalación-exclusivamente-local) | 15/12/2026 | Evidencia manual |
 | H15 | Instalación limpia y secretos | No se incluyó .env real. Falta el tiempo medido por Diego o Francisco en copia limpia y la evidencia de revisión cruzada. | 15/12/2026 | `ad9df6f` |
 | H15 | Rendimiento | RNF11 pendiente de medición en el equipo de demostración. El tiempo total de la suite no mide la latencia del sistema. | 15/12/2026 | `ad9df6f` |
 | H16 | Reutilización | La nueva salida revalida guía, fechas y destinos. La anterior y sus ventas se conservan. | 15/12/2026 | `ad9df6f` |
 | H16 | Filtros | Se comprueban fecha y cupos en el servicio del vendedor. El administrador filtra y reutiliza desde consola. | 15/12/2026 | `ad9df6f` |
+| H16 | Filtros del vendedor y validación | Opción 8 y rechazo de fechas inválidas en el servicio. Dos pruebas nuevas pendientes de ejecución. | 16/12/2026 | Versión de trabajo |
+| H07 y H08 | Tarifas | El precio y el total de entradas publicados se conservan al editar una tarifa. Prueba nueva pendiente de ejecución. | 16/12/2026 | Versión de trabajo |
 
 ## Buenas prácticas de desarrollo
 
@@ -797,19 +819,17 @@ El código fuente de referencia se publicó en `ad9df6f`. Los resultados registr
 
 El uso de inteligencia artificial se documenta de acuerdo con RNF12, indicando qué se solicitó, qué entregó la herramienta, qué decisiones tomó el integrante y cómo se verificaron los resultados.
 
-Los registros individuales están disponibles en:
+La [bitácora consolidada de IA](bitacora-ia/bitacora_ia.md) resume las decisiones y las comprobaciones registradas en las siete partes del equipo.
 
-- [Bitácora consolidada de IA](bitacora-ia/bitacora_ia.md)
-- [Francisco · Parte 2](bitacora-ia/bitacora_francisco_parte_2.md)
-- [Diego · Parte 1](bitacora-ia/bitacora_diego_parte_1.md)
-- [Diego · Parte 2](bitacora-ia/bitacora_diego_parte_2.md)
-- [Francisco · Parte 1](bitacora-ia/bitacora_francisco_parte_1.md)
-- [Matías · Parte 1](bitacora-ia/bitacora_matias_parte_1.md)
-- [Matías · Parte 2](bitacora-ia/bitacora_matias_parte_2.md)
-- [Matías · Parte 3](bitacora-ia/bitacora_matias_parte_3.md)
+| Integrante | Registros individuales |
+|---|---|
+| Diego Lagos | [Parte 1](bitacora-ia/bitacora_diego_parte_1.md) · [Parte 2](bitacora-ia/bitacora_diego_parte_2.md) |
+| Francisco Aniñir | [Parte 1](bitacora-ia/bitacora_francisco_parte_1.md) · [Parte 2](bitacora-ia/bitacora_francisco_parte_2.md) |
+| Matías Avello | [Parte 1](bitacora-ia/bitacora_matias_parte_1.md) · [Parte 2](bitacora-ia/bitacora_matias_parte_2.md) · [Parte 3](bitacora-ia/bitacora_matias_parte_3.md) |
+
 
 ## Contexto académico
 
-Proyecto desarrollado para la Evaluación Sumativa 4 de la asignatura Programación Orientada a Objeto Seguro, correspondiente a la carrera de Ingeniería en Informática de INACAP.
+Proyecto de la Evaluación Sumativa 4 de Programación Orientada a Objeto Seguro (TI3021), INACAP.
 
 Referencias oficiales: [Python](https://docs.python.org/3/), [unittest](https://docs.python.org/3/library/unittest.html), [ABC](https://docs.python.org/3/library/abc.html), [SQLite Transactions](https://www.sqlite.org/lang_transaction.html), [HTTPX](https://www.python-httpx.org/) y, para Supabase, [API Keys](https://supabase.com/docs/guides/getting-started/api-keys), [Authentication Users](https://supabase.com/docs/guides/auth/users), [Database Functions](https://supabase.com/docs/guides/database/functions) y [Data API](https://supabase.com/docs/guides/api/creating-routes).

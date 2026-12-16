@@ -45,6 +45,19 @@ class TestMenus(BaseAgencia):
         self.assertEqual(len(self.catalogo.historial_salidas()), 4)
         self.assertIn("Resultado estimado", self.opcion("5", [str(inicio), siguiente]))
 
+    def test_filtro_del_vendedor_por_fecha_y_cupos(self):
+        self.cambiar_rol()
+        fecha = next(s["inicio"] for s in self.salidas if s["cupo_maximo"] == 10)
+        anterior = str(date.fromisoformat(fecha) - timedelta(days=1))
+        texto = self.opcion("8", [fecha, anterior, fecha, "10"])
+        self.assertIn("La fecha final", texto)
+        self.assertIn("Cupos libres: 10 ", texto)
+        self.assertNotIn("Cupos libres: 1 ", texto)
+        self.assertIn("No hay salidas", self.opcion("8", [fecha, fecha, "11"]))
+        dia = date.fromisoformat(fecha)
+        with self.assertRaises(AccesoDenegado):
+            self.catalogo.filtrar_salidas(dia, dia, 1)
+
     def test_vender_desde_lista_y_resolver(self):
         self.cambiar_rol()
         rut = "12345678-5"

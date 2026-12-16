@@ -9,7 +9,7 @@ El backlog parte de los requerimientos del informe base (02/12/2026), actualizad
 1. Cada ítem es una historia: *como [rol] quiero [acción] para [beneficio]*.
 2. Cada historia tiene criterios de aceptación, o sea, cómo se sabe que está terminada.
 3. Cada historia tiene un responsable y un sprint. El responsable responde por la historia, pero cualquiera del equipo puede ayudar.
-4. El estado describe el código publicado en `ad9df6f`. La prioridad MoSCoW corresponde al orden de trabajo acordado al planificar. Las pruebas o revisiones pendientes se registran aparte.
+4. El estado describe la versión de trabajo del 16/12/2026, basada en `ba09dfb`. La prioridad MoSCoW corresponde al orden de trabajo acordado al planificar. Las pruebas o revisiones pendientes se registran aparte.
 
 ## Plan de sprints
 
@@ -32,15 +32,15 @@ Las fechas detalladas y sus dependencias están en la [carta Gantt](carta_gantt.
 | #5 | Carta Gantt | Diego | [carta_gantt.md](carta_gantt.md), actualizada al nuevo calendario (09/12), terminada |
 | #6 | Diagrama de casos de uso | Francisco | [Casos de uso](../diagramas/01_casos_de_uso.md) · issue cerrada |
 | #7 | Diagramas BPMN | Matías | [Gestión de paquetes](../diagramas/03_gestion_de_paquetes_bpmn.md) y [reserva y pago](../diagramas/04_reserva_y_pago_bpmn.md) · issue cerrada |
-| #8 | Clases | Francisco y Matías | UML actualizado en `ad9df6f`. Falta revisión cruzada |
+| #8 | Clases | Francisco y Matías | UML alineado con la versión de trabajo. Falta revisión cruzada |
 | #9 | Modelo de datos | Matías | [Modelo relacional](../diagramas/05_modelo_relacional.md) · issue cerrada |
-| #10 | Matriz e informe único | Diego | Matriz revisada. Incorporar en #25 |
+| #10 | Matriz e informe único | Diego | [Borrador conjunto de #10 y #25](../../Informe/README.md) con la matriz vinculada. Falta revisión final |
 
 ## Product Backlog (implementación)
 
 El equipo puede comparar cada historia con su implementación y con los criterios de aceptación. La columna de prioridad conserva las categorías «Debe» y «Debería» de la planificación aprobada. La columna de estado muestra qué hay en el código. H14 conserva la prioridad «Debería» indicada por el docente el 11 y el 14 de diciembre.
 
-| ID | Historia | Requerimientos | Estado en `ad9df6f` | Sprint | Responsable | Prioridad MoSCoW |
+| ID | Historia | Requerimientos | Estado de implementación | Sprint | Responsable | Prioridad MoSCoW |
 |---|---|---|---|---|---|---|
 | H01 | Como equipo quiero la base SQLite con todas las tablas y sus repositorios para guardar los datos del sistema. | RNF04, RNF08, RNF09 | Implementada | 2 | Matías | Debe |
 | H02 | Como superadministrador quiero crear, modificar y desactivar cuentas de vendedor y de administrador para controlar quién usa el sistema. | RF03, RF04, RNF06 | Implementada | 2 | Matías | Debe |
@@ -82,7 +82,7 @@ Salen de las columnas "Cómo se verificará" del informe y de los requerimientos
 - **H13:** cada rol ve solo sus opciones. Ningún mensaje muestra SQL, rutas ni datos personales. La vista no contiene SQL. Los mensajes comprensibles y el manejo seguro de errores son obligatorios (RNF10).
 - **H14 · Sincronización implementada (#26).** En una instalación vinculada, SQLite guarda la solicitud cifrada. El vendedor consulta la referencia en la opción 4. Sin respuesta definitiva no se acredita una venta, un ingreso ni un descuento de cupos en el equipo. Al recuperar la conexión con la aplicación abierta, se reintenta el mismo código. Si Supabase aprueba la venta se conserva una sola reserva con su pago. Si ya no hay cupos o cambió el precio, se requiere revisión. Ver [prueba de reconexión y reintento](../evidencias/README.md).
 - **H15** · Un integrante distinto del autor debe instalar la aplicación desde un clon limpio. El equipo registrará tiempo, resultado, fecha y commit. La medición de RNF11 está pendiente.
-- **H16** · El administrador filtra por fecha y cupos. Al reutilizar un recorrido conserva la venta original y revalida las fechas, los destinos, el guía y el precio de la nueva salida.
+- **H16** · El vendedor y el administrador filtran por fecha y cupos. La opción 8 de ventas queda pendiente de prueba. Al reutilizar un recorrido conserva la venta original y revalida las fechas, los destinos, el guía y el precio de la nueva salida.
 
 ## Seguimiento de la entrega
 
@@ -127,7 +127,7 @@ Las fechas de las revisiones de clase son distintas de las reuniones internas de
 - **Sprint 2, del 04/12 al 10/12.** Se implementaron H01–H03 y se cerró el registro de clientes de H09 (#19). Pasaron al cierre la integración del catálogo y las salidas (H04–H08), la confirmación de reservas de H09, el historial H10 y la interfaz H13. La confirmación con pago (#20) y las issues #13 y #15–#18 se cerraron el 14/12. H16 ya estaba prevista para el cierre. Las fechas de cierre de GitHub son posteriores a la programación de varias funciones.
 
 
-### Sprint Backlog al 15/12/2026
+### Integración histórica del 15/12/2026
 
 Se compara la base anterior `3881279` con el código publicado en `ad9df6f` el 15/12. Las pruebas del equipo y la revisión cruzada se registran por separado.
 
@@ -140,4 +140,9 @@ Se compara la base anterior `3881279` con el código publicado en `ad9df6f` el 1
 | H08 | Servicio de salidas vigentes | El vendedor consulta la oferta antes de elegir el ID |
 | H16 | Reutilización y filtros de vendedor en el servicio | Menú de reutilización y filtros de administrador |
 
-El [README](../../README.md#estado-del-desarrollo) registra la cobertura de H01–H16. Para cerrar #26 se debe alinear el texto de GitHub con el comportamiento publicado y documentar la evidencia correspondiente.
+El [README](../../README.md#estado-del-desarrollo) registra la cobertura de H01–H16. La [issue #26](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/26) distingue la venta local de la solicitud pendiente en modo vinculado. Las [evidencias de H14](../evidencias/README.md) documentan la reconexión, el reintento en la función remota y la revisión por cupos o precio. La prioridad «Debería» se mantiene en la planificación.
+
+
+### Revisión del 16/12/2026
+
+RF17 queda disponible para el vendedor y para administración. En H07 y H08 se diferencia el total publicado de las tarifas actuales. Hay 74 pruebas definidas y 70 con resultado documentado en una versión anterior. Falta ejecutar la versión de trabajo y registrar su propio resultado. La [bitácora consolidada](../../bitacora-ia/bitacora_ia.md) reúne siete partes. La instalación desde cero y la revisión cruzada siguen pendientes.

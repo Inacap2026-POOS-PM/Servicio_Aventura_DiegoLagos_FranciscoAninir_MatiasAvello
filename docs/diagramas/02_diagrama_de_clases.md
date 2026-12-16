@@ -1,7 +1,7 @@
 
 # 02 · Diagrama de clases
 
-Código publicado el 15/12/2026 en `ad9df6f`. Los archivos de prueba se documentan aparte.
+Versión de trabajo del 16/12/2026. La base publicada en `ba09dfb` se amplía con el total de entradas de la salida en `SalidaCatalogo`. Las pruebas se detallan en el [README](../../README.md#pruebas-del-sistema).
 
 El diagrama distingue el **dominio**, los **servicios e infraestructura** y la **jerarquía de excepciones**. Representa las clases relevantes y sus relaciones, diferenciando el código implementado del diseño pendiente.
 
@@ -112,6 +112,7 @@ classDiagram
         +termino: date
         +lugar: str
         +precio_clp: int
+        +entradas_clp: int
         +cupo_maximo: int
         +cupos_vendidos: int
         +estado: str
@@ -230,7 +231,7 @@ classDiagram
 | Destino | `dominio/destino.py` | Implementada. Campos públicos y normalización |
 | Paquete | `dominio/paquete.py` | Implementada. `destinos` es `tuple[Destino, ...]`. Agregar devuelve un nuevo paquete |
 | Salida | `dominio/salida.py` | Valida y calcula el precio. La FK del guía y el precio calculado se guardan en la tabla |
-| SalidaCatalogo | `dominio/salida.py` | Proyección de lectura con destinos, precio, disponibilidad y condición de venta. Sin tabla propia |
+| SalidaCatalogo | `dominio/salida.py` | Proyección de lectura que distingue las tarifas actuales de los destinos y el total de entradas guardado en la salida. Conserva su precio publicado y calcula la disponibilidad |
 | Cotizacion, SolicitudReserva, Reserva | `dominio/reserva.py` | Implementadas |
 | Pago | `dominio/pago.py` | Implementada |
 | Cancelacion | `dominio/cancelacion.py` | Implementada en modo local |
@@ -621,7 +622,7 @@ El servicio verifica sesión y rol, valida la solicitud, comprueba su código de
 
 En modo vinculado, SQLite almacena la solicitud cifrada, el sincronizador envía el catálogo cuando corresponde y utiliza funciones RPC. PostgreSQL revalida permisos, precio y disponibilidad y registra la reserva y el pago si proceden. El resultado confirmado se incorpora a SQLite. Una solicitud pendiente no equivale a una reserva confirmada. Ante HTTP 401 se programa renovación controlada; el rechazo persistente requiere volver a vincular.
 
-La idempotencia local fue comprobada mediante reintentos. La prueba de idempotencia y concurrencia remotas permanece pendiente.
+Al recibir de nuevo una confirmación, SQLite mantiene una reserva y un pago. En Supabase, el [reintento de la función remota](../evidencias/README.md#reintento-sin-duplicados) con el mismo identificador y contenido devolvió la misma respuesta y conservó los totales. Quedan pendientes el reenvío HTTP completo tras perder una respuesta y la prueba de dos confirmaciones concurrentes por el último cupo en Supabase.
 
 ## 2.5 Pruebas relacionadas con el diagrama
 
@@ -631,12 +632,13 @@ La idempotencia local fue comprobada mediante reintentos. La prueba de idempoten
 | Herencia y polimorfismo | `tests/test_persona.py` | Usuario, Cliente y Guia cumplen Persona y devuelven resultados distintos; se conservan permisos y normalización. |
 | Validación de Guia | `tests/test_persona.py` | Normalizar contacto y días, rechazar valores inválidos, evitar la representación automática de datos personales. |
 | Disponibilidad de Guia | `tests/test_persona.py` | Días habilitados, fechas inválidas y solapamientos inclusivos. |
-| Concurrencia | `tests/test_concurrencia.py` | Rechazar dos confirmaciones del último cupo en SQLite. |
+| Concurrencia | `tests/test_concurrencia.py` | Aceptar una sola de dos confirmaciones simultáneas del último cupo en SQLite. |
 | Rollback | `tests/test_rollback.py` | Revertir escrituras ante fallo en el pago. |
 | Idempotencia y validación de pagos | `tests/test_idempotencia.py` | Evitar duplicación y rechazar importes incorrectos. |
+| Solicitudes pendientes | [test_solicitudes.py](../../tests/test_solicitudes.py) | Verificar almacenamiento cifrado, estados sin venta y aplicación de una misma confirmación sin duplicar pagos. |
 | HTTP 401 | `tests/test_http_401.py` | Renovación controlada y bloqueo de envíos no autorizados mediante respuestas HTTP controladas. |
 
-La batería y los resultados por historia se encuentran en el README. Para ejecutar las pruebas desde la raíz se usa el siguiente comando.
+La [tabla de aceptación](../../README.md#aceptación-por-criterio) separa los resultados de la versión anterior y los casos pendientes. Para ejecutar las pruebas desde la raíz se usa el siguiente comando.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
@@ -663,8 +665,8 @@ Las pruebas de `test_guias.py` cubren cifrado, permisos, menú e idempotencia de
 | Persona sin método abstracto | `tipo()` abstracto | Corregido |
 | Falta de polimorfismo | Usuario, Cliente y Guia implementan `tipo()` | Implementado en código y UML |
 | Falta de composición | Reserva–Pago y Cancelacion–Devolucion | Corregido en el modelo de negocio |
-| Alcance | Clases de dominio y servicios incluidos en `ad9df6f` | Menús de consola implementados. Interfaz gráfica pendiente |
-| Diferencias UML y código | Clases, atributos, métodos y relaciones actualizados | Revisado según el commit de referencia |
+| Alcance | Clases de dominio y servicios de la versión de trabajo | Menús de consola implementados. Interfaz gráfica pendiente |
+| Diferencias UML y código | Clases, atributos, métodos y relaciones actualizados | Revisión estática del 16/12, pendiente de validación cruzada |
 | Herencia no implementada | Las tres clases heredan de Persona | Implementada |
 | Regresión | Pruebas de servicios, menú y POO | Ver README |
 | Agenda del guía | Consulta dentro de la transacción de publicación | Implementada |

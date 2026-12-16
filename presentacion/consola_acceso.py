@@ -3,7 +3,7 @@
 
 from aplicacion.servicio_cancelaciones import ServicioCancelaciones
 from aplicacion.servicio_reportes import ServicioReportes
-from presentacion.formulario_paquete import menu_paquetes, mostrar_salidas
+from presentacion.formulario_paquete import filtrar_salidas, menu_paquetes, mostrar_salidas
 from presentacion.vista_cancelaciones import gestionar_reserva, resolver_solicitudes
 from presentacion.vista_reportes import mostrar_reporte
 from presentacion.vista_reservas import historial
@@ -404,6 +404,8 @@ def _mostrar_menu(
             print("6. Buscar reserva e historial")
             if local:
                 print("7. Modificar reserva o cancelar cupos")
+            if catalogo is not None:
+                print("8. Filtrar salidas por fecha y cupos")
         elif _puede_gestionar_catalogo(actual, catalogo):
             n = 7 if actual.puede_administrar_cuentas() else 3
             print(f"{n}. Paquetes y salidas")
@@ -548,6 +550,9 @@ def _operacion_agencia(actual, opcion, reservas, catalogo):
         return False
     local = not hasattr(reservas, "sincronizador")
     if actual.rol is Rol.VENDEDOR:
+        if opcion == "8" and catalogo is not None:
+            filtrar_salidas(catalogo.listar_salidas_vigentes)
+            return True
         if opcion in ("3", "5") and catalogo is not None:
             hay_salidas = mostrar_salidas(catalogo.listar_salidas_vigentes())
             return opcion == "5" or not hay_salidas

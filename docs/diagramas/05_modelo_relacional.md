@@ -8,9 +8,11 @@ El modelo tiene **11 tablas de negocio** y una tabla de eventos en SQLite y dos 
 | `02_destinos_paquetes_y_salidas.sql` | `destino`, `paquete`, `paquete_destino`, `guia`, `salida` |
 | `03_reservas_y_pagos.sql` | `reserva`, `pago` |
 | `04_cancelaciones_y_devoluciones.sql` | `cancelacion`, `devolucion` |
-| `05_operaciones_sincronizadas.sql` | `operacion_sincronizada` |
+| `05_operaciones_sincronizadas.sql` | `operacion_sincronizada` y funciones RPC |
+| `06_autorizar_equipo.sql` | Autoriza la cuenta técnica en `configuracion`. No crea tablas. |
 
-- Los campos terminados en `_cif` se guardan **cifrados**. Los terminados en `_idx` son un **índice HMAC** que permite buscar el RUT o el correo normalizado sin descifrar.
+- Los campos terminados en `_cif` se guardan **cifrados**. Los terminados en `_idx` son un **índice HMAC** que permite buscar el RUT o el teléfono del cliente y el correo de una cuenta sin descifrar.
+- En `salida`, `entradas_clp` y `precio_clp` reflejan los importes de publicación. La tarifa de `destino` puede cambiar. El detalle histórico por destino no se guarda por separado.
 - Los importes se guardan en **pesos enteros** (`_clp`).
 - Los cupos libres no se guardan: se calculan como `cupo_maximo` menos los cupos vigentes (confirmados menos cancelaciones aprobadas).
 - En modo local, `operacion_sincronizada` registra el evento de venta. En modo vinculado, `solicitud_remota` mantiene el pedido cifrado. En PostgreSQL la tabla de operaciones guarda la respuesta por código y evita duplicados.

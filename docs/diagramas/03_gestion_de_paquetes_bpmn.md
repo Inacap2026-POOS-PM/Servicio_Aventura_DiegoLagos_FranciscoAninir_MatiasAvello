@@ -72,6 +72,8 @@ Antes de confirmar, el vendedor le muestra al cliente el detalle del paquete:
 | **Precio por persona** (incluye entradas, traslado y colación) | **$20.000** |
 | 2 cupos | **$40.000** |
 
+La salida conserva en `entradas_clp` la suma de entradas al publicarse y en `precio_clp` el precio por persona. La ficha muestra las tarifas actuales de los destinos como referencia. El sistema no guarda el desglose histórico por destino. Si se reutiliza el recorrido, la nueva salida toma las tarifas vigentes.
+
 ### Paso 1 · Sumar las entradas de los lugares pagados
 
 Cada destino tiene un costo de entrada por persona. Se suman las entradas de todos los destinos del paquete (RF13). Los destinos gratuitos suman $0.
@@ -90,13 +92,13 @@ Cada destino tiene un costo de entrada por persona. Se suman las entradas de tod
 
 **Costo por persona** = $12.000 + $3.000 + $0 = **$15.000**
 
-### Paso 3 · Agregar la ganancia de la agencia
+### Paso 3 · Aplicar el margen sobre el precio final
 
 Con un margen de 25 % sobre el precio final, el costo se divide por 0,75:
 
 **Precio** = $15.000 ÷ 0,75 = **$20.000 por persona** (redondeado a pesos enteros)
 
-✅ **Comprobación:** de los $20.000, la agencia gana $5.000 (25 %) y $15.000 pagan las entradas y los gastos.
+✅ **Comprobación:** de los $20.000, el margen previsto por persona es de $5.000 (25 %) y $15.000 pagan las entradas y los gastos.
 
 > **¿Por qué no se suma simplemente el 25 %?** Porque $15.000 + 25 % da $18.750, y ahí la ganancia ($3.750) sería solo el 20 % del precio final, no el 25 %.
 

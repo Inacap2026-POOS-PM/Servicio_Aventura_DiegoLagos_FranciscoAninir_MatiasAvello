@@ -43,15 +43,15 @@ gantt
     C17 · revisión de avance                      :milestone, m17, 2026-12-11, 0d
     H05-H07 Guías y catálogo (Matías y Francisco) :crit, cat, 2026-12-11, 2026-12-13
     H09 Reserva con pago (Matías)                 :done, res, 2026-12-11, 2026-12-14
-    H13 Vistas por rol (Diego)                    :vis, 2026-12-11, 2026-12-15
+    H13 Vistas por rol (Diego)                    :active, vis, 2026-12-11, 2026-12-15
     Informe Técnico Grupal (todos)                :crit, inf, 2026-12-12, 2026-12-17
     H08 Salidas para vender (Francisco)           :crit, ven, 2026-12-14, 2026-12-15
-    H10 Búsqueda e historial (Diego)              :his, 2026-12-14, 2026-12-15
-    H11 Cancelaciones y devoluciones (Diego)      :can, 2026-12-15, 2026-12-16
+    H10 Búsqueda e historial (Diego)              :active, his, 2026-12-14, 2026-12-15
+    H11 Cancelaciones y devoluciones (Diego)      :active, can, 2026-12-15, 2026-12-16
     H14 Solicitudes pendientes, opcional (Matías)         :active, sin, 2026-12-15, 2026-12-17
     Clase mié 16/12 · integración                 :milestone, c16b, 2026-12-16, 0d
-    H16 Reutilizar recorrido (Francisco)          :reu, 2026-12-16, 2026-12-16
-    H12 Reportes (Diego)                          :rep, 2026-12-16, 2026-12-17
+    H16 Reutilización y filtros (Francisco)          :active, reu, 2026-12-16, 2026-12-16
+    H12 Reportes (Diego)                          :active, rep, 2026-12-16, 2026-12-17
     H15 Pruebas de aceptación y README (todos)    :crit, pru, 2026-12-16, 2026-12-17
     Trazabilidad y revisión de calidad (Diego)    :crit, tra, 2026-12-17, 2026-12-17
     Clase jue 17/12 · ensayo de defensas          :milestone, c17b, 2026-12-17, 0d
@@ -74,14 +74,14 @@ Cada sprint parte con una clase y termina justo antes de la siguiente.
 | **Hito C16:** revisión de la parte teórica | Todos | 04/12 | 04/12 | Sprint 1 | Hecho |
 | H01–H03 Base SQLite, cuentas y login con bcrypt | Matías | 04/12 | 06/12 | Modelo relacional | Hecho (commit `7e8f44a`) |
 | Correcciones docentes: #4 (Diego), #1, #6 y #8 (Francisco) | Diego y Francisco | 09/12 | 17/12 | Revisión del 04/12 | En curso; ver estados en el backlog |
-| H13 Acceso y menú por rol | Diego | 09/12 | 10/12 | H03 | En curso |
+| H13 Acceso y menú por rol | Diego | 09/12 | 10/12 | H03 | Consola operativa, interfaz gráfica pendiente |
 | H04 Destinos | Matías | 09/12 | 10/12 | H01 | Hecho |
 | H09 Registro de clientes (RUT validado y cifrado) | Matías | 09/12 | 10/12 | H01 | Hecho en modo local (#19 y #20) |
 | **Hito C17:** sesión de trabajo y revisión de avance | Todos | 11/12 | 11/12 | Sprint 2 | — |
 | H05–H07 Guías, paquetes, salidas y precio | Matías (guías) y Francisco (agenda y paquetes) | 11/12 | 13/12 | H04 | Servicios y menús en revisión |
 | H09 Confirmar reserva con pago completo | Matías | 11/12 | 14/12 | H06–H07 y registro de clientes | Hecho en modo local (#19 y #20) |
 | H13 Vistas de administrador, vendedor y superadministrador | Diego | 11/12 | 15/12 | H03 | Consola. Interfaz gráfica pendiente |
-| Informe Técnico Grupal | Diego (todos aportan) | 12/12 | 17/12 | Parte teórica corregida | Por hacer |
+| Informe Técnico Grupal | Diego (todos aportan) | 12/12 | 17/12 | Parte teórica corregida | [Borrador en revisión](../../Informe/README.md) |
 | H08 Salidas vigentes con cupos para vender | Francisco | 14/12 | 15/12 | H06–H07 | Menú de ventas en revisión |
 | H10 Búsqueda e historial de reservas | Diego | 14/12 | 15/12 | H09 | En revisión local |
 | H11 Modificación, cancelaciones y devoluciones | Diego | 15/12 | 16/12 | H09 | En revisión local |
@@ -90,22 +90,22 @@ Cada sprint parte con una clase y termina justo antes de la siguiente.
 | H16 Reutilizar recorrido y filtros | Francisco | 16/12 | 16/12 | H06 | Menú de reutilización y filtros en revisión |
 | H12 Reportes por período | Diego | 16/12 | 17/12 | H09 y H11 | En revisión local |
 | H15 Pruebas de aceptación y README de ejecución | Todos | 16/12 | 17/12 | Historias terminadas | En revisión local |
-| Trazabilidad y revisión de calidad (#10) | Diego | 17/12 | 17/12 | Correcciones, historias y pruebas terminadas | Por hacer |
+| Trazabilidad y revisión de calidad (#10) | Diego | 17/12 | 17/12 | Correcciones, historias y pruebas terminadas | Matriz actualizada, revisión final pendiente |
 | **Hito:** clase del jueves · ensayo de defensas | Todos | 17/12 | 17/12 | Pruebas | — |
 | Revisión final del informe y del código, y subida al AAI | Diego | 18/12 | 18/12 (hasta las 23:00) | Informe y pruebas | Por hacer |
 | **Hito:** clase del viernes · defensas individuales y entrega | Todos | 18/12 | 18/12 | Todo lo anterior | — |
 
 ## Meta original para la C17 (viernes 11/12)
 
-Lo que el equipo debe mostrar funcionando en la revisión de avance:
+Metas previstas para el 11/12. El estado posterior figura en la tabla de seguimiento.
 
-1. **Correcciones docentes en avance:** la carta Gantt (#5) ya está al nuevo calendario y cerrada. El backlog separa correcciones cerradas y abiertas. La trazabilidad (#10) se actualiza al final, cuando todo lo relacionado esté terminado.
+1. **Correcciones docentes en avance:** la carta Gantt (#5) ya está al nuevo calendario y cerrada. El backlog separa correcciones cerradas y abiertas. La matriz de trazabilidad (#10) se revisa con cada cambio y se contrasta con el informe al cierre.
 2. **Acceso seguro (Matías, hecho):** cuenta inicial, login con bcrypt, bloqueo al tercer fallo y gestión de cuentas.
-3. **Login gráfico (Diego):** la ventana de inicio de sesión usa `ServicioAcceso` y abre un menú distinto según el rol.
+3. **Login gráfico (Diego):** se planificó una ventana con `ServicioAcceso`. Al 16/12 la interfaz disponible es la consola por rol.
 4. **Destinos (Matías):** registrar, modificar, retirar y listar destinos guardados en SQLite.
 5. **Clientes (Matías):** registrar un cliente con RUT validado y datos cifrados.
 
-**Regla de corte:** si el domingo 13/12 H09 no confirma reservas, H14 y los filtros de H16 (RF17) quedan fuera para asegurar el núcleo.
+**Revisión de alcance del 16/12.** La regla original condicionaba H14 y RF17 al avance de H09. La venta local está implementada. La sincronización y los filtros se mantienen con prioridad «Debería». El estado de pruebas está en el [README](../../README.md#pruebas-del-sistema).
 
 ## Cómo actualizarla
 

@@ -15,6 +15,7 @@ flowchart LR
     subgraph SYS["Sistema Viajes Aventura"]
         direction TB
         CDS(["Consultar destinos y salidas disponibles"])
+        FIL(["Filtrar salidas por fecha y cupos"])
         CR(["Confirmar reserva"])
         VDC(["Validar datos del cliente"])
         RPC(["Registrar pago completo"])
@@ -40,6 +41,8 @@ flowchart LR
     end
 
     VE --- CDS
+    VE --- FIL
+    AD --- FIL
     VE --- CR
     VE --- MR
     VE --- SCT
@@ -71,7 +74,7 @@ flowchart LR
     classDef sistema fill:#eaf0f6,stroke:#3d5a73,color:#000
     classDef actor fill:#ffffff,stroke:#1f2d5c,color:#1f2d5c,font-weight:bold
 
-    class CDS,CR,MR,SCT,CH,IS,CS vendedor
+    class CDS,FIL,CR,MR,SCT,CH,IS,CS vendedor
     class GPS,REU,CDF,CP,VAG,GG,GD,RCT,CRR,GU admin
     class VDC,RPC,VDR sistema
     class VE,AD,SA actor
@@ -97,7 +100,7 @@ classDiagram
 
 ### Descripción de «Confirmar reserva»
 
-1. El vendedor elige la salida e ingresa los datos del cliente, la cantidad de cupos y el medio de pago.
+1. El vendedor registra al cliente si es nuevo, consulta la oferta y selecciona la salida, los cupos y el medio de pago.
 2. El sistema valida los datos del cliente («include» Validar datos del cliente).
 3. Antes de guardar, el sistema vuelve a comprobar que todavía hay cupos suficientes. Si otro vendedor tomó los últimos cupos, informa y no confirma la reserva.
 4. Una vez confirmados los cupos y el pago completo, se entrega el código de la reserva («include» Registrar pago completo).
@@ -117,7 +120,8 @@ classDiagram
 | Calcular precio | Administrador («include») | RF13, RF14, RN01, RN02 |
 | Verificar agenda del guía | Administrador («include») | RF10, RN07 |
 | Reutilizar salida del historial | Administrador («extend») | RF18 |
-| Consultar destinos y salidas disponibles | Vendedor | RF08, RF16, RF17, RN06 |
+| Consultar destinos y salidas disponibles | Vendedor | RF08, RF16, RN06 |
+| Filtrar salidas por fecha y cupos | Vendedor y administrador | RF17, RN06 |
 | Confirmar reserva con pago completo | Vendedor | RF19–RF21, RN03, RN04, RN08 |
 | Validar datos del cliente (RUT, correo) | Vendedor («include») | RNF07 |
 | Modificar reserva, cancelar cupos o solicitar cancelación total | Vendedor | RF23, RN05 |
@@ -140,4 +144,4 @@ Una cancelación parcial autorizada por el vendedor conserva los demás cupos. S
 | Consultar destinos y salidas disponibles | `ServicioCatalogo.listar_salidas_vigentes()`, `SalidaCatalogo.se_puede_vender()` y `cupos_disponibles()` |
 | Confirmar reserva | `ServicioReservas.confirmar()` en modo local. En modo vinculado, `ServicioReservasRemotas.confirmar()` guarda una solicitud. Solo una respuesta aceptada permite dar la venta por confirmada. |
 
-La corrección de observaciones y las cancelaciones se atienden en modo local. El historial y los reportes usan reservas registradas en el equipo. El administrador filtra ofertas con `ServicioCatalogo.filtrar_salidas()`. Los casos de uso describen objetivos. El alcance implementado se detalla por historia en el README.
+La corrección de observaciones y las cancelaciones se atienden en modo local. El historial y los reportes usan reservas registradas en el equipo. El vendedor utiliza la opción 8 y el servicio `listar_salidas_vigentes()`. El administrador filtra desde Paquetes y salidas con `ServicioCatalogo.filtrar_salidas()`. El superadministrador hereda esta última opción. Los casos de uso describen objetivos. El alcance implementado se detalla por historia en el README.
