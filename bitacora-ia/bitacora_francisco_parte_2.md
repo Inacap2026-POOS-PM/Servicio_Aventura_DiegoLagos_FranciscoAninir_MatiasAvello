@@ -7,6 +7,7 @@
 | 12 | 13/12/2026 | Francisco Aniñir | Programar y probar el cálculo del precio por persona (RN02) | #16 | [2b709ef](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/2b709ef) |
 | 13 | 14/12/2026 | Francisco Aniñir | Programar la creación de paquetes y salidas, con revisión de las fechas del guía | #15, #16 (parcial: #14) | [da105f4](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/da105f4) |
 | 14 | 14/12/2026 | Francisco Aniñir | Programar la lista de salidas que se pueden vender y el historial de salidas | #17 | [11122ef](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/11122ef) |
+| 15 | 14/12/2026 | Francisco Aniñir | Programar la reutilización de salidas, los cambios y retiro de paquetes y los filtros de venta | #18, #15, #17 | [3881279](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/3881279) |
 
 ---
 
@@ -50,6 +51,19 @@
 | **Qué se cambió o descartó, y por qué** | No hice cambios al código: lo escribió la IA y yo aprobé subirlo después de leer su explicación. Para contar los cupos se reutilizó `cupos_vendidos()`, que Matías ya tenía en las reservas, y así no hay dos cuentas distintas. El diagrama ponía `cupos_disponibles()` en `Salida`; quedó en una clase aparte para que el vendedor no reciba los costos ni el margen. Falta actualizar el diagrama. |
 | **Cómo se probó** | La primera vez fallaron 2 pruebas, porque usaban un correo de cliente que el sistema no acepta. La IA corrigió ese dato y después pasaron las 38 pruebas del proyecto, también con la versión subida a GitHub. Además, quitó o cambió una por una las 4 condiciones para vender y las pruebas fallaron cada vez, como debían. Con 100 salidas y 1.000 reservas, la lista demoró menos de 0,01 segundos en mi computador (RNF11 pide menos de 2). Falta probarlo desde una pantalla. |
 | **Issue o commit** | Issue #17; commit [11122ef](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/11122ef). |
+
+### 15 · 14/12/2026 · Reutilizar salidas y gestionar paquetes (parte 2)
+
+| | |
+|---|---|
+| **Fecha** | 14/12/2026. |
+| **Quién la usó** | Francisco Aniñir. |
+| **Herramienta y modelo** | Claude Code, modelo Claude Opus 5.5 (Anthropic). |
+| **Qué se le pidió** | Continuar con la issue #18, para adelantar trabajo, y mostrarme el cambio antes de subirlo. |
+| **Qué entregó** | El método `reutilizar_salida`, que publica una salida nueva a partir de una anterior, y los métodos `modificar_paquete`, `retirar_paquete` y `eliminar_paquete` (RF15). También agregó filtros por fecha y cupos a las salidas para vender (RF17) y 7 pruebas. |
+| **Qué se cambió o descartó, y por qué** | No hice cambios al código: lo escribió la IA y yo aprobé subirlo después de leer su explicación. La IA corrigió dos errores suyos. Primero me había dicho que el RF15 no tenía responsable, pero es parte de la historia H06, que es mía. Además, en la #17 entregaba solo los nombres de los destinos, y RN02 pide mostrar también la entrada de cada uno. Si un paquete ya tiene salidas, no se pueden cambiar sus destinos, para conservar el recorrido que compró el cliente. |
+| **Cómo se probó** | La IA ejecutó las 45 pruebas del proyecto en una copia aparte y pasaron, también con la versión subida a GitHub. Una prueba comprueba que, al reutilizar una salida, la salida anterior, su reserva y su pago no cambian, y que el precio se recalcula de $20.000 a $24.000 cuando sube una entrada. También quitó o cambió a propósito 5 reglas, una por una, y las pruebas fallaron cada vez, como debían. Falta probarlo desde una pantalla. |
+| **Issue o commit** | Issues #15, #17 y #18; commit [3881279](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/3881279). |
 
 **Validación** (la marca Francisco al revisar):
 
