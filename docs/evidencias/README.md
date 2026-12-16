@@ -125,9 +125,19 @@ La ejecución de tres pruebas terminó con resultado OK en 6,234 segundos. El ca
 
 ![Resultado de tres pruebas en 6,234 segundos](21-solicitudes.png)
 
+### Ejecución completa del commit `c4ab908`
+
+En una copia limpia con un entorno virtual y las dependencias de `requirements.txt`, se ejecutó `python -m unittest discover -s tests`. El resultado fue **70 pruebas aprobadas en 52,574 segundos**. La figura 19 corresponde a la ejecución anterior. Esta verificación automatizada no utilizó Supabase real.
+
+```text
+Ran 70 tests in 52.574s
+
+OK
+```
+
 ## Alcance de la evidencia
 
-La última captura muestra el resultado conjunto. El encabezado está recortado y no identifica los tres casos por nombre. Para revisar las comprobaciones y repetirlas desde la raíz del proyecto, consulta [test_solicitudes.py](../../../tests/test_solicitudes.py) y ejecuta lo siguiente con el entorno virtual activo.
+La última captura muestra el resultado conjunto. El encabezado está recortado y no identifica los tres casos por nombre. Para revisar las comprobaciones y repetirlas desde la raíz del proyecto, consulta [test_solicitudes.py](../../tests/test_solicitudes.py) y ejecuta lo siguiente con el entorno virtual activo.
 
 ```powershell
 python -m unittest tests.test_solicitudes -v

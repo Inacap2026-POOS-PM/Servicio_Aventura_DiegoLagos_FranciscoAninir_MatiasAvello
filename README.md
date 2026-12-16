@@ -70,7 +70,7 @@ Referencia del 15/12/2026 · [ad9df6f](https://github.com/Inacap2026-POOS-PM/Ser
 | H11 | Implementada en modo local | Correcciones de observaciones y cancelaciones con devolución interna. La gestión remota queda fuera de esta versión. |
 | H12 | Implementada | Reporte con datos de SQLite por fecha de inicio de salida. |
 | H13 | Parcial | Consola por rol. La interfaz gráfica RF25 queda pendiente. Se aplica el plan de consola de #30. |
-| H14 | Implementada en modo vinculado | Cola cifrada, reintentos y resultado por referencia. Falta documentar la prueba real de reconexión para este commit. |
+| H14 | Implementada en modo vinculado | Cola cifrada, reintentos y resultado por referencia. Ver [evidencias de reconexión y reintento](docs/evidencias/README.md). |
 | H15 | Parcial | Faltan evidencia de clon limpio, revisión grupal y defensa. |
 | H16 | Implementada | Cambiar fechas conserva el recorrido. Administración filtra por fecha y cupos. |
 
@@ -689,8 +689,8 @@ Las pruebas automatizadas utilizan servicios reales y, cuando corresponde, SQLit
 | [test_precio.py](tests/test_precio.py) | 6 |
 | [test_rollback.py](tests/test_rollback.py) | 1 |
 | [test_salidas_vigentes.py](tests/test_salidas_vigentes.py) | 8 |
-| [test_solicitudes.py](tests/test_solicitudes.py) | 2 |
-| **Total** | **69** |
+| [test_solicitudes.py](tests/test_solicitudes.py) | 3 |
+| **Total** | **70** |
 
 ### Ejecutar las pruebas
 
@@ -713,7 +713,7 @@ Pruebas individuales:
 
 ### Evidencia automatizada del 15/12/2026
 
-La revisión automatizada asistida por IA aprobó 69 pruebas en una copia aislada. La reproducción por el equipo está pendiente. El código correspondiente se publicó en `ad9df6f`. El resultado anterior pertenece a la copia aislada previa a la publicación. Los resultados corresponden a SQLite temporal y respuestas controladas. No se usaron credenciales del proyecto. No se midió el tiempo de instalación y no se verificó Supabase real en esta revisión.
+El commit `c4ab908` superó las 70 pruebas en una copia limpia con entorno virtual en 52,574 segundos. La suite utiliza SQLite temporal y respuestas HTTP controladas. Las [pruebas manuales de la issue #26](docs/evidencias/README.md) se documentan por separado. Las capturas no identifican el commit de la ejecución manual.
 
 | Criterio | Resultado observado | Fecha | Commit de referencia |
 |---|---|---|---|
@@ -772,8 +772,8 @@ El código fuente de referencia se publicó en `ad9df6f`. Los resultados registr
 | H13 | Consola por rol | Pruebas de menú con entradas controladas. Se listan salidas antes de pedir el ID. Se programa con dos destinos, se reserva, se cancela y se consulta un reporte. | 15/12/2026 | `ad9df6f` |
 | H13 | RF25 y errores | Interfaz gráfica pendiente. Consultas en infraestructura. Los mensajes de acceso se prueban con datos ficticios. Falta revisión visual por rol. | 15/12/2026 | `ad9df6f` |
 | H14 | Pendiente y revisión | Una solicitud pendiente o en revisión no registra un pago ni una reserva local. Mantiene el cupo disponible. | 15/12/2026 | `ad9df6f` |
-| H14 | Confirmación repetida | Dos respuestas controladas iguales dejan una reserva y un pago local. Falta ensayo remoto en esta versión. | 15/12/2026 | `ad9df6f` |
-| H14 | Reconexión | Pruebas de recuperación de sesión con respuestas controladas. El corte y retorno de internet real queda pendiente del equipo. | 15/12/2026 | `ad9df6f` |
+| H14 | Confirmación repetida | El reintento en la función remota devolvió la misma respuesta y mantuvo los totales. [Figuras 09 a 11](docs/evidencias/README.md) | 15/12/2026 | Evidencia manual |
+| H14 | Reconexión | La solicitud quedó pendiente sin descontar cupos. Tras la reconexión se registraron una reserva y un pago adicionales. [Figuras 01 a 08](docs/evidencias/README.md) | 15/12/2026 | Evidencia manual |
 | H15 | Instalación limpia y secretos | No se incluyó .env real. Falta el tiempo medido por Diego o Francisco en copia limpia y la evidencia de revisión cruzada. | 15/12/2026 | `ad9df6f` |
 | H15 | Rendimiento | RNF11 pendiente de medición en el equipo de demostración. El tiempo total de la suite no mide la latencia del sistema. | 15/12/2026 | `ad9df6f` |
 | H16 | Reutilización | La nueva salida revalida guía, fechas y destinos. La anterior y sus ventas se conservan. | 15/12/2026 | `ad9df6f` |

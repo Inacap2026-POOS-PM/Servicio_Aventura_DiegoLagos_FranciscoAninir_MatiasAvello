@@ -85,7 +85,7 @@ Cada sprint parte con una clase y termina justo antes de la siguiente.
 | H08 Salidas vigentes con cupos para vender | Francisco | 14/12 | 15/12 | H06–H07 | Menú de ventas en revisión |
 | H10 Búsqueda e historial de reservas | Diego | 14/12 | 15/12 | H09 | En revisión local |
 | H11 Modificación, cancelaciones y devoluciones | Diego | 15/12 | 16/12 | H09 | En revisión local |
-| H14 Solicitud pendiente y confirmación en Supabase (**Debería**) | Matías | 15/12 | 17/12 | H09 | Parcial. Falta evidencia remota de #26 |
+| H14 Solicitud pendiente y confirmación en Supabase (**Debería**) | Matías | 15/12 | 17/12 | H09 | [Evidencias de #26 en revisión](../evidencias/README.md) |
 | **Hito:** clase del miércoles · integración en la interfaz | Todos | 16/12 | 16/12 | — | — |
 | H16 Reutilizar recorrido y filtros | Francisco | 16/12 | 16/12 | H06 | Menú de reutilización y filtros en revisión |
 | H12 Reportes por período | Diego | 16/12 | 17/12 | H09 y H11 | En revisión local |
