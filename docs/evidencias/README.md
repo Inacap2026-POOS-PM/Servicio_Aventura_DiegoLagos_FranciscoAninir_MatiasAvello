@@ -1,4 +1,6 @@
-# Servicio Aventura · Evidencias de la issue #26
+# Servicio Aventura · Evidencias
+
+## Issue #26
 
 **H14 · Sincronización de reservas** | 15 de diciembre de 2026
 
@@ -144,3 +146,32 @@ python -m unittest tests.test_solicitudes -v
 ```
 
 La prueba usa SQLite temporal y respuestas controladas. La ejecución general de 69 pruebas es anterior a la incorporación del caso de cifrado. Las capturas no identifican el commit probado ni miden el tiempo de sincronización.
+
+## Issues #11 y #12 · Ventana gráfica por rol (H13)
+
+**16 de diciembre de 2026.** Las figuras 22 a 25 son capturas de la ventana real (`python main.py --ventana`), abierta sobre una base SQLite temporal con los datos de `scripts/datos_ejemplo.py`, una venta de 3 cupos a $20.000 CLP y una solicitud de cancelación total. La misma secuencia está automatizada en [test_ventana.py](../../tests/test_ventana.py). Los nombres, RUT y correos son ficticios.
+
+| Comprobación | Resultado observado | Figura |
+| --- | --- | --- |
+| Clave incorrecta | Aviso genérico y campo de contraseña vacío | 22 |
+| Vendedor | Solo ve «Salidas disponibles» y «Buscar reserva». El RUT escrito con puntos encuentra la reserva | 23 |
+| Administrador | Seis opciones de catálogo, cancelaciones y reportes. La salida con 3 de 10 cupos marca 30 % de ocupación | 24 |
+| Superadministrador | Opción «Cuentas» con crear, editar, guardar y desactivar | 25 |
+
+**22 · Inicio de sesión rechazado con el aviso genérico**
+
+![Inicio de sesión rechazado con el aviso genérico](22-ventana-inicio-sesion.png)
+
+**23 · Vendedor: búsqueda por RUT con puntos**
+
+![Vendedor: búsqueda por RUT con puntos](23-ventana-vendedor-busqueda.png)
+
+**24 · Administrador: reporte por período**
+
+![Administrador: reporte por período](24-ventana-administrador-reporte.png)
+
+**25 · Superadministrador: cuentas del personal**
+
+![Superadministrador: cuentas del personal](25-ventana-superadministrador-cuentas.png)
+
+Las capturas se tomaron en Linux con un Python que trae su propio Tk. Por eso la letra se ve pixelada; en Windows se ve con la fuente del sistema.

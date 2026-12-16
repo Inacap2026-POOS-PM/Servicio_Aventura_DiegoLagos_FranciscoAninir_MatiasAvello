@@ -1,0 +1,159 @@
+"""Ventana por rol (H13). Se omite si el equipo no tiene Tkinter, customtkinter o pantalla."""
+import unittest
+from datetime import date
+from pathlib import Path
+from unittest.mock import patch
+
+from aplicacion.servicio_acceso import AVISO_ACCESO
+from aplicacion.servicio_cancelaciones import ServicioCancelaciones
+from aplicacion.servicio_reportes import ServicioReportes
+from aplicacion.servicio_reservas import ServicioReservas
+from dominio.cliente import Cliente
+from dominio.errores import AccesoDenegado
+from dominio.pago import Pago
+from dominio.reserva import SolicitudReserva
+from dominio.usuario import Rol
+from scripts.datos_ejemplo import generar_datos
+from tests.base_agencia import BaseAgencia, cuenta
+
+try:
+    import customtkinter  # noqa: F401
+    from tkinter import TclError, Tk
+except ImportError:
+    HAY_VENTANA = False
+else:
+    try:
+        Tk().destroy()
+        HAY_VENTANA = True
+    except TclError:
+        HAY_VENTANA = False
+
+
+class TestVistasSinSQL(unittest.TestCase):
+    def test_presentacion_no_contiene_sql(self):
+        for archivo in Path("presentacion").glob("*.py"):
+            texto = archivo.read_text(encoding="utf-8").upper()
+            for orden in ("SELECT ", "INSERT INTO", "UPDATE ", "DELETE FROM"):
+                with self.subTest(archivo=archivo.name, orden=orden):
+                    self.assertNotIn(orden, texto)
+
+
+@unittest.skipUnless(HAY_VENTANA, "Requiere Tkinter, customtkinter y una pantalla.")
+class TestVentana(BaseAgencia):
+    def setUp(self):
+        super().setUp()
+        from presentacion.ventana_principal import VentanaPrincipal
+        _, salidas = generar_datos(self.base, self.seguridad, self.acceso)
+        self.usuarios.crear_usuario(cuenta("administrador"), Rol.ADMINISTRADOR, self.clave)
+        self.cambiar_rol()
+        cliente = self.clientes.registrar(Cliente(
+            "Ana", "Prueba", "12345678-5", "+56900000000", "ana@example.invalid"))
+        fila = next(f for f in salidas if f["cupo_maximo"] == 10)
+        self.inicio_salida = date.fromisoformat(fila["inicio"])
+        reservas = ServicioReservas(self.acceso, self.seguridad)
+        self.codigo = reservas.confirmar(SolicitudReserva(
+            fila["id_salida"], cliente, 3, 20000, Pago(60000, "debito"))).codigo
+        # Cancelar los 3 cupos deja una solicitud total pendiente para el administrador.
+        ServicioCancelaciones(self.acceso, self.seguridad).cancelar(self.codigo, 3, "Viaje suspendido")
+        self.ventana = VentanaPrincipal(self.acceso, self.usuarios, self.clientes, reservas,
+                                        self.catalogo)
+        self.ventana.withdraw()
+        self.addCleanup(self.ventana.destroy)
+
+    def ingresar(self, nombre, clave):
+        """Devuelve el aviso si se rechaza, o None si entra al menú."""
+        inicio = self.ventana.contenido
+        inicio.usuario.delete(0, "end")
+        inicio.usuario.insert(0, nombre)
+        inicio.clave.insert(0, clave)
+        inicio.entrar()
+        if self.ventana.contenido is not inicio:
+            return None
+        self.assertEqual(inicio.clave.get(), "")
+        return inicio.aviso.cget("text")
+
+    def test_tercer_fallo_bloquea_con_el_mismo_aviso(self):
+        avisos = {self.ingresar("inicial", "incorrecta1") for _ in range(3)}
+        avisos.add(self.ingresar("inexistente", "incorrecta1"))
+        self.assertEqual(avisos, {AVISO_ACCESO})
+        self.assertEqual(self.ingresar("inicial", self.clave), AVISO_ACCESO)
+        self.ahora += 300
+        self.assertIsNone(self.ingresar("inicial", self.clave))
+
+    def test_menu_segun_rol(self):
+        from presentacion.ventana_principal import CATALOGO
+        esperado = {"vendedor": ["Salidas disponibles", "Buscar reserva"],
+                    "administrador": list(CATALOGO),
+                    "inicial": ["Cuentas", *CATALOGO]}
+        for nombre, secciones in esperado.items():
+            with self.subTest(nombre=nombre):
+                self.assertIsNone(self.ingresar(nombre, self.clave))
+                self.assertEqual(list(self.ventana.botones), secciones)
+                self.ventana.cerrar.invoke()
+
+    def test_cerrar_sesion_exige_volver_a_entrar(self):
+        from presentacion.inicio_sesion import InicioSesion
+        self.ingresar("administrador", self.clave)
+        self.ventana.cerrar.invoke()
+        self.assertIsInstance(self.ventana.contenido, InicioSesion)
+        with self.assertRaises(AccesoDenegado):
+            ServicioReportes(self.acceso).por_periodo(self.inicio_salida, self.inicio_salida)
+
+    def test_servicio_rechaza_cuentas_aunque_se_abra_la_vista(self):
+        from presentacion.vista_superadministrador import VistaCuentas
+        self.ingresar("vendedor", self.clave)
+        vista = VistaCuentas(self.ventana.area, self.ventana)
+        self.assertEqual(vista.tabla.get_children(), ())
+        self.assertEqual(vista.aviso.cget("text"),
+                         "Tu cuenta no tiene permiso para administrar usuarios.")
+        self.assertIn("Buscar reserva", self.ventana.botones)
+
+    def test_vendedor_busca_por_rut_con_y_sin_puntos(self):
+        self.ingresar("vendedor", self.clave)
+        self.assertTrue(self.ventana.abrir("Salidas disponibles").tabla.get_children())
+        vista = self.ventana.abrir("Buscar reserva")
+        for valor in ("12.345.678-5", "12345678-5", self.codigo):
+            with self.subTest(valor=valor):
+                vista.valor.delete(0, "end")
+                vista.valor.insert(0, valor)
+                vista.buscar()
+                filas = [vista.tabla.item(i, "values") for i in vista.tabla.get_children()]
+                self.assertEqual([f[0] for f in filas], [self.codigo])
+
+    def test_administrador_aprueba_cancelacion_y_ve_reporte(self):
+        self.ingresar("administrador", self.clave)
+        vista = self.ventana.abrir("Cancelaciones")
+        vista.tabla.selection_set(vista.tabla.get_children()[0])
+        with patch("presentacion.vista_administrador.messagebox.askyesno", return_value=True):
+            vista.resolver(True)
+        self.assertEqual(vista.aviso.cget("text"), "Devolución registrada por $60000 CLP al "
+                                                   "medio debito. Cupos activos: 0.")
+        reporte = self.ventana.abrir("Reportes")
+        for entrada in (reporte.desde, reporte.hasta):
+            entrada.insert(0, self.inicio_salida.isoformat())
+        reporte.consultar()
+        self.assertTrue(reporte.tabla.get_children())
+        self.assertIn("Total neto $0 CLP", reporte.aviso.cget("text"))
+
+    def test_superadministrador_crea_y_desactiva_cuenta(self):
+        self.ingresar("inicial", self.clave)
+        vista = self.ventana.abrir("Cuentas")
+        for nombre, valor in zip(vista.campos, ("nuevo", "Nueva Persona", "+56911111111",
+                                                "nuevo@example.invalid")):
+            vista.campos[nombre].insert(0, valor)
+        vista.clave.insert(0, "corta")
+        vista.crear()
+        self.assertNotEqual(vista.aviso.cget("text"), "Cuenta creada.")
+        vista.clave.delete(0, "end")
+        vista.clave.insert(0, "a1" + self.clave)
+        vista.crear()
+        self.assertEqual(vista.aviso.cget("text"), "Cuenta creada.")
+        fila = next(i for i in vista.tabla.get_children()
+                    if vista.tabla.item(i, "values")[1] == "nuevo")
+        vista.tabla.selection_set(fila)
+        with patch("presentacion.vista_superadministrador.messagebox.askyesno", return_value=True):
+            vista.desactivar()
+        self.assertEqual(vista.aviso.cget("text"), "Cuenta desactivada.")
+        estados = {vista.tabla.item(i, "values")[1]: vista.tabla.item(i, "values")[3]
+                   for i in vista.tabla.get_children()}
+        self.assertEqual(estados["nuevo"], "Desactivada")

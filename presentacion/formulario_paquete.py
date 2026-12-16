@@ -14,16 +14,18 @@ def campo(etiqueta, validar):
     return leer_validado(etiqueta, validar, cancelable=True)
 
 
+def convertir_fecha(texto):
+    try:
+        valor = date.fromisoformat(texto)
+    except ValueError as error:
+        raise DatosInvalidos("Usa el formato AAAA-MM-DD.") from error
+    if valor.isoformat() != texto:
+        raise DatosInvalidos("Usa el formato AAAA-MM-DD.")
+    return valor
+
+
 def fecha(mensaje):
-    def convertir(texto):
-        try:
-            valor = date.fromisoformat(texto)
-        except ValueError as error:
-            raise DatosInvalidos("Usa el formato AAAA-MM-DD.") from error
-        if valor.isoformat() != texto:
-            raise DatosInvalidos("Usa el formato AAAA-MM-DD.")
-        return valor
-    return convertir(campo(mensaje + " (AAAA-MM-DD): ", convertir))
+    return convertir_fecha(campo(mensaje + " (AAAA-MM-DD): ", convertir_fecha))
 
 
 def _numero(texto):

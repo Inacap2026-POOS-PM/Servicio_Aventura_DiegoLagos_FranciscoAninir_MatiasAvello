@@ -18,7 +18,7 @@ from infraestructura.registro_tecnico import configurar_registros
 from presentacion.mensajes import mostrar_error
 
 
-def iniciar(carpeta, configurar=False, vincular=False):
+def iniciar(carpeta, configurar=False, vincular=False, ventana=False):
 
     configurar_registros(carpeta)
 
@@ -79,6 +79,15 @@ def iniciar(carpeta, configurar=False, vincular=False):
         )
 
         return
+
+    if ventana:
+        try:
+            from presentacion.ventana_principal import ejecutar
+        except ImportError as error:
+            raise Configuracion(
+                "La ventana necesita Tkinter y customtkinter. "
+                "Revisa la instalación o usa la consola."
+            ) from error
 
     from dotenv import load_dotenv
 
@@ -195,6 +204,12 @@ def ejecutar_aplicacion():
         help="Vincular esta instalación con su proyecto de Supabase.",
     )
 
+    parser.add_argument(
+        "--ventana",
+        action="store_true",
+        help="Abrir la interfaz gráfica. Sin esta opción se usa la consola.",
+    )
+
     opciones = parser.parse_args()
 
     if (
@@ -212,6 +227,7 @@ def ejecutar_aplicacion():
             Path(__file__).resolve().parents[1],
             opciones.configurar,
             opciones.vincular_supabase,
+            opciones.ventana,
         )
 
     except ModuleNotFoundError as error:
