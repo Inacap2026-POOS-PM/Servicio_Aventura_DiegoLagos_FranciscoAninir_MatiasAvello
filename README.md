@@ -2,7 +2,7 @@
 
 **TI3021 · Programación Orientada a Objeto Seguro · Evaluación Sumativa 4 · INACAP**
 
-Aplicación de consola desarrollada en Python para la agencia **Viajes Aventura**, orientada a la gestión de destinos, paquetes turísticos, clientes, reservas, pagos, cancelaciones y devoluciones.
+Aplicación desarrollada en Python, con un menú de consola completo y una ventana gráfica opcional (`--ventana`), para la agencia **Viajes Aventura**, orientada a la gestión de destinos, paquetes turísticos, clientes, reservas, pagos, cancelaciones y devoluciones.
 
 Cada paquete combina uno o más destinos y se programa en salidas con fecha, punto de encuentro, guía, precio y cupos disponibles.
 
@@ -52,9 +52,9 @@ El detalle está disponible en [roles y responsabilidades](docs/planificacion/ro
 
 ## Estado del desarrollo
 
-Versión de trabajo del 16/12/2026 basada en [`ba09dfb`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/ba09dfb3b1a2e47c5872d57e6f7b1f29f487cbfe). La integración funcional corresponde a [`ad9df6f`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/ad9df6fde676e8b3350433a40fdde6cab6e7eb58) y la última ejecución documentada de 70 pruebas corresponde a [`c4ab908`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/c4ab90815b8cadfd244c0b28c953f3562aed1cde).
+Versión de trabajo del 16/12/2026 basada en [`df4f28f`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/df4f28f). La integración funcional corresponde a [`ad9df6f`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/ad9df6fde676e8b3350433a40fdde6cab6e7eb58) y la ventana gráfica de H13 a `73778af`. La suite completa de **82 pruebas** se ejecutó el 16/12/2026 sin fallos (ver [Evidencia del 16/12/2026](#evidencia-del-16122026)).
 
-Esta revisión incorpora la opción 8 del vendedor para filtrar salidas, distingue los precios actuales de las entradas del total incluido al publicar y añade cuatro pruebas pendientes de ejecución.
+La revisión anterior incorporó la opción 8 del vendedor para filtrar salidas y distinguió los precios actuales de las entradas del total incluido al publicar. Sus cuatro pruebas, que estaban pendientes, se ejecutaron y aprobaron el 16/12/2026.
 
 «Implementada» indica que existe código y una vía para usar la función. La validación del equipo y el cierre de cada issue se registran por separado. En modo local, SQLite confirma la venta. En modo vinculado, la solicitud queda pendiente hasta que Supabase responda.
 
@@ -72,9 +72,9 @@ Esta revisión incorpora la opción 8 del vendedor para filtrar salidas, disting
 | H10 | Implementada | Consulta por código o RUT con filtros. |
 | H11 | Implementada en modo local | Correcciones de observaciones y cancelaciones con devolución interna. La gestión remota queda fuera de esta versión. |
 | H12 | Implementada | Reporte con datos de SQLite por fecha de inicio de salida. |
-| H13 | Parcial | Consola por rol. La interfaz gráfica RF25 queda pendiente. Se aplica el plan de consola de #30. |
+| H13 | Parcial | Consola por rol completa (#30). La ventana gráfica (`main.py --ventana`) tiene inicio de sesión, menú por rol, cierre de sesión, cuentas, consultas del catálogo, búsqueda de reservas, cancelaciones totales y reportes. Registrar clientes, reservar, cancelar cupos y crear o modificar el catálogo siguen en la consola. |
 | H14 | Implementada en modo vinculado | Cola cifrada, reintentos y resultado por referencia. Ver [evidencias de reconexión y reintento](docs/evidencias/README.md). |
-| H15 | Parcial | Faltan evidencia de clon limpio, revisión grupal y defensa. |
+| H15 | Parcial | Clon limpio comprobado el 16/12/2026. Faltan la revisión cruzada y el ensayo de la defensa (#29). |
 | H16 | Implementada | Cambiar fechas conserva el recorrido. Administración y ventas pueden filtrar por fecha y cupos. |
 
 La agencia registra el importe y el medio de pago. No realiza transacciones bancarias. La evidencia del clon limpio (#27) y la defensa (#29) siguen pendientes.
@@ -99,7 +99,7 @@ La agencia registra el importe y el medio de pago. No realiza transacciones banc
 | concurrent.futures y threading | Concurrencia y sincronización |
 | tempfile | Instalaciones aisladas de prueba |
 | Git y GitHub | Control de versiones y trabajo colaborativo |
-| CustomTkinter | Interfaz gráfica prevista para H13 |
+| CustomTkinter | Ventana gráfica opcional de H13 (`main.py --ventana`) |
 
 ## Estructura del proyecto
 
@@ -275,6 +275,7 @@ En modo local, `BEGIN IMMEDIATE` permite revalidar la disponibilidad dentro de l
 
 - Python 3.11 o posterior (Python 3.13 recomendado para reproducir el entorno utilizado en el desarrollo).
 - SQLite 3.37 o posterior, disponible mediante el módulo `sqlite3` de Python.
+- Tkinter, solo para la ventana gráfica opcional. En Windows viene con el instalador de Python; en Linux se instala con el paquete del sistema (`tk` en Arch o CachyOS, `python3-tk` en Debian o Ubuntu). La consola no lo necesita.
 - Git y Visual Studio Code (recomendado).
 - Acceso a internet para descargar el proyecto, instalar dependencias y configurar Supabase.
 - Una cuenta en [Supabase](https://supabase.com/) si se utilizará la sincronización remota.
@@ -470,6 +471,14 @@ El asistente conserva las claves locales y guarda automáticamente la configurac
 
 Seleccionar la opción de inicio de sesión e ingresar las credenciales de la cuenta local creada en el paso 6.
 
+Para usar la ventana gráfica en lugar de la consola:
+
+```powershell
+.\.venv\Scripts\python.exe main.py --ventana
+```
+
+La ventana muestra solo las opciones del rol: el superadministrador administra **Cuentas** y el catálogo, el administrador consulta destinos, guías, paquetes y salidas, resuelve cancelaciones totales y consulta reportes, y el vendedor consulta las **Salidas disponibles** y usa **Buscar reserva**. Registrar clientes, reservar, cancelar cupos y crear o modificar el catálogo se hacen por consola. Si falta Tkinter o customtkinter, la aplicación lo avisa y se puede seguir usando la consola.
+
 Para administrar cuentas, el superadministrador dispone de estas opciones.
 
 1. Listar usuarios.
@@ -511,7 +520,8 @@ Para probar reservas y pagos debe existir una salida publicada, con fecha futura
 |---|---|
 | `main.py --configurar` | Configurar una instalación local y crear la primera cuenta |
 | `main.py --vincular-supabase` | Vincular una instalación configurada al proyecto remoto autorizado |
-| `main.py` | Iniciar la aplicación |
+| `main.py` | Iniciar la aplicación en la consola |
+| `main.py --ventana` | Iniciar la aplicación en la ventana gráfica |
 | `main.py --help` | Consultar los argumentos disponibles |
 
 Utilizar un argumento de configuración por vez. Si el entorno virtual se activó previamente, se puede cerrar con `deactivate`.
@@ -686,7 +696,7 @@ Las pruebas automatizadas utilizan servicios reales y, cuando corresponde, SQLit
 
 ### Archivos de pruebas
 
-Hay **74 métodos de prueba** en esta versión. La última ejecución documentada aprobó 70 en `c4ab908`. Los cuatro casos nuevos cubren el menú de filtros del vendedor, las fechas inválidas, la búsqueda de un viaje pasado y el precio de una salida tras cambiar una tarifa. Falta ejecutar la suite completa con estos cambios.
+Hay **82 métodos de prueba** en esta versión y la ejecución completa del 16/12/2026 los aprobó todos. Las 7 pruebas de la ventana gráfica se omiten automáticamente en un equipo sin Tkinter o sin pantalla; la prueba de que la capa de presentación no contiene SQL se ejecuta siempre.
 
 | Archivo | Métodos |
 |---|---:|
@@ -705,7 +715,8 @@ Hay **74 métodos de prueba** en esta versión. La última ejecución documentad
 | [test_rollback.py](tests/test_rollback.py) | 1 |
 | [test_salidas_vigentes.py](tests/test_salidas_vigentes.py) | 11 |
 | [test_solicitudes.py](tests/test_solicitudes.py) | 3 |
-| **Total** | **74** |
+| [test_ventana.py](tests/test_ventana.py) | 8 |
+| **Total** | **82** |
 
 ### Ejecutar las pruebas
 
@@ -739,6 +750,16 @@ El commit `c4ab908` superó las 70 pruebas en una copia limpia con entorno virtu
 | Datos y permisos | RUT recuperable con y sin puntos, cifrado de guías y rechazo a vendedor | 15/12/2026 | `ad9df6f` |
 | Consultas parametrizadas | Texto especial guardado como dato, tabla accesible | 15/12/2026 | `ad9df6f` |
 | H14 local | En espera y revisión no hay venta local. Reaplicar una confirmación conserva una reserva y un pago | 15/12/2026 | `ad9df6f` |
+
+### Evidencia del 16/12/2026
+
+| Criterio | Resultado observado | Fecha | Commit de referencia |
+|---|---|---|---|
+| Suite completa con Tkinter | 82 de 82 pruebas aprobadas en 78,5 s (Python 3.12 con Tk, Linux) | 16/12/2026 | `73778af` |
+| Suite completa sin Tkinter | 82 ejecutadas, 75 aprobadas y 7 omitidas por falta de Tk (Python 3.14, Linux) | 16/12/2026 | `73778af` |
+| Clon limpio desde GitHub | En el equipo de Diego (Linux), con apoyo de IA registrado en la [bitácora](bitacora-ia/bitacora_diego_parte_3.md), se clonó `main`, se creó el entorno virtual, se instaló `requirements.txt` sin conflictos (`pip check`), se compiló, se configuró la cuenta inicial con `--configurar`, se inició y cerró sesión en la consola y se ejecutó la suite: 74 de 74 en 63,8 s. `git status` quedó vacío: `.env`, la base y los registros no entran al repositorio | 16/12/2026 | `df4f28f` |
+| `--ventana` sin Tkinter | Aviso «La ventana necesita Tkinter y customtkinter…», sin traza, código de salida 1 | 16/12/2026 | `73778af` |
+| `--ventana` con Tkinter | La ventana abre desde `main.py` y espera el inicio de sesión. [Figuras 22 a 25](docs/evidencias/README.md#issues-11-y-12--ventana-gráfica-por-rol-h13) | 16/12/2026 | `73778af` |
 
 Las [evidencias de H14](docs/evidencias/README.md) documentan la desconexión, la reconexión y el reintento de la función remota. Quedan por comprobar el reenvío HTTP completo tras perder una respuesta y la competencia por el último cupo en Supabase. La demostración de la clase abstracta y el ensayo de defensa corresponden al equipo.
 
@@ -779,7 +800,7 @@ Las filas con `ad9df6f` corresponden a la revisión de la integración. La prueb
 | H09 | Pago y reintentos | Importe incorrecto rechazado. Mismo código y contenido conservan la venta. Contenido distinto rechazado. | 15/12/2026 | `ad9df6f` |
 | H09 | Movilización y pago | Movilización opcional. Los importes de prueba se registran internamente sin transferencias bancarias. | 15/12/2026 | `ad9df6f` |
 | H10 | RUT, código e historial | Dos formatos de RUT y el código recuperan la misma compra. Se prueban filtros por vendedor y paquete. El caso adicional de viaje pasado se registra por separado. | 15/12/2026 | `ad9df6f` |
-| H10 | Salida pasada | Prueba añadida para conservar la búsqueda por RUT y código cuando la salida deja de ofrecerse. Pendiente de ejecución. | 16/12/2026 | Versión de trabajo |
+| H10 | Salida pasada | La búsqueda por RUT y código se conserva cuando la salida deja de ofrecerse. Prueba aprobada. | 16/12/2026 | `df4f28f` |
 | H11 | Corrección de observaciones | Otro vendedor puede corregir la observación. Se conserva el vendedor original y se admite el reintento de la venta. | 15/12/2026 | `ad9df6f` |
 | H11 | Cancelación parcial | De tres cupos a $20.000 CLP se cancela uno. Se registra una devolución de $20.000 al medio original, quedan dos cupos activos y el ingreso neto es de $40.000. [Prueba de postventa](tests/test_postventa.py) | 15/12/2026 | `ad9df6f` |
 | H11 | Total | Una solicitud pendiente conserva dos cupos. Aprobar devuelve $40.000 y deja diez libres. Rechazar mantiene la venta. Doble resolución bloqueada. | 15/12/2026 | `ad9df6f` |
@@ -787,19 +808,22 @@ Las filas con `ad9df6f` corresponden a la revisión de la integración. La prueb
 | H12 | Período y ocupación | Dos cupos sobre diez dan 20 %. $60.000 menos $20.000 dan $40.000 netos. Al completar la devolución quedan $0 netos. Se verificó el costo estimado. | 15/12/2026 | `ad9df6f` |
 | H12 | Autorización | Administrador y superadministrador consultan. Vendedor y rango inválido rechazados. | 15/12/2026 | `ad9df6f` |
 | H13 | Consola por rol | Pruebas de menú con entradas controladas. Se listan salidas antes de pedir el ID. Se programa con dos destinos, se reserva, se cancela y se consulta un reporte. | 15/12/2026 | `ad9df6f` |
-| H13 | RF25 y errores | Interfaz gráfica pendiente. Consultas en infraestructura. Los mensajes de acceso se prueban con datos ficticios. Falta revisión visual por rol. | 15/12/2026 | `ad9df6f` |
+| H13 | RF25 · menú por rol en la ventana | El vendedor ve solo «Salidas disponibles» y «Buscar reserva»; el administrador, el catálogo, las cancelaciones y los reportes; el superadministrador, además, «Cuentas». [Figuras 22 a 25](docs/evidencias/README.md#issues-11-y-12--ventana-gráfica-por-rol-h13) | 16/12/2026 | `73778af` |
+| H13 | Permiso en el servicio | Si un vendedor abre la vista de cuentas, el servicio la rechaza con «Tu cuenta no tiene permiso para administrar usuarios.» y la tabla queda vacía. | 16/12/2026 | `73778af` |
+| H13 | Bloqueo y cierre de sesión en la ventana | Tres claves incorrectas y un usuario inexistente muestran el mismo aviso; la clave correcta se rechaza hasta los 300 s. Tras «Cerrar sesión» un reporte exige volver a entrar. | 16/12/2026 | `73778af` |
+| H13 | Errores y SQL | La ventana muestra el texto de `ErrorAgencia`, nunca la traza. Ningún archivo de `presentacion/` contiene SQL. | 16/12/2026 | `73778af` |
 | H14 | Solicitud cifrada | [La prueba de solicitudes](tests/test_solicitudes.py) comprueba que el contenido guardado no se interpreta directamente como JSON y se recupera al descifrarlo. | 15/12/2026 | `c4ab908` |
 | H14 | Pendiente y revisión | Una solicitud pendiente o en revisión no registra un pago ni una reserva local. Mantiene el cupo disponible. | 15/12/2026 | `ad9df6f` |
 | H14 | Confirmación repetida | El reintento en la función remota devolvió la misma respuesta y mantuvo los totales. [Figuras 09 a 11](docs/evidencias/README.md) | 15/12/2026 | Evidencia manual |
 | H14 | Reconexión | La solicitud quedó pendiente sin descontar cupos. Tras la reconexión se registraron una reserva y un pago adicionales. [Figuras 01 a 08](docs/evidencias/README.md) | 15/12/2026 | Evidencia manual |
 | H14 | Revalidación de cupos y precio | Ambos conflictos devolvieron `requiere_revision`. [Figuras 12 a 14](docs/evidencias/README.md#revalidación-de-cupos-y-precio) | 15/12/2026 | Evidencia manual |
 | H14 | Instalación exclusivamente local | Se confirmó una reserva con un pago. La primera salida pasó de diez a nueve cupos y la segunda conservó el suyo. [Figuras 15 a 18](docs/evidencias/README.md#venta-en-una-instalación-exclusivamente-local) | 15/12/2026 | Evidencia manual |
-| H15 | Instalación limpia y secretos | No se incluyó .env real. Falta el tiempo medido por Diego o Francisco en copia limpia y la evidencia de revisión cruzada. | 15/12/2026 | `ad9df6f` |
+| H15 | Instalación limpia y secretos | No se incluyó .env real. Clon limpio en Linux siguiendo el README (ver [Evidencia del 16/12/2026](#evidencia-del-16122026)). Falta la evidencia de revisión cruzada (#29). | 16/12/2026 | `df4f28f` |
 | H15 | Rendimiento | RNF11 pendiente de medición en el equipo de demostración. El tiempo total de la suite no mide la latencia del sistema. | 15/12/2026 | `ad9df6f` |
 | H16 | Reutilización | La nueva salida revalida guía, fechas y destinos. La anterior y sus ventas se conservan. | 15/12/2026 | `ad9df6f` |
 | H16 | Filtros | Se comprueban fecha y cupos en el servicio del vendedor. El administrador filtra y reutiliza desde consola. | 15/12/2026 | `ad9df6f` |
-| H16 | Filtros del vendedor y validación | Opción 8 y rechazo de fechas inválidas en el servicio. Dos pruebas nuevas pendientes de ejecución. | 16/12/2026 | Versión de trabajo |
-| H07 y H08 | Tarifas | El precio y el total de entradas publicados se conservan al editar una tarifa. Prueba nueva pendiente de ejecución. | 16/12/2026 | Versión de trabajo |
+| H16 | Filtros del vendedor y validación | Opción 8 y rechazo de fechas inválidas en el servicio. Pruebas aprobadas. | 16/12/2026 | `df4f28f` |
+| H07 y H08 | Tarifas | El precio y el total de entradas publicados se conservan al editar una tarifa. Prueba aprobada. | 16/12/2026 | `df4f28f` |
 
 ## Buenas prácticas de desarrollo
 

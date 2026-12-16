@@ -54,12 +54,12 @@ El equipo puede comparar cada historia con su implementación y con los criterio
 | H10 | Como vendedor quiero buscar una reserva por RUT o por código y ver el historial para atender consultas de los clientes. | RF22, RF24 | Implementada | 2 | Diego | Debe |
 | H11 | Como vendedor quiero modificar una reserva, cancelar parte de los cupos o pedir la cancelación total, y como administrador quiero resolverla, para atender las solicitudes del cliente y mantener el control de los cupos y las devoluciones. | RF23, RN05 | Implementada en modo local | Cierre | Diego | Debe |
 | H12 | Como administrador quiero ver por período los cupos vendidos, la ocupación, las devoluciones y los ingresos para conocer el rendimiento de la agencia. | RF24 | Implementada · datos del equipo | Cierre | Diego | Debe |
-| H13 | Como usuario quiero una interfaz de escritorio que me muestre solo las opciones de mi rol para realizar mis funciones de forma clara, segura y sin acceder a operaciones no autorizadas. | RF25, RF04, RNF10 | Parcial · consola por rol | 2 y Cierre | Diego | Debe |
+| H13 | Como usuario quiero una interfaz de escritorio que me muestre solo las opciones de mi rol para realizar mis funciones de forma clara, segura y sin acceder a operaciones no autorizadas. | RF25, RF04, RNF10 | Parcial · consola por rol y ventana gráfica para consultas | 2 y Cierre | Diego | Debe |
 | H14 | Como vendedor de una agencia vinculada a Supabase, quiero guardar una solicitud de reserva cuando no haya conexión y consultar su resultado al recuperarla, para atender al cliente sin duplicar pagos ni comprometer cupos antes de la confirmación. | RF20, RF21, RN03, RN04, RN08, RNF08, RNF10 | Implementada en modo vinculado. [Evidencias de la prueba remota](../evidencias/README.md) | Cierre | Matías | Debería |
 | H15 | Como equipo quiero un README con instrucciones de ejecución, pruebas de aceptación y un registro del uso de IA para que la entrega se pueda repetir y defender. | RNF11, RNF12 | Parcial · falta evidencia del equipo | 2 y Cierre | Diego (todos aportan) | Debe · RNF12, Debería · RNF11 |
 | H16 | Como administrador quiero filtrar paquetes por fecha y cupos, y reutilizar un recorrido anterior para programar otra salida. | RF17, RF18 | Implementada | Cierre | Francisco | Debe · RF18, Debería · RF17 |
 
-**Cobertura de la versión.** Se mantienen H01–H16 y RF01–RF25. El registro de guías, los filtros y la sincronización están programados. El acceso por consola cubre la separación de roles. El requisito de interfaz gráfica RF25 sigue pendiente. El objetivo de rendimiento RNF11 requiere una medición en el equipo de demostración.
+**Cobertura de la versión.** Se mantienen H01–H16 y RF01–RF25. El registro de guías, los filtros y la sincronización están programados. El acceso por consola cubre la separación de roles. RF25 está parcial: la ventana gráfica (`--ventana`) cubre el inicio de sesión, el menú por rol y las consultas; registrar ventas y editar el catálogo siguen en la consola. El objetivo de rendimiento RNF11 requiere una medición en el equipo de demostración.
 
 **Dependencias.** H01 habilita las cuentas y el catálogo. H08 y H09 dependen de que existan salidas publicadas. H10, H11 y H12 usan las ventas registradas. H14 amplía H09 en equipos vinculados.
 
@@ -82,12 +82,12 @@ Salen de las columnas "Cómo se verificará" del informe y de los requerimientos
 - **H13:** cada rol ve solo sus opciones. Ningún mensaje muestra SQL, rutas ni datos personales. La vista no contiene SQL. Los mensajes comprensibles y el manejo seguro de errores son obligatorios (RNF10).
 - **H14 · Sincronización implementada (#26).** En una instalación vinculada, SQLite guarda la solicitud cifrada. El vendedor consulta la referencia en la opción 4. Sin respuesta definitiva no se acredita una venta, un ingreso ni un descuento de cupos en el equipo. Al recuperar la conexión con la aplicación abierta, se reintenta el mismo código. Si Supabase aprueba la venta se conserva una sola reserva con su pago. Si ya no hay cupos o cambió el precio, se requiere revisión. Ver [prueba de reconexión y reintento](../evidencias/README.md).
 - **H15** · Un integrante distinto del autor debe instalar la aplicación desde un clon limpio. El equipo registrará tiempo, resultado, fecha y commit. La medición de RNF11 está pendiente.
-- **H16** · El vendedor y el administrador filtran por fecha y cupos. La opción 8 de ventas queda pendiente de prueba. Al reutilizar un recorrido conserva la venta original y revalida las fechas, los destinos, el guía y el precio de la nueva salida.
+- **H16** · El vendedor y el administrador filtran por fecha y cupos. La opción 8 de ventas se probó el 16/12 con resultado aprobado. Al reutilizar un recorrido conserva la venta original y revalida las fechas, los destinos, el guía y el precio de la nueva salida.
 
 ## Seguimiento de la entrega
 
 - H09 confirma en SQLite sin red en instalaciones locales. En instalaciones vinculadas, H14 requiere la decisión de Supabase. La sincronización de devoluciones queda fuera de la versión.
-- La interfaz de consola permite demostrar las operaciones por rol. La ventana gráfica de #11 y #12 sigue pendiente.
+- La interfaz de consola permite demostrar las operaciones por rol. La ventana gráfica de #11 y #12 se integró el 16/12 con `main.py --ventana`; registrar ventas y editar el catálogo siguen en la consola.
 - Los días 16 y 17/12 están destinados a integración y ensayo. La defensa y la entrega se planificaron para el 18/12.
 
 ## Reuniones de seguimiento
@@ -145,4 +145,4 @@ El [README](../../README.md#estado-del-desarrollo) registra la cobertura de H01�
 
 ### Revisión del 16/12/2026
 
-RF17 queda disponible para el vendedor y para administración. En H07 y H08 se diferencia el total publicado de las tarifas actuales. Hay 74 pruebas definidas y 70 con resultado documentado en una versión anterior. Falta ejecutar la versión de trabajo y registrar su propio resultado. La [bitácora consolidada](../../bitacora-ia/bitacora_ia.md) reúne siete partes. La instalación desde cero y la revisión cruzada siguen pendientes.
+RF17 queda disponible para el vendedor y para administración. En H07 y H08 se diferencia el total publicado de las tarifas actuales. Con la ventana gráfica hay 82 pruebas y la ejecución completa del 16/12 las aprobó todas (ver el [README](../../README.md#evidencia-del-16122026)). La [bitácora consolidada](../../bitacora-ia/bitacora_ia.md) reúne siete partes. La instalación desde un clon limpio se comprobó el 16/12. La revisión cruzada sigue pendiente (#29).

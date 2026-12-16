@@ -585,6 +585,67 @@ classDiagram
 
 Las excepciones específicas separan errores de validación, autorización, disponibilidad, almacenamiento y comunicación. La presentación muestra mensajes comprensibles sin revelar detalles técnicos sensibles.
 
+### Capa de presentación: ventana gráfica (H13)
+
+La ventana es opcional (`python main.py --ventana`) y reemplaza a la consola solo en las consultas. Igual que la consola, cada vista llama a un servicio y no contiene SQL; el servicio vuelve a revisar el permiso aunque la vista se abra sin estar en el menú del rol.
+
+```mermaid
+classDiagram
+    direction LR
+    class VentanaPrincipal {
+        +acceso: ServicioAcceso
+        +local: bool
+        +mostrar_inicio(aviso)
+        +mostrar_menu(usuario)
+        +abrir(nombre) Vista
+        +revisar_sesion() bool
+    }
+    class InicioSesion {
+        +entrar()
+    }
+    class Vista {
+        +ejecutar(accion) tuple
+        +cargar(consulta, fila) Vista
+        +mostrar(filas)
+        +seleccion() tuple
+    }
+    class VistaCuentas {
+        +crear()
+        +editar()
+        +guardar()
+        +desactivar()
+    }
+    class VistaCancelaciones {
+        +resolver(aprobar)
+    }
+    class VistaReportes {
+        +consultar()
+    }
+    class VistaBuscarReserva {
+        +buscar()
+    }
+    VentanaPrincipal *-- InicioSesion
+    VentanaPrincipal *-- Vista
+    Vista <|-- VistaCuentas
+    Vista <|-- VistaCancelaciones
+    Vista <|-- VistaReportes
+    Vista <|-- VistaBuscarReserva
+    InicioSesion ..> ServicioAcceso
+    VistaCuentas ..> ServicioUsuarios
+    VistaCancelaciones ..> ServicioCancelaciones
+    VistaReportes ..> ServicioReportes
+    VistaBuscarReserva ..> ServicioReservas
+```
+
+| Archivo | Contenido |
+|---|---|
+| `presentacion/ventana_principal.py` | `VentanaPrincipal`, la función `secciones(usuario, local)` que decide el menú de cada rol y `ejecutar()`, con la misma firma que la consola |
+| `presentacion/inicio_sesion.py` | `InicioSesion` |
+| `presentacion/componentes.py` | `Vista`: título, tabla, aviso y `ejecutar()`, que muestra el texto de `ErrorAgencia` y nunca la traza |
+| `presentacion/vista_superadministrador.py` | `VistaCuentas` |
+| `presentacion/vista_administrador.py` | `VistaCancelaciones`, `VistaReportes` y las funciones `vista_destinos()`, `vista_guias()`, `vista_paquetes()` y `vista_salidas()`, que crean una `Vista` de solo lectura |
+| `presentacion/vista_agente.py` | `VistaBuscarReserva` y `vista_salidas_disponibles()` |
+
 ## 2.3 Cómo se aplican los cuatro pilares de la POO
 
 ### Abstracción
@@ -602,7 +663,7 @@ class Persona(ABC):
 
 ### Herencia
 
-Usuario, Cliente y Guia heredan de Persona. ServicioReservasRemotas hereda de ServicioReservas para reutilizar la autorización y cotización; RepositorioClientes hereda de RepositorioBase. No se atribuye herencia a las clases que solamente reutilizan objetos.
+Usuario, Cliente y Guia heredan de Persona. ServicioReservasRemotas hereda de ServicioReservas para reutilizar la autorización y cotización; RepositorioClientes hereda de RepositorioBase. En la ventana gráfica, VistaCuentas, VistaCancelaciones, VistaReportes y VistaBuscarReserva heredan de Vista, que reúne la tabla y el manejo de errores. No se atribuye herencia a las clases que solamente reutilizan objetos.
 
 ### Encapsulamiento
 

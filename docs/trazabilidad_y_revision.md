@@ -31,9 +31,9 @@ Cada requerimiento se sigue hasta su caso de uso, su proceso BPMN, sus clases, s
 | RF22 | Consultar historial | — | `ServicioReservas.buscar()`, `RepositorioReservas.historial()` | `cliente.rut_idx`, `reserva.codigo` | H10 |
 | RF23 | Modificar reserva o cancelar parte de los cupos, Solicitar cancelación total, Resolver cancelación total | — | `Cancelacion`, `Devolucion`, `ServicioCancelaciones` | `cancelacion`, `devolucion` | H11 |
 | RF24 | Consultar historial, Consultar reservas y rendimiento | — | `RepositorioReservas.historial()`, `ServicioReportes.por_periodo()` | `reserva`, `pago`, `devolucion` | H10, H12 |
-| RF25 | Todos (interfaz de los tres roles) | — | `presentacion/` | — | H13 |
+| RF25 | Todos (interfaz de los tres roles) | — | Consola: `presentacion/consola_acceso.py`. Ventana: `VentanaPrincipal`, `InicioSesion`, `Vista` | — | H13 |
 
-La matriz distingue la cobertura prevista de la implementación. La interfaz disponible es la consola. El estado de H01–H16 se detalla en el README.
+La matriz distingue la cobertura prevista de la implementación. La consola cubre todas las operaciones; la ventana gráfica (`--ventana`) cubre el inicio de sesión, el menú por rol y las consultas. El estado de H01–H16 se detalla en el README.
 
 ## Observaciones históricas sobre el informe base del 02/12/2026
 
