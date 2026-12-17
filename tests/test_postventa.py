@@ -133,3 +133,23 @@ class TestPostventa(BaseAgencia):
         a_tiempo = ServicioCancelaciones(self.acceso, self.seguridad,
                                          hoy=lambda: self.fecha - timedelta(days=2))
         self.assertEqual(a_tiempo.cancelar(self.codigo, 1, "Cambio de planes").cupos_activos, 2)
+
+    def test_mis_ventas_y_actividad_por_fecha_de_compra(self):
+        hoy = date.today()
+        self.atencion.cancelar(self.codigo, 1, "Cambio de planes")
+        mias = self.reportes.mis_ventas(hoy, hoy)
+        self.assertEqual([(f["codigo"], f["activos"], f["neto"]) for f in mias], [(self.codigo, 2, 40000)])
+        self.assertFalse({"gasto_fijo_clp", "gasto_var_clp", "margen_pct"} & set(mias[0]))
+        self.assertEqual(self.reportes.mis_ventas(hoy - timedelta(days=1), hoy - timedelta(days=1)), [])
+        with self.assertRaises(AccesoDenegado):
+            self.reportes.por_vendedor(hoy, hoy)
+        self.entrar("adminprueba")
+        self.assertEqual([(f["vendedor"], f["reservas"], f["activos"], f["neto"])
+                          for f in self.reportes.por_vendedor(hoy, hoy)], [("vendedor", 1, 2, 40000)])
+        with self.assertRaises(AccesoDenegado):
+            self.reportes.mis_ventas(hoy, hoy)
+        # Otro vendedor no ve ventas ajenas.
+        self.entrar("inicial")
+        self.usuarios.crear_usuario(cuenta("vendedor2"), Rol.VENDEDOR, self.clave)
+        self.entrar("vendedor2")
+        self.assertEqual(self.reportes.mis_ventas(hoy, hoy), [])

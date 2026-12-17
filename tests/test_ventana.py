@@ -82,9 +82,10 @@ class TestVentana(BaseAgencia):
 
     def test_menu_segun_rol(self):
         from presentacion.ventana_principal import CATALOGO
-        esperado = {"vendedor": ["Salidas disponibles", "Buscar reserva", "Clientes", "Mi perfil"],
-                    "administrador": [*CATALOGO, "Mi perfil"],
-                    "inicial": ["Cuentas", *CATALOGO, "Mi perfil"]}
+        esperado = {"vendedor": ["Salidas disponibles", "Buscar reserva", "Clientes", "Mis ventas",
+                                 "Mi perfil"],
+                    "administrador": [*CATALOGO, "Actividad de vendedores", "Mi perfil"],
+                    "inicial": ["Cuentas", *CATALOGO, "Actividad de vendedores", "Mi perfil"]}
         for nombre, secciones in esperado.items():
             with self.subTest(nombre=nombre):
                 self.assertIsNone(self.ingresar(nombre, self.clave))
@@ -227,3 +228,15 @@ class TestVentana(BaseAgencia):
             perfil.campos[nombre].insert(0, valor)
         perfil.guardar()
         self.assertEqual(perfil.aviso.cget("text"), "La contraseña actual no es correcta.")
+
+    def test_reportes_de_ventas_por_rol(self):
+        hoy = date.today().isoformat()
+        for nombre, seccion in (("vendedor", "Mis ventas"), ("administrador", "Actividad de vendedores")):
+            with self.subTest(nombre=nombre):
+                self.ingresar(nombre, self.clave)
+                vista = self.ventana.abrir(seccion)
+                for entrada in (vista.desde, vista.hasta):
+                    entrada.insert(0, hoy)
+                vista.consultar()
+                self.assertEqual(len(vista.tabla.get_children()), 1)
+                self.ventana.cerrar.invoke()

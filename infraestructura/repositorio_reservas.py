@@ -62,7 +62,8 @@ class RepositorioReservas:
     def comprobante(con, codigo):
         """Datos del comprobante interno (RF29): sin RUT, contacto ni costos internos."""
         fila = con.execute("""
-            SELECT r.id_reserva, r.codigo, r.fecha, r.estado, r.cantidad_inicial, r.precio_unit_clp,
+            SELECT r.id_reserva, r.codigo, datetime(r.fecha, 'localtime') AS fecha, r.estado,
+                   r.cantidad_inicial, r.precio_unit_clp,
                    c.nombre_cif, c.apellido_cif, s.inicio, s.termino, s.lugar,
                    t.id_paquete, t.nombre AS paquete, p.monto_clp, p.medio
             FROM reserva r JOIN cliente c USING(id_cliente) JOIN salida s USING(id_salida)
@@ -76,7 +77,8 @@ class RepositorioReservas:
             WHERE pd.id_paquete = ? ORDER BY pd.orden_visita
         """, (fila["id_paquete"],))]
         cancelaciones = con.execute("""
-            SELECT a.fecha, a.tipo, a.cantidad, v.monto_clp, v.fecha AS fecha_devolucion
+            SELECT datetime(a.fecha, 'localtime') AS fecha, a.tipo, a.cantidad, v.monto_clp,
+                   datetime(v.fecha, 'localtime') AS fecha_devolucion
             FROM cancelacion a LEFT JOIN devolucion v USING(id_cancelacion)
             WHERE a.id_reserva = ? AND a.estado = 'aprobada' ORDER BY a.fecha, a.id_cancelacion
         """, (fila["id_reserva"],)).fetchall()

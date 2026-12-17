@@ -4,12 +4,14 @@ from tkinter import messagebox
 import customtkinter as ctk
 
 from aplicacion.servicio_cancelaciones import ServicioCancelaciones
+from aplicacion.servicio_reportes import ServicioReportes
 from dominio.cliente import Cliente
 from dominio.errores import DatosInvalidos
 from dominio.pago import Pago
 from dominio.reserva import SolicitudReserva
 from presentacion.componentes import Vista
-from presentacion.formularios_ventana import boton, entero, filtros, formulario, ver_texto
+from presentacion.formularios_ventana import (
+    barra_periodo, boton, entero, filtros, formulario, periodo, ver_texto)
 from presentacion.mensajes import clp
 
 MEDIOS = {"Efectivo": "efectivo", "Débito": "debito", "Crédito": "credito",
@@ -294,3 +296,26 @@ class VistaClientes(Vista):
         formulario(self, "Actualizar contacto", [("telefono", "Teléfono", ficha.telefono),
                                                  ("correo", "Correo", ficha.correo)],
                    guardar, ayuda=f"{ficha.nombre} {ficha.apellido}")
+
+
+class VistaMisVentas(Vista):
+    """Ventas propias por fecha de compra, sin costos internos (RF24)."""
+
+    def __init__(self, padre, ventana):
+        super().__init__(padre, ventana, "Mis ventas · fecha de compra",
+                         ("Código", "Compra", "Paquete", "Inicio", "Vendidos", "Devueltos",
+                          "Activos", "Pago CLP", "Devoluciones", "Neto"))
+        self.servicio = ServicioReportes(ventana.reservas.acceso)
+        barra_periodo(self, self.consultar)
+        self.avisar("Elige un período. Solo ves tus propias ventas.")
+
+    def consultar(self):
+        ok, filas = self.ejecutar(lambda: self.servicio.mis_ventas(*periodo(self)))
+        if not ok:
+            return
+        self.mostrar([(f["codigo"], f["fecha"], f["paquete"], f["inicio"], f["vendidos"],
+                       f["devueltos"], f["activos"], clp(f["pagos"]), clp(f["devoluciones"]),
+                       clp(f["neto"])) for f in filas])
+        if filas:
+            self.avisar(f"{len(filas)} ventas · {sum(f['activos'] for f in filas)} cupos activos · "
+                        f"Total neto {clp(sum(f['neto'] for f in filas))}")

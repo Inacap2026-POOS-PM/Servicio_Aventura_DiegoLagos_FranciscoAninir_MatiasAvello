@@ -11,7 +11,8 @@ from dominio.guia import DIAS_SEMANA, Guia
 from dominio.salida import Salida
 from presentacion.componentes import Vista
 from presentacion.formulario_paquete import convertir_fecha, convertir_margen
-from presentacion.formularios_ventana import boton, entero, filtros, formulario, operar_seleccion
+from presentacion.formularios_ventana import (
+    barra_periodo, boton, entero, filtros, formulario, operar_seleccion, periodo)
 from presentacion.mensajes import clp
 
 
@@ -237,17 +238,11 @@ class VistaReportes(Vista):
                          ("Salida", "Paquete", "Inicio", "Vendidos", "Devueltos", "Activos",
                           "Ocupación", "Pagos", "Devoluciones", "Neto", "Resultado"))
         self.servicio = ServicioReportes(ventana.reservas.acceso)
-        self.desde = ctk.CTkEntry(self.barra, placeholder_text="Desde AAAA-MM-DD", width=150)
-        self.hasta = ctk.CTkEntry(self.barra, placeholder_text="Hasta AAAA-MM-DD", width=150)
-        for entrada in (self.desde, self.hasta):
-            entrada.pack(side="left", padx=(0, 8))
-        ctk.CTkButton(self.barra, text="Consultar", width=100, command=self.consultar).pack(
-            side="left")
+        barra_periodo(self, self.consultar)
         self.avisar("Reporte local: solo incluye las ventas registradas en este equipo.")
 
     def consultar(self):
-        ok, filas = self.ejecutar(lambda: self.servicio.por_periodo(
-            convertir_fecha(self.desde.get().strip()), convertir_fecha(self.hasta.get().strip())))
+        ok, filas = self.ejecutar(lambda: self.servicio.por_periodo(*periodo(self)))
         if not ok:
             return
         self.mostrar([(f["id_salida"], f["nombre"], f["inicio"], f["vendidos"], f["devueltos"],
@@ -256,3 +251,26 @@ class VistaReportes(Vista):
         if filas:
             self.avisar(f"Total neto {clp(sum(f['neto'] for f in filas))} · Resultado estimado "
                         f"{clp(sum(f['resultado'] for f in filas))}")
+
+
+class VistaActividadVendedores(Vista):
+    """Ventas de cada vendedor según la fecha de compra (RF24)."""
+
+    def __init__(self, padre, ventana):
+        super().__init__(padre, ventana, "Actividad de vendedores · fecha de compra",
+                         ("Vendedor", "Reservas", "Vendidos", "Devueltos", "Activos", "Pagos",
+                          "Devoluciones", "Neto"))
+        self.servicio = ServicioReportes(ventana.reservas.acceso)
+        barra_periodo(self, self.consultar)
+        self.avisar("Reporte local: solo incluye las ventas registradas en este equipo.")
+
+    def consultar(self):
+        ok, filas = self.ejecutar(lambda: self.servicio.por_vendedor(*periodo(self)))
+        if not ok:
+            return
+        self.mostrar([(f"{f['id_vendedor']} · {f['vendedor']}", f["reservas"], f["vendidos"],
+                       f["devueltos"], f["activos"], clp(f["pagos"]), clp(f["devoluciones"]),
+                       clp(f["neto"])) for f in filas])
+        if filas:
+            self.avisar(f"Total neto {clp(sum(f['neto'] for f in filas))} · "
+                        f"{sum(f['reservas'] for f in filas)} reservas")

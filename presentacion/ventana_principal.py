@@ -7,8 +7,10 @@ from presentacion.inicio_sesion import InicioSesion
 from presentacion.mensajes import mensaje_error
 from presentacion.tema import C, SECUNDARIO, aplicar_tema, elegir_fuente, mezclar
 from presentacion.vista_administrador import (
-    VistaCancelaciones, VistaReportes, vista_destinos, vista_guias, vista_paquetes, vista_salidas)
-from presentacion.vista_agente import VistaBuscarReserva, VistaClientes, vista_salidas_disponibles
+    VistaActividadVendedores, VistaCancelaciones, VistaReportes, vista_destinos, vista_guias,
+    vista_paquetes, vista_salidas)
+from presentacion.vista_agente import (
+    VistaBuscarReserva, VistaClientes, VistaMisVentas, vista_salidas_disponibles)
 from presentacion.vista_perfil import VistaPerfil
 from presentacion.vista_superadministrador import VistaCuentas
 
@@ -23,13 +25,15 @@ VISTAS = {
     "Salidas disponibles": vista_salidas_disponibles,
     "Buscar reserva": VistaBuscarReserva,
     "Clientes": VistaClientes,
+    "Mis ventas": VistaMisVentas,
+    "Actividad de vendedores": VistaActividadVendedores,
     "Mi perfil": VistaPerfil,
 }
 CATALOGO = ("Destinos", "Guías", "Paquetes", "Salidas", "Cancelaciones", "Reportes")
 SECCIONES = {
-    Rol.SUPERADMINISTRADOR: ("Cuentas",) + CATALOGO + ("Mi perfil",),
-    Rol.ADMINISTRADOR: CATALOGO + ("Mi perfil",),
-    Rol.VENDEDOR: ("Salidas disponibles", "Buscar reserva", "Clientes", "Mi perfil"),
+    Rol.SUPERADMINISTRADOR: ("Cuentas",) + CATALOGO + ("Actividad de vendedores", "Mi perfil"),
+    Rol.ADMINISTRADOR: CATALOGO + ("Actividad de vendedores", "Mi perfil"),
+    Rol.VENDEDOR: ("Salidas disponibles", "Buscar reserva", "Clientes", "Mis ventas", "Mi perfil"),
 }
 # Ícono, color y descripción del mosaico de cada sección.
 MOSAICOS = {
@@ -43,6 +47,8 @@ MOSAICOS = {
     "Salidas disponibles": ("✈", "#4ADE80", "Fechas con cupos: reserva y registra clientes"),
     "Buscar reserva": ("⌕", "#60A5FA", "Historial, detalle y comprobante por RUT o código"),
     "Clientes": ("☻", "#2DD4BF", "Ficha, historial y contacto del cliente"),
+    "Mis ventas": ("$", "#FBBF24", "Tus ventas del período, sin costos internos"),
+    "Actividad de vendedores": ("☷", "#F472B6", "Ventas de cada vendedor por fecha de compra"),
     "Mi perfil": ("⚙", "#94A3B8", "Tus datos y cambio de contraseña"),
 }
 

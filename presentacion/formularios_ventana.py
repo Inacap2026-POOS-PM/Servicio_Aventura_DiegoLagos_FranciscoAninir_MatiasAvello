@@ -1,4 +1,5 @@
 """Controles de escritorio compartidos. Las reglas de negocio quedan en los servicios."""
+from datetime import date, timedelta
 from pathlib import Path
 from tkinter import filedialog, messagebox
 
@@ -171,3 +172,30 @@ def ver_texto(vista, titulo, texto, archivo):
     ctk.CTkButton(acciones, text="Guardar TXT", command=guardar).pack(side="right")
     dialogo.bind("<Escape>", lambda _evento: dialogo.destroy())
     return dialogo
+
+
+def barra_periodo(vista, consultar):
+    """Desde, hasta y atajos de día, mes y año para los reportes (RF24)."""
+    def elegir(opcion):
+        hoy = date.today()
+        fin_mes = (hoy.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+        rango = {"Hoy": (hoy, hoy), "Este mes": (hoy.replace(day=1), fin_mes),
+                 "Este año": (hoy.replace(month=1, day=1), hoy.replace(month=12, day=31))}.get(opcion)
+        if rango:
+            for entrada, valor in zip((vista.desde, vista.hasta), rango):
+                entrada.delete(0, "end")
+                entrada.insert(0, valor.isoformat())
+            consultar()
+
+    ctk.CTkOptionMenu(vista.barra, values=["Personalizado", "Hoy", "Este mes", "Este año"],
+                      width=140, command=elegir).pack(side="left", padx=(0, 8))
+    vista.desde = ctk.CTkEntry(vista.barra, placeholder_text="Desde AAAA-MM-DD", width=150)
+    vista.hasta = ctk.CTkEntry(vista.barra, placeholder_text="Hasta AAAA-MM-DD", width=150)
+    for entrada in (vista.desde, vista.hasta):
+        entrada.pack(side="left", padx=(0, 8))
+    vista.hasta.bind("<Return>", lambda _evento: consultar())
+    ctk.CTkButton(vista.barra, text="Consultar", width=100, command=consultar).pack(side="left")
+
+
+def periodo(vista):
+    return convertir_fecha(vista.desde.get().strip()), convertir_fecha(vista.hasta.get().strip())
