@@ -26,7 +26,7 @@ class VistaCuentas(Vista):
         # Etiqueta fija sobre cada control: a diferencia del texto de ayuda, no se borra al escribir.
         for i, (texto, control) in enumerate(zip(etiquetas, controles)):
             fila, columna = 2 * (i // 4), i % 4
-            ctk.CTkLabel(self.barra, text=texto).grid(row=fila, column=columna, sticky="w")
+            ctk.CTkLabel(self.barra, text=texto).grid(row=fila, column=columna, sticky="w", padx=(0, 8))
             control.grid(row=fila + 1, column=columna, padx=(0, 8), pady=(0, 6))
         botones = (("Crear cuenta", self.crear), ("Editar seleccionada", self.editar),
                    ("Guardar cambios", self.guardar), ("Desactivar", self.desactivar))

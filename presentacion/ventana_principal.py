@@ -129,7 +129,7 @@ class VentanaPrincipal(ctk.CTk):
             grilla.grid_columnconfigure(columna, weight=1, uniform="mosaico")
         self.botones = {}
         for i, nombre in enumerate(nombres):
-            mosaico = self._mosaico(grilla, nombre, 180 if columnas == 4 else 400)
+            mosaico = self._mosaico(grilla, nombre, 160 if columnas == 4 else 400)
             mosaico.grid(row=i // columnas, column=i % columnas, sticky="nsew", pady=(0, 14),
                          padx=(0 if i % columnas == 0 else 7,
                                0 if i % columnas == columnas - 1 else 7))

@@ -24,7 +24,7 @@ class InicioSesion(ctk.CTkFrame):
         ctk.CTkLabel(caja, text="Ingresa con tu cuenta de la agencia",
                      text_color=C["texto_suave"]).pack(pady=(0, 22))
         campos = []
-        for texto, show in (("Usuario", None), ("Contraseña", "•")):
+        for texto, show in (("Usuario", None), ("Contraseña", "*")):
             ctk.CTkLabel(caja, text=texto, font=ctk.CTkFont(weight="bold")).pack(
                 anchor="w", pady=(0, 4))
             campo = ctk.CTkEntry(caja, width=340, height=42, show=show,
