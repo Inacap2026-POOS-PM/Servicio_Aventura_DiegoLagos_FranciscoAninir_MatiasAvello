@@ -4,26 +4,27 @@
 
 | # | Fecha | Quién | Para qué se usó la IA | Issues | Commits |
 |---|---|---|---|---|---|
-| 8 | 17/12/2026 | Diego Lagos | Aplicar el diseño negro con naranjo a la ventana gráfica y revisar qué falta del acuerdo de mejoras | #11, #12, #32, #33 | `8e0dbe9`, `98f2d27` |
+| 8 | 17/12/2026 | Diego Lagos | Aplicar el diseño negro con naranjo a la ventana gráfica y completar lo que quedaba del acuerdo de mejoras | #11, #12, #22, #23, #32, #33, #34, #35 | `98f2d27`, `bca613c`, `a61b5bc`, `f323cdf`, `60e34ac`, `185a648`, `978b09b` |
 
 ---
 
 ## Registros
 
-### 8 · 17/12/2026 · Diseño de la ventana y estado del acuerdo de mejoras (parte 4)
+### 8 · 17/12/2026 · Diseño de la ventana y ampliación del acuerdo de mejoras (parte 4)
 
 | | |
 |---|---|
 | **Fecha** | 17/12/2026. |
 | **Quién la usó** | Diego Lagos. |
 | **Herramienta y modelo** | Claude Code, modelo Claude Opus 5.5 (Anthropic). |
-| **Qué se le pidió** | Recuperar la prueba del diseño C (negro con naranjo) hecha en una conversación anterior, aplicarlo a la ventana real porque el diseño azul por defecto no nos gustó, revisar el documento de mejoras acordadas y cerrar las issues terminadas. |
-| **Qué entregó** | `prueba_ventana_c.py` como archivo aparte (`8e0dbe9`). Después, el diseño aplicado a la ventana que abre `main.py` (`98f2d27`): colores en `presentacion/tema.py`, inicio de sesión en tarjeta, inicio con mosaicos por rol y tablas con filas alternadas. Las vistas y formularios no se reprogramaron: toman los colores del tema. Una tabla de lo hecho y lo pendiente del acuerdo de mejoras. |
-| **Qué se cambió o descartó, y por qué** | La IA volvió a mostrar la contraseña con `•`; se corrigió a `*`, como se decidió el 16/12. No se cambió ninguna regla ni servicio. Las mejoras grandes del acuerdo (transporte, estados nuevos, precios históricos) se priorizan después del núcleo obligatorio. |
-| **Cómo se probó** | 85 de 85 pruebas en el equipo de Diego (CachyOS, Python 3.14, Tk 8.6) en 82,9 s. Capturas de la ventana real con datos ficticios en una base temporal. |
-| **Issue o commit** | `8e0dbe9`, `98f2d27` y el commit que agrega este registro. |
+| **Qué se le pidió** | Recuperar la prueba del diseño C (negro con naranjo) hecha en una conversación anterior, aplicarlo a la ventana real porque el diseño azul por defecto no nos gustó, revisar el documento de mejoras acordadas, cerrar las issues terminadas y, como Matías y Francisco no podían, hacer lo que quedaba. |
+| **Qué entregó** | `prueba_ventana_c.py` como archivo aparte (`8e0dbe9`). Después, el diseño aplicado a la ventana que abre `main.py` (`98f2d27`): colores en `presentacion/tema.py`, inicio de sesión en tarjeta, inicio con mosaicos por rol y tablas con filas alternadas. Las vistas y formularios no se reprogramaron: toman los colores del tema. Una tabla de lo hecho y lo pendiente del acuerdo. Después, por bloques con sus pruebas: Clientes, comprobante TXT y Mi perfil (#35), regla de 48 horas (#22), Mis ventas y actividad por vendedor (#23), filtros por destino y precio (#12), estados derivados de las salidas (#34) y la documentación de RF26–RF31, RN09–RN13 y H17–H20. |
+| **Qué se cambió o descartó, y por qué** | La IA volvió a mostrar la contraseña con `•`; se corrigió a `*`, como se decidió el 16/12. No se cambió ninguna regla ni servicio. Al probar, la IA encontró que pasaba el RUT sin guion a los servicios y que el comprobante mostraba la hora UTC como local; se corrigieron. Transporte por salida y guías ampliadas quedan como trabajo futuro: cambian tablas que también están en Supabase. |
+| **Cómo se probó** | Suite completa tras cada bloque en el equipo de Diego (CachyOS, Python 3.14, Tk 8.6): de 85 a 100 pruebas, todas aprobadas (104 s en `185a648`). Capturas de la ventana real con datos ficticios en una base temporal. |
+| **Issue o commit** | `8e0dbe9`, `98f2d27`, `32ba46c`, `bca613c`, `a61b5bc`, `f323cdf`, `60e34ac`, `185a648` y `978b09b`. |
 
 **Validación** (la marca Diego al revisar):
 
 - [ ] Abrí la ventana con `.venv/bin/python main.py` e inicié sesión con los tres roles.
 - [ ] Puedo explicar en la defensa por qué los colores están en un solo archivo (`tema.py`).
+- [ ] Puedo explicar la regla de las 48 horas y por qué el comprobante no muestra el RUT.
