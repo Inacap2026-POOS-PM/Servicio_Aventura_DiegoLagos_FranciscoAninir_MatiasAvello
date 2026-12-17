@@ -608,15 +608,18 @@ classDiagram
         +cargar(consulta, fila) Vista
         +mostrar(filas)
         +seleccion() tuple
+        +avisar(texto)
     }
     class VistaCuentas {
         +crear()
         +editar()
         +guardar()
         +desactivar()
+        +refrescar()
     }
     class VistaCancelaciones {
         +resolver(aprobar)
+        +refrescar()
     }
     class VistaReportes {
         +consultar()
@@ -726,8 +729,8 @@ Las pruebas de `test_guias.py` cubren cifrado, permisos, menú e idempotencia de
 | Persona sin método abstracto | `tipo()` abstracto | Corregido |
 | Falta de polimorfismo | Usuario, Cliente y Guia implementan `tipo()` | Implementado en código y UML |
 | Falta de composición | Reserva–Pago y Cancelacion–Devolucion | Corregido en el modelo de negocio |
-| Alcance | Clases de dominio y servicios de la versión de trabajo | Menús de consola implementados. Interfaz gráfica pendiente |
-| Diferencias UML y código | Clases, atributos, métodos y relaciones actualizados | Revisión estática del 16/12, pendiente de validación cruzada |
+| Alcance | Clases de dominio y servicios de la versión de trabajo | Menús de consola completos por rol. Ventana gráfica parcial (`main.py --ventana`): inicio de sesión, menú por rol y consultas |
+| Diferencias UML y código | Clases, atributos, métodos y relaciones actualizados | Validación cruzada de Francisco del 16/12: cada clase del código y sus métodos públicos están en el diagrama. Solo se omiten los métodos privados |
 | Herencia no implementada | Las tres clases heredan de Persona | Implementada |
 | Regresión | Pruebas de servicios, menú y POO | Ver README |
 | Agenda del guía | Consulta dentro de la transacción de publicación | Implementada |
