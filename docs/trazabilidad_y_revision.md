@@ -2,7 +2,7 @@
 
 **TI3021 · Programación Orientada a Objeto Seguro · ES4** · Issue #10 · Responsable de calidad: Diego Lagos
 
-La matriz relaciona los requisitos con los [diagramas](diagramas/README.md) y la [planificación](planificacion/backlog_y_sprints.md). Las observaciones sobre el informe base del 02/12/2026 se conservan para contrastarlas con el [borrador integrado](../Informe/README.md) y el documento final.
+La matriz relaciona los [diagramas](diagramas/README.md), la [planificación](planificacion/backlog_y_sprints.md) y el [informe técnico único](../Informe/README.md). El código de referencia al 17/12/2026 es [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21).
 
 ## Matriz de trazabilidad
 
@@ -33,7 +33,7 @@ Cada requerimiento se sigue hasta su caso de uso, su proceso BPMN, sus clases, s
 | RF24 | Consultar historial, Consultar reservas y rendimiento | — | `RepositorioReservas.historial()`, `ServicioReportes.por_periodo()` | `reserva`, `pago`, `devolucion` | H10, H12 |
 | RF25 | Todos (interfaz de los tres roles) | — | Consola: `presentacion/consola_acceso.py`. Ventana: `VentanaPrincipal`, `InicioSesion`, `Vista` | — | H13 |
 
-La matriz distingue la cobertura prevista de la implementación. La consola cubre todas las operaciones; la ventana gráfica (`--ventana`) cubre el inicio de sesión, el menú por rol y las consultas. El estado de H01–H16 se detalla en el README.
+La consola proporciona el flujo completo de venta con `python main.py --consola`. La ventana se abre por defecto y cubre parte de RF25. La ventana permite iniciar y cerrar sesión, usar el menú del rol, administrar cuentas, consultar el catálogo, buscar reservas y ver reportes según los permisos. En modo local, administración también puede resolver cancelaciones totales. El alta de clientes, la confirmación de reservas, la gestión de cambios y cancelaciones por el vendedor y la edición del catálogo se realizan en la consola. Los cambios de reservas y las cancelaciones están disponibles solo en modo local. El [estado de las historias](../README.md#estado-del-desarrollo) distingue el alcance de cada modo.
 
 ## Observaciones históricas sobre el informe base del 02/12/2026
 
@@ -70,4 +70,16 @@ RNF08 se aplica en cada base por separado. En modo local, SQLite guarda la venta
 | Revalidación | Cuando faltaron cupos o cambió el precio, la función devolvió `requiere_revision`. [Figuras 12 a 14](evidencias/README.md#revalidación-de-cupos-y-precio) |
 | Instalación local independiente | Una venta redujo la disponibilidad de diez a nueve cupos sin prometer un envío posterior. [Figuras 15 a 18](evidencias/README.md#venta-en-una-instalación-exclusivamente-local) |
 
-La prueba de reintento se hizo en la función remota. Quedan pendientes el reenvío HTTP completo tras perder la respuesta y dos confirmaciones concurrentes por el último cupo en Supabase. Las cuatro pruebas incorporadas el 16/12 quedan pendientes de ejecución. La [ejecución de 70 pruebas](evidencias/README.md#pruebas-automatizadas) corresponde a `c4ab908` y utilizó SQLite temporal y respuestas controladas.
+Se comprobó el reintento en la función remota con el mismo identificador. Quedan dos comprobaciones adicionales en Supabase, el reenvío HTTP completo tras perder una respuesta y la competencia de dos confirmaciones por el último cupo. La prueba de concurrencia local corresponde a SQLite.
+
+## Evidencia de versiones y revisión
+
+| Referencia | Alcance registrado |
+|---|---|
+| `c4ab908` | [70 pruebas automatizadas](evidencias/README.md#pruebas-automatizadas), con SQLite temporal y respuestas HTTP controladas. |
+| `df4f28f` | El equipo registró 74 pruebas aprobadas, incluidas las cuatro incorporadas el 16/12. Diego comprobó la instalación y el acceso desde un clon limpio. La primera reserva cronometrada sigue pendiente en [#27](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/27). |
+| `73778af` | [82 pruebas aprobadas con Tk](../README.md#evidencia-del-16122026). La ejecución sin Tk tuvo 75 aprobadas y 7 omitidas. |
+| `693d113` | Francisco revisó la correspondencia entre clases y UML. El uso de `Persona.tipo()` se encuentra en `presentacion/mensajes.py`, en la función `etiqueta_persona()`. |
+| `5f6dc7a` | Incluye el cambio de arranque de `4b05fd2`. Falta registrar una ejecución que compruebe esta versión. |
+
+Los comentarios de Francisco en [#8](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/8#issuecomment-7785225566), [#14](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/14#issuecomment-7785234045), [#30](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/30#issuecomment-7785240783) y [#31](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/31#issuecomment-7785245440) documentan la revisión del UML, las guías y los menús. El ensayo de defensa de [#29](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/29) sigue pendiente de registro.

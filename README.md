@@ -2,7 +2,7 @@
 
 **TI3021 · Programación Orientada a Objeto Seguro · Evaluación Sumativa 4 · INACAP**
 
-Aplicación desarrollada en Python, con una ventana gráfica que se abre al iniciar y un menú de consola completo (`--consola`), para la agencia **Viajes Aventura**, orientada a la gestión de destinos, paquetes turísticos, clientes, reservas, pagos, cancelaciones y devoluciones.
+Aplicación de escritorio en Python para **Viajes Aventura**. Al iniciar, intenta abrir la ventana gráfica. La consola (`--consola`) permite realizar el flujo completo de ventas y las operaciones disponibles en cada modo de instalación.
 
 Cada paquete combina uno o más destinos y se programa en salidas con fecha, punto de encuentro, guía, precio y cupos disponibles.
 
@@ -52,9 +52,9 @@ El detalle está disponible en [roles y responsabilidades](docs/planificacion/ro
 
 ## Estado del desarrollo
 
-Versión de trabajo del 16/12/2026 basada en [`df4f28f`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/df4f28f). La integración funcional corresponde a [`ad9df6f`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/ad9df6fde676e8b3350433a40fdde6cab6e7eb58) y la ventana gráfica de H13 a `73778af`. La suite completa de **82 pruebas** se ejecutó el 16/12/2026 sin fallos (ver [Evidencia del 16/12/2026](#evidencia-del-16122026)).
+Código de referencia del 17/12/2026 en `main` · [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La integración de servicios se registró en [`ad9df6f`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/ad9df6f), la ventana en [`73778af`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/73778af) y el cambio de arranque en [`4b05fd2`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4b05fd2). La [ejecución de 82 pruebas con Tk](#evidencia-del-16122026) corresponde a `73778af`. Queda por registrar una ejecución después del cambio de arranque.
 
-La revisión anterior incorporó la opción 8 del vendedor para filtrar salidas y distinguió los precios actuales de las entradas del total incluido al publicar. Sus cuatro pruebas, que estaban pendientes, se ejecutaron y aprobaron el 16/12/2026.
+El vendedor puede filtrar salidas por fecha y cupos con la opción 8 de la consola. Las consultas distinguen las tarifas vigentes de los importes fijados al publicar. Las cuatro pruebas de estos cambios figuran en la [tabla de aceptación](#aceptación-por-criterio) con la referencia `df4f28f`.
 
 «Implementada» indica que existe código y una vía para usar la función. La validación del equipo y el cierre de cada issue se registran por separado. En modo local, SQLite confirma la venta. En modo vinculado, la solicitud queda pendiente hasta que Supabase responda.
 
@@ -72,12 +72,12 @@ La revisión anterior incorporó la opción 8 del vendedor para filtrar salidas 
 | H10 | Implementada | Consulta por código o RUT con filtros. |
 | H11 | Implementada en modo local | Correcciones de observaciones y cancelaciones con devolución interna. La gestión remota queda fuera de esta versión. |
 | H12 | Implementada | Reporte con datos de SQLite por fecha de inicio de salida. |
-| H13 | Parcial | Consola por rol completa (#30). La ventana gráfica (`main.py --ventana`) tiene inicio de sesión, menú por rol, cierre de sesión, cuentas, consultas del catálogo, búsqueda de reservas, cancelaciones totales y reportes. Registrar clientes, reservar, cancelar cupos y crear o modificar el catálogo siguen en la consola. |
+| H13 | Parcial | La ventana permite iniciar y cerrar sesión, usar el menú del rol, administrar cuentas, consultar el catálogo, buscar reservas y ver reportes según los permisos. En modo local, administración también puede resolver cancelaciones totales. El alta de clientes, la confirmación de reservas, la gestión de cambios y cancelaciones por el vendedor y la edición del catálogo se realizan en la consola. Los cambios de reservas y las cancelaciones están disponibles solo en modo local. |
 | H14 | Implementada en modo vinculado | Cola cifrada, reintentos y resultado por referencia. Ver [evidencias de reconexión y reintento](docs/evidencias/README.md). |
-| H15 | Parcial | Clon limpio comprobado el 16/12/2026. Faltan la revisión cruzada y el ensayo de la defensa (#29). |
+| H15 | Parcial | Se comprobó la instalación desde un clon limpio. Quedan la reserva cronometrada de #27, la revisión final y el ensayo de #29. |
 | H16 | Implementada | Cambiar fechas conserva el recorrido. Administración y ventas pueden filtrar por fecha y cupos. |
 
-La agencia registra el importe y el medio de pago. No realiza transacciones bancarias. La evidencia del clon limpio (#27) y la defensa (#29) siguen pendientes.
+La aplicación registra el importe y el medio de pago. No efectúa transacciones bancarias. La comprobación del arranque desde un clon limpio (#24) y la medición hasta la primera reserva (#27) son verificaciones diferentes.
 
 ## Tecnologías utilizadas
 
@@ -99,7 +99,7 @@ La agencia registra el importe y el medio de pago. No realiza transacciones banc
 | concurrent.futures y threading | Concurrencia y sincronización |
 | tempfile | Instalaciones aisladas de prueba |
 | Git y GitHub | Control de versiones y trabajo colaborativo |
-| CustomTkinter | Ventana gráfica opcional de H13 (`main.py --ventana`) |
+| CustomTkinter | Interfaz gráfica predeterminada de H13. La consola sigue disponible con `--consola`. |
 
 ## Estructura del proyecto
 
@@ -113,7 +113,7 @@ Servicio_Aventura/
 │   ├── cliente.py    # Ficha de cliente
 │   └── guia.py       # Contacto y disponibilidad (entre otros módulos)
 ├── infraestructura/ # Repositorios, seguridad y conexión externa
-├── presentacion/     # Consola y formularios de usuario
+├── presentacion/     # Ventana gráfica, consola y formularios
 ├── sqlite/           # Esquema, conexión y cola local
 ├── supabase/         # Scripts SQL de la base remota
 │   └── sql/          # Instalación ordenada de PostgreSQL
@@ -275,7 +275,7 @@ En modo local, `BEGIN IMMEDIATE` permite revalidar la disponibilidad dentro de l
 
 - Python 3.11 o posterior (Python 3.13 recomendado para reproducir el entorno utilizado en el desarrollo).
 - SQLite 3.37 o posterior, disponible mediante el módulo `sqlite3` de Python.
-- Tkinter, solo para la ventana gráfica opcional. En Windows viene con el instalador de Python; en Linux se instala con el paquete del sistema (`tk` en Arch o CachyOS, `python3-tk` en Debian o Ubuntu). La consola no lo necesita.
+- Tkinter, necesario para la ventana gráfica. En Windows viene con el instalador de Python; en Linux se instala con el paquete del sistema (`tk` en Arch o CachyOS, `python3-tk` en Debian o Ubuntu). La consola no lo necesita.
 - Git y Visual Studio Code (recomendado).
 - Acceso a internet para descargar el proyecto, instalar dependencias y configurar Supabase.
 - Una cuenta en [Supabase](https://supabase.com/) si se utilizará la sincronización remota.
@@ -469,17 +469,17 @@ El asistente conserva las claves locales y guarda automáticamente la configurac
 .\.venv\Scripts\python.exe main.py
 ```
 
-Seleccionar la opción de inicio de sesión e ingresar las credenciales de la cuenta local creada en el paso 6.
+Una vez configurada la cuenta inicial, `main.py` intenta abrir la ventana. Si faltan los componentes gráficos o el equipo no dispone de pantalla, el programa avisa y continúa en consola. El argumento `--ventana` exige la interfaz gráfica y muestra un aviso si no puede abrirla.
 
-Para usar la ventana gráfica en lugar de la consola:
+La ventana permite iniciar y cerrar sesión, usar el menú del rol, administrar cuentas, consultar el catálogo, buscar reservas y ver reportes según los permisos. En modo local, administración también puede resolver cancelaciones totales.
+
+El alta de clientes, la confirmación de reservas, la gestión de cambios y cancelaciones por el vendedor y la edición del catálogo se realizan en la consola. Los cambios de reservas y las cancelaciones están disponibles solo en modo local. Para seguir las instrucciones numeradas de esta guía, iniciar la consola desde la raíz del proyecto.
 
 ```powershell
-.\.venv\Scripts\python.exe main.py --ventana
+.\.venv\Scripts\python.exe main.py --consola
 ```
 
-La ventana muestra solo las opciones del rol: el superadministrador administra **Cuentas** y el catálogo, el administrador consulta destinos, guías, paquetes y salidas, resuelve cancelaciones totales y consulta reportes, y el vendedor consulta las **Salidas disponibles** y usa **Buscar reserva**. Registrar clientes, reservar, cancelar cupos y crear o modificar el catálogo se hacen por consola. Si falta Tkinter o customtkinter, la aplicación lo avisa y se puede seguir usando la consola.
-
-Para administrar cuentas, el superadministrador dispone de estas opciones.
+Seleccionar **1. Iniciar sesión**. En la consola del superadministrador aparecen las siguientes opciones de cuentas.
 
 1. Listar usuarios.
 2. Crear usuario.
@@ -494,7 +494,7 @@ El vendedor gestiona clientes y reservas. En modo vinculado consulta el estado e
 
 ### 12. Comprobar la sincronización
 
-1. Iniciar sesión como vendedor en una instalación vinculada.
+1. En una instalación vinculada, ejecutar `python main.py --consola` con el entorno virtual activo e iniciar sesión como vendedor.
 2. Seleccionar **4. Estado de solicitudes**.
 3. Comprobar que, después de una comunicación satisfactoria, aparezca el mensaje `Último envío completado.`
 4. Registrar un cliente con datos exclusivamente de prueba.
@@ -520,8 +520,9 @@ Para probar reservas y pagos debe existir una salida publicada, con fecha futura
 |---|---|
 | `main.py --configurar` | Configurar una instalación local y crear la primera cuenta |
 | `main.py --vincular-supabase` | Vincular una instalación configurada al proyecto remoto autorizado |
-| `main.py` | Iniciar la aplicación en la consola |
-| `main.py --ventana` | Iniciar la aplicación en la ventana gráfica |
+| `main.py` | Intentar abrir la ventana y usar la consola si el entorno gráfico no está disponible |
+| `main.py --consola` | Iniciar directamente los menús de consola, incluido el flujo de venta |
+| `main.py --ventana` | Exigir la ventana gráfica y avisar si no puede abrirse |
 | `main.py --help` | Consultar los argumentos disponibles |
 
 Utilizar un argumento de configuración por vez. Si el entorno virtual se activó previamente, se puede cerrar con `deactivate`.
@@ -558,14 +559,14 @@ El script delega en `ServicioCatalogo.registrar_guia()`, que utiliza `Guia.norma
 
 ### Probar una reserva
 
-1. Iniciar la aplicación y crear un vendedor si todavía no existe.
-2. Iniciar sesión como vendedor y registrar un cliente ficticio.
-3. Seleccionar la opción de confirmación de reserva, indicar una salida disponible y la cantidad.
+1. Ejecutar `.\.venv\Scripts\python.exe main.py --consola`. Si todavía no existe un vendedor, crearlo con la cuenta de superadministrador y cerrar la sesión.
+2. Iniciar sesión como vendedor y seleccionar **1. Registrar cliente**. Usar exclusivamente datos ficticios válidos.
+3. Seleccionar **3. Confirmar reserva** y elegir la salida de un cupo de la lista. Solicitar un cupo.
 4. Registrar el importe exacto y un medio permitido, y confirmar.
 5. En modo vinculado, consultar la opción 4 hasta que el resultado sea confirmado o requiera revisión.
-6. Confirmar una reserva en la salida de un cupo; intentar otra y comprobar que se rechace.
+6. Tras la primera confirmación, volver a consultar la oferta. La salida agotada debe desaparecer. El rechazo de una segunda confirmación sobre el mismo cupo se comprueba también en las pruebas automatizadas.
 
-La revisión automatizada previa cubrió la generación repetida de datos de ejemplo y el rechazo de una segunda venta del último cupo. Falta cronometrar una reserva desde una copia nueva del repositorio para validar el criterio de cinco minutos de la issue #27. No utilizar datos personales reales.
+**Medición de la [#27](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/27).** Diego o Francisco debe empezar con un clon nuevo en otra carpeta y cronometrar desde el inicio del clonado hasta recibir el primer código de reserva. Utilizar el modo local, completar los pasos 1 a 6 de instalación, generar los datos de ejemplo y seguir el flujo de consola anterior. La meta es menos de cinco minutos. Anotar en la issue quién hizo la prueba, fecha, equipo, commit, tiempo real, resultado del último cupo y dificultades. El registro de instalación del 16/12 cubre el acceso a la aplicación. La primera venta cronometrada sigue pendiente.
 
 ### Filtrar salidas y comprobar el precio
 
@@ -696,7 +697,7 @@ Las pruebas automatizadas utilizan servicios reales y, cuando corresponde, SQLit
 
 ### Archivos de pruebas
 
-Hay **82 métodos de prueba** en esta versión y la ejecución completa del 16/12/2026 los aprobó todos. Las 7 pruebas de la ventana gráfica se omiten automáticamente en un equipo sin Tkinter o sin pantalla; la prueba de que la capa de presentación no contiene SQL se ejecuta siempre.
+Hay **82 métodos de prueba** en el código de referencia. El 16/12/2026 se registraron 82 aprobados con Tk en `73778af`. Sin Tk o sin pantalla se omiten siete pruebas gráficas. La comprobación de ausencia de SQL en presentación se ejecuta también sin ventana.
 
 | Archivo | Métodos |
 |---|---:|
@@ -735,6 +736,7 @@ Pruebas individuales:
 .\.venv\Scripts\python.exe -m unittest tests.test_idempotencia -v
 .\.venv\Scripts\python.exe -m unittest tests.test_http_401 -v
 .\.venv\Scripts\python.exe -m unittest tests.test_persona -v
+.\.venv\Scripts\python.exe -m unittest tests.test_guias tests.test_acceso tests.test_cifrado -v
 ```
 
 ### Evidencia automatizada del 15/12/2026
@@ -818,7 +820,7 @@ Las filas con `ad9df6f` corresponden a la revisión de la integración. La prueb
 | H14 | Reconexión | La solicitud quedó pendiente sin descontar cupos. Tras la reconexión se registraron una reserva y un pago adicionales. [Figuras 01 a 08](docs/evidencias/README.md) | 15/12/2026 | Evidencia manual |
 | H14 | Revalidación de cupos y precio | Ambos conflictos devolvieron `requiere_revision`. [Figuras 12 a 14](docs/evidencias/README.md#revalidación-de-cupos-y-precio) | 15/12/2026 | Evidencia manual |
 | H14 | Instalación exclusivamente local | Se confirmó una reserva con un pago. La primera salida pasó de diez a nueve cupos y la segunda conservó el suyo. [Figuras 15 a 18](docs/evidencias/README.md#venta-en-una-instalación-exclusivamente-local) | 15/12/2026 | Evidencia manual |
-| H15 | Instalación limpia y secretos | No se incluyó .env real. Clon limpio en Linux siguiendo el README (ver [Evidencia del 16/12/2026](#evidencia-del-16122026)). Falta la evidencia de revisión cruzada (#29). | 16/12/2026 | `df4f28f` |
+| H15 | Instalación limpia y secretos | Se instaló desde un clon limpio, se configuró la cuenta y se inició y cerró sesión en Linux. El archivo `.env` quedó fuera de Git. [Evidencia del 16/12](#evidencia-del-16122026). La prueba cronometrada se registra por separado en #27. | 16/12/2026 | `df4f28f` |
 | H15 | Rendimiento | RNF11 pendiente de medición en el equipo de demostración. El tiempo total de la suite no mide la latencia del sistema. | 15/12/2026 | `ad9df6f` |
 | H16 | Reutilización | La nueva salida revalida guía, fechas y destinos. La anterior y sus ventas se conservan. | 15/12/2026 | `ad9df6f` |
 | H16 | Filtros | Se comprueban fecha y cupos en el servicio del vendedor. El administrador filtra y reutiliza desde consola. | 15/12/2026 | `ad9df6f` |
@@ -843,11 +845,11 @@ Las filas con `ad9df6f` corresponden a la revisión de la integración. La prueb
 
 El uso de inteligencia artificial se documenta de acuerdo con RNF12, indicando qué se solicitó, qué entregó la herramienta, qué decisiones tomó el integrante y cómo se verificaron los resultados.
 
-La [bitácora consolidada de IA](bitacora-ia/bitacora_ia.md) resume las decisiones y las comprobaciones registradas en las siete partes del equipo.
+La [bitácora consolidada de IA](bitacora-ia/bitacora_ia.md) resume las decisiones y las comprobaciones registradas en las ocho partes del equipo.
 
 | Integrante | Registros individuales |
 |---|---|
-| Diego Lagos | [Parte 1](bitacora-ia/bitacora_diego_parte_1.md) · [Parte 2](bitacora-ia/bitacora_diego_parte_2.md) |
+| Diego Lagos | [Parte 1](bitacora-ia/bitacora_diego_parte_1.md) · [Parte 2](bitacora-ia/bitacora_diego_parte_2.md) · [Parte 3](bitacora-ia/bitacora_diego_parte_3.md) |
 | Francisco Aniñir | [Parte 1](bitacora-ia/bitacora_francisco_parte_1.md) · [Parte 2](bitacora-ia/bitacora_francisco_parte_2.md) |
 | Matías Avello | [Parte 1](bitacora-ia/bitacora_matias_parte_1.md) · [Parte 2](bitacora-ia/bitacora_matias_parte_2.md) · [Parte 3](bitacora-ia/bitacora_matias_parte_3.md) |
 

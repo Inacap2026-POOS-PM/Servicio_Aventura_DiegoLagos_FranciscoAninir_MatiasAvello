@@ -30,7 +30,7 @@ El equipo trabaja con un enfoque ágil. Cada integrante tiene roles asignados, p
 
 ## Revisión cruzada
 
-Ningún cambio importante entra a `main` sin que otro integrante lo haya revisado.
+La revisión de cambios importantes se distribuye entre los integrantes. La tabla recoge el reparto previsto al inicio del proyecto.
 
 | Quién revisa | Qué revisa |
 |---|---|
@@ -38,7 +38,19 @@ Ningún cambio importante entra a `main` sin que otro integrante lo haya revisad
 | Matías | Las consultas y repositorios de Francisco |
 | Francisco | La interfaz y las pruebas de Diego |
 
-> La tabla indica el reparto de revisión previsto. Falta confirmar los acuerdos individuales. Para el ensayo de #29, Diego explica el bloqueo, Francisco la disputa del último cupo y Matías la validación y persistencia de destinos. Registrar el ensayo después de realizarlo.
+### Aportes y revisiones documentadas al 17/12/2026
+
+| Trabajo | Implementación o coordinación | Evidencia de revisión |
+|---|---|---|
+| H04 · Destinos | Matías, [`732dd24`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/732dd24) | Nilson verificó los criterios y cerró [#13](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/13). |
+| H05 · Guías y agenda | Matías implementó el registro y listado. Francisco tiene a cargo la agenda y la revisión. | Francisco confirmó la decisión de implementar RF09 y la protección de los datos en [#14](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/14#issuecomment-7785234045) y [#31](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/31#issuecomment-7785245440). |
+| H13 · Menús de catálogo en consola | Matías implementó los menús. Diego coordina las vistas gráficas. | Francisco revisó la selección de salidas, el precio y los permisos en [#30](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/30#issuecomment-7785240783). |
+| UML y clases | Francisco mantiene el diagrama y Matías trabaja en la correspondencia con el código. | Francisco dejó la revisión cruzada en [#8](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/8#issuecomment-7785225566) y en [`693d113`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/693d113). |
+| Seguridad | Diego tiene a cargo [#32](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/32). Matías revisa las pruebas. | Pendiente de dejar constancia de la revisión de Matías. |
+
+### Ensayo de defensa
+
+Según [#29](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/29), cada integrante tiene tres minutos con el archivo abierto. Diego explica el bloqueo tras el tercer fallo, Francisco explica qué ocurre cuando dos ventas compiten por el último cupo y Matías explica la validación y persistencia de un destino. Para cumplir también la revisión de código ajeno, cada uno debe identificar una parte aportada por otro integrante. Al terminar, se registran en la issue las preguntas que faltó responder y cómo se resolvieron.
 
 ## Cómo se trabaja en GitHub
 

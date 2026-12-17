@@ -9,7 +9,7 @@ El backlog parte de los requerimientos del informe base (02/12/2026), actualizad
 1. Cada ítem es una historia: *como [rol] quiero [acción] para [beneficio]*.
 2. Cada historia tiene criterios de aceptación, o sea, cómo se sabe que está terminada.
 3. Cada historia tiene un responsable y un sprint. El responsable responde por la historia, pero cualquiera del equipo puede ayudar.
-4. El estado describe la versión de trabajo del 16/12/2026, basada en `ba09dfb`. La prioridad MoSCoW corresponde al orden de trabajo acordado al planificar. Las pruebas o revisiones pendientes se registran aparte.
+4. La revisión del 17/12/2026 corresponde al código [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La prioridad MoSCoW conserva el orden de trabajo acordado. La evidencia de prueba y el cierre de cada issue se registran por separado.
 
 ## Plan de sprints
 
@@ -27,12 +27,12 @@ Las fechas detalladas y sus dependencias están en la [carta Gantt](carta_gantt.
 |---|---|---|---|
 | #1 | Requerimientos funcionales | Francisco | [RF01–RF25 publicados](../requerimientos/01_requerimientos_funcionales.md) · issue cerrada |
 | #2 | Requerimientos no funcionales | Matías | [RNF01–RNF12 y RN01–RN08](../requerimientos/02_requerimientos_no_funcionales.md) · issue cerrada |
-| #3 | Roles y responsabilidades | Diego | [roles.md](roles.md), en revisión |
-| #4 | Backlog | Diego | Aprobado el 11/12. Faltan registros de seguimiento y cierre |
+| #3 | Roles y responsabilidades | Diego | [Roles y responsabilidades](roles.md) · issue cerrada. Revisiones registradas por tarea. |
+| #4 | Backlog | Diego | Backlog aprobado el 11/12. Los dos sprints tienen resumen de cierre. Faltan los registros completos de seguimiento solicitados por el docente. |
 | #5 | Carta Gantt | Diego | [carta_gantt.md](carta_gantt.md), actualizada al nuevo calendario (09/12), terminada |
 | #6 | Diagrama de casos de uso | Francisco | [Casos de uso](../diagramas/01_casos_de_uso.md) · issue cerrada |
 | #7 | Diagramas BPMN | Matías | [Gestión de paquetes](../diagramas/03_gestion_de_paquetes_bpmn.md) y [reserva y pago](../diagramas/04_reserva_y_pago_bpmn.md) · issue cerrada |
-| #8 | Clases | Francisco y Matías | UML alineado con la versión de trabajo. Falta revisión cruzada |
+| #8 | Clases | Francisco y Matías | Francisco revisó el UML el 16/12, según el commit [`693d113`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/693d113) y el comentario de [#8](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/8#issuecomment-7785225566). Cierre en GitHub pendiente. |
 | #9 | Modelo de datos | Matías | [Modelo relacional](../diagramas/05_modelo_relacional.md) · issue cerrada |
 | #10 | Matriz e informe único | Diego | [Borrador conjunto de #10 y #25](../../Informe/README.md) con la matriz vinculada. Falta revisión final |
 
@@ -54,12 +54,12 @@ El equipo puede comparar cada historia con su implementación y con los criterio
 | H10 | Como vendedor quiero buscar una reserva por RUT o por código y ver el historial para atender consultas de los clientes. | RF22, RF24 | Implementada | 2 | Diego | Debe |
 | H11 | Como vendedor quiero modificar una reserva, cancelar parte de los cupos o pedir la cancelación total, y como administrador quiero resolverla, para atender las solicitudes del cliente y mantener el control de los cupos y las devoluciones. | RF23, RN05 | Implementada en modo local | Cierre | Diego | Debe |
 | H12 | Como administrador quiero ver por período los cupos vendidos, la ocupación, las devoluciones y los ingresos para conocer el rendimiento de la agencia. | RF24 | Implementada · datos del equipo | Cierre | Diego | Debe |
-| H13 | Como usuario quiero una interfaz de escritorio que me muestre solo las opciones de mi rol para realizar mis funciones de forma clara, segura y sin acceder a operaciones no autorizadas. | RF25, RF04, RNF10 | Parcial · consola por rol y ventana gráfica para consultas | 2 y Cierre | Diego | Debe |
+| H13 | Como usuario quiero una interfaz de escritorio que me muestre solo las opciones de mi rol para realizar mis funciones de forma clara, segura y sin acceder a operaciones no autorizadas. | RF25, RF04, RNF10 | Parcial · ventana por rol y operaciones de venta por consola | 2 y Cierre | Diego | Debe |
 | H14 | Como vendedor de una agencia vinculada a Supabase, quiero guardar una solicitud de reserva cuando no haya conexión y consultar su resultado al recuperarla, para atender al cliente sin duplicar pagos ni comprometer cupos antes de la confirmación. | RF20, RF21, RN03, RN04, RN08, RNF08, RNF10 | Implementada en modo vinculado. [Evidencias de la prueba remota](../evidencias/README.md) | Cierre | Matías | Debería |
-| H15 | Como equipo quiero un README con instrucciones de ejecución, pruebas de aceptación y un registro del uso de IA para que la entrega se pueda repetir y defender. | RNF11, RNF12 | Parcial · falta evidencia del equipo | 2 y Cierre | Diego (todos aportan) | Debe · RNF12, Debería · RNF11 |
+| H15 | Como equipo quiero un README con instrucciones de ejecución, pruebas de aceptación y un registro del uso de IA para que la entrega se pueda repetir y defender. | RNF11, RNF12 | Parcial · instalación comprobada. Faltan el tiempo hasta la primera venta, la revisión final y el ensayo. | 2 y Cierre | Diego (todos aportan) | Debe · RNF12, Debería · RNF11 |
 | H16 | Como administrador quiero filtrar paquetes por fecha y cupos, y reutilizar un recorrido anterior para programar otra salida. | RF17, RF18 | Implementada | Cierre | Francisco | Debe · RF18, Debería · RF17 |
 
-**Cobertura de la versión.** Se mantienen H01–H16 y RF01–RF25. El registro de guías, los filtros y la sincronización están programados. El acceso por consola cubre la separación de roles. RF25 está parcial: la ventana gráfica (`--ventana`) cubre el inicio de sesión, el menú por rol y las consultas; registrar ventas y editar el catálogo siguen en la consola. El objetivo de rendimiento RNF11 requiere una medición en el equipo de demostración.
+**Cobertura de la versión.** H13 y RF25 tienen cobertura parcial. La ventana permite iniciar y cerrar sesión, usar el menú del rol, administrar cuentas, consultar el catálogo, buscar reservas y ver reportes según los permisos. En modo local, administración también puede resolver cancelaciones totales. El alta de clientes, la confirmación de reservas, la gestión de cambios y cancelaciones por el vendedor y la edición del catálogo se realizan en la consola. Los cambios de reservas y las cancelaciones están disponibles solo en modo local. El objetivo de rendimiento RNF11 requiere una medición en el equipo de demostración.
 
 **Dependencias.** H01 habilita las cuentas y el catálogo. H08 y H09 dependen de que existan salidas publicadas. H10, H11 y H12 usan las ventas registradas. H14 amplía H09 en equipos vinculados.
 
@@ -81,13 +81,13 @@ Salen de las columnas "Cómo se verificará" del informe y de los requerimientos
 - **H12:** con 2 cupos activos de 10, la ocupación es del 20 %. Ingresos netos = pagos − devoluciones.
 - **H13:** cada rol ve solo sus opciones. Ningún mensaje muestra SQL, rutas ni datos personales. La vista no contiene SQL. Los mensajes comprensibles y el manejo seguro de errores son obligatorios (RNF10).
 - **H14 · Sincronización implementada (#26).** En una instalación vinculada, SQLite guarda la solicitud cifrada. El vendedor consulta la referencia en la opción 4. Sin respuesta definitiva no se acredita una venta, un ingreso ni un descuento de cupos en el equipo. Al recuperar la conexión con la aplicación abierta, se reintenta el mismo código. Si Supabase aprueba la venta se conserva una sola reserva con su pago. Si ya no hay cupos o cambió el precio, se requiere revisión. Ver [prueba de reconexión y reintento](../evidencias/README.md).
-- **H15** · Un integrante distinto del autor debe instalar la aplicación desde un clon limpio. El equipo registrará tiempo, resultado, fecha y commit. La medición de RNF11 está pendiente.
+- **H15** · Conservar el resultado de instalación del 16/12 y registrar la nueva prueba de venta desde un clon limpio con tiempo, resultado, fecha y commit (#27). Medir RNF11 por separado.
 - **H16** · El vendedor y el administrador filtran por fecha y cupos. La opción 8 de ventas se probó el 16/12 con resultado aprobado. Al reutilizar un recorrido conserva la venta original y revalida las fechas, los destinos, el guía y el precio de la nueva salida.
 
 ## Seguimiento de la entrega
 
 - H09 confirma en SQLite sin red en instalaciones locales. En instalaciones vinculadas, H14 requiere la decisión de Supabase. La sincronización de devoluciones queda fuera de la versión.
-- La interfaz de consola permite demostrar las operaciones por rol. La ventana gráfica de #11 y #12 se integró el 16/12 con `main.py --ventana`; registrar ventas y editar el catálogo siguen en la consola.
+- `python main.py` intenta abrir la ventana por defecto. Para el flujo completo de venta se usa `python main.py --consola`. La opción `--ventana` permite exigir la interfaz gráfica. Los comandos suponen el entorno virtual activo.
 - Los días 16 y 17/12 están destinados a integración y ensayo. La defensa y la entrega se planificaron para el 18/12.
 
 ## Reuniones de seguimiento
@@ -112,14 +112,14 @@ Las referencias a historias, pruebas y fechas de la planificación permiten segu
 
 ### Revisiones solicitadas por el docente
 
-Las fechas de las revisiones de clase son distintas de las reuniones internas de los sábados. Se conserva la solicitud de las issues #4 y #33 sin trasladar la asistencia de un día a otro.
+El equipo conserva las reuniones de los sábados por separado. Los siguientes hitos se documentan con los comentarios y cambios registrados en GitHub. La asistencia, los bloqueos y los acuerdos de cada sesión requieren confirmación de quienes participaron. Si una sesión no se realizó, se debe dejar constancia de ello.
 
-| Fecha | Evidencia disponible | Por completar |
-|---|---|---|
-| 04/12 · C16 | Revisión prevista del diseño y la planificación. Hay observaciones en las issues teóricas. | Identificar participantes, avances, bloqueos y acuerdos de esa jornada. |
-| 11/12 · C17 | El docente aprobó el backlog y pidió registrar el seguimiento. | Completar los datos de la reunión si se realizó. |
-| 14/12 · Revisión docente | En #33 se solicitó priorizar búsqueda, cancelaciones y menú por rol. | Confirmar si hubo una reunión adicional y registrar las decisiones reales. |
-| 16/12 · Integración prevista | Sesión programada según la carta Gantt. | Registrar lo ocurrido después de realizarla. |
+| Fecha | Participantes de la sesión | Avance documentado | Bloqueos y pendientes documentados | Acuerdos por confirmar |
+|---|---|---|---|---|
+| 04/12 · C16 | Por confirmar | Revisión del modelado, requisitos y planificación en las issues #1–#10. | Faltaban las tablas de requisitos, ajustes de UML, BPMN y fechas. | Confirmar responsables y acuerdos de la sesión. |
+| 11/12 · C17 | Por confirmar | Nilson aprobó el backlog y revisó el avance de requisitos y diagramas. | Faltaban ajustes en las clases y pruebas de aceptación. | Confirmar los acuerdos sobre el orden de implementación y las pruebas. |
+| 14/12 · Revisión docente | Por confirmar | Se cerraron #13, #15–#18 y #20. El docente solicitó priorizar búsqueda, cancelación y menú por rol en [#33](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/33). | Quedaba por acordar el alcance de la entrega. | Confirmar si se reunió el equipo y qué decisiones adoptó. |
+| 16/12 · Integración | Por confirmar | Se documentaron la ventana y las pruebas. Francisco registró revisiones de #8, #14, #30 y #31. | Quedan la venta cronometrada y el ensayo. | Confirmar participantes, bloqueos reales y acuerdos de integración. |
 
 ### Cierre de los sprints
 
@@ -134,7 +134,7 @@ Se compara la base anterior `3881279` con el código publicado en `ad9df6f` el 1
 | Historia | Antes de la integración · `3881279` | Integración publicada · `ad9df6f` |
 |---|---|---|
 | H04 | Destinos operativos, #13 cerrada | Catálogo por rol y permisos comprobados |
-| H05 | Control de agenda sin el menú de alta y listado | Registro y consulta de guías por administrador o superadministrador. Falta revisión de Francisco |
+| H05 | Control de agenda sin el menú de alta y listado | Registro y consulta de guías por administrador o superadministrador. La revisión estaba pendiente al 15/12 y se registró el 16/12. |
 | H06 | Creación de paquetes y salidas en el servicio | Menú para crear, listar, modificar, retirar, eliminar y programar |
 | H07 | Cálculo de precio en CLP probado | Entradas y gastos de $15.000 con margen de 25 % dan $20.000 |
 | H08 | Servicio de salidas vigentes | El vendedor consulta la oferta antes de elegir el ID |
@@ -143,6 +143,8 @@ Se compara la base anterior `3881279` con el código publicado en `ad9df6f` el 1
 El [README](../../README.md#estado-del-desarrollo) registra la cobertura de H01–H16. La [issue #26](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/26) distingue la venta local de la solicitud pendiente en modo vinculado. Las [evidencias de H14](../evidencias/README.md) documentan la reconexión, el reintento en la función remota y la revisión por cupos o precio. La prioridad «Debería» se mantiene en la planificación.
 
 
-### Revisión del 16/12/2026
+### Seguimiento actualizado al 17/12/2026
 
-RF17 queda disponible para el vendedor y para administración. En H07 y H08 se diferencia el total publicado de las tarifas actuales. Con la ventana gráfica hay 82 pruebas y la ejecución completa del 16/12 las aprobó todas (ver el [README](../../README.md#evidencia-del-16122026)). La [bitácora consolidada](../../bitacora-ia/bitacora_ia.md) reúne siete partes. La instalación desde un clon limpio se comprobó el 16/12. La revisión cruzada sigue pendiente (#29).
+H04 quedó a cargo de Matías, como consta en [`732dd24`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/732dd24). En H05, Matías implementó el registro y listado de guías. Francisco revisó esa parte y documentó la agenda en [#14](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/14#issuecomment-7785234045) y [#31](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/31#issuecomment-7785245440). En H13, Diego coordina la ventana y Matías implementó los menús de catálogo por consola que Francisco revisó en [#30](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/30#issuecomment-7785240783).
+
+RF17 está disponible para ventas y administración. En H07 y H08 se diferencia el total publicado de las tarifas actuales. La [bitácora consolidada](../../bitacora-ia/bitacora_ia.md) reúne ocho registros. La [evidencia del 16/12](../../README.md#evidencia-del-16122026) recoge la instalación en `df4f28f` y las 82 pruebas aprobadas con Tk en `73778af`. Siguen pendientes el tiempo de la primera reserva (#27), el ensayo grupal (#29) y la comprobación posterior al cambio de arranque.

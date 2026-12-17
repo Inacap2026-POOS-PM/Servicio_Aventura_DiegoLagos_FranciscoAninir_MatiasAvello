@@ -1,7 +1,6 @@
-
 # 02 · Diagrama de clases
 
-Versión de trabajo del 16/12/2026. La base publicada en `ba09dfb` se amplía con el total de entradas de la salida en `SalidaCatalogo`. Las pruebas se detallan en el [README](../../README.md#pruebas-del-sistema).
+Código de referencia del 17/12/2026 · [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). Francisco registró la revisión del diagrama el 16/12 en [`693d113`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/693d113). Las pruebas se detallan en el [README](../../README.md#pruebas-del-sistema).
 
 El diagrama distingue el **dominio**, los **servicios e infraestructura** y la **jerarquía de excepciones**. Representa las clases relevantes y sus relaciones, diferenciando el código implementado del diseño pendiente.
 
@@ -587,7 +586,9 @@ Las excepciones específicas separan errores de validación, autorización, disp
 
 ### Capa de presentación: ventana gráfica (H13)
 
-La ventana es opcional (`python main.py --ventana`) y reemplaza a la consola solo en las consultas. Igual que la consola, cada vista llama a un servicio y no contiene SQL; el servicio vuelve a revisar el permiso aunque la vista se abra sin estar en el menú del rol.
+En `aplicacion/arranque.py`, `cargar_ventana()` comprueba si la interfaz gráfica está disponible. `python main.py` intenta abrirla y recurre a la consola si faltan componentes gráficos o una pantalla. `--consola` inicia directamente la consola y `--ventana` exige la ventana. La configuración inicial y la vinculación con Supabase siguen en consola.
+
+La ventana permite iniciar y cerrar sesión, usar el menú del rol, administrar cuentas, consultar el catálogo, buscar reservas y ver reportes según los permisos. En modo local, administración también puede resolver cancelaciones totales. El alta de clientes, la confirmación de reservas, la gestión de cambios y cancelaciones por el vendedor y la edición del catálogo se realizan en la consola. Los cambios de reservas y las cancelaciones están disponibles solo en modo local. Cada vista invoca los servicios de aplicación, que comprueban permisos aunque se intente acceder a una operación fuera del menú del rol.
 
 ```mermaid
 classDiagram
@@ -729,10 +730,10 @@ Las pruebas de `test_guias.py` cubren cifrado, permisos, menú e idempotencia de
 | Persona sin método abstracto | `tipo()` abstracto | Corregido |
 | Falta de polimorfismo | Usuario, Cliente y Guia implementan `tipo()` | Implementado en código y UML |
 | Falta de composición | Reserva–Pago y Cancelacion–Devolucion | Corregido en el modelo de negocio |
-| Alcance | Clases de dominio y servicios de la versión de trabajo | Menús de consola completos por rol. Ventana gráfica parcial (`main.py --ventana`): inicio de sesión, menú por rol y consultas |
-| Diferencias UML y código | Clases, atributos, métodos y relaciones actualizados | Validación cruzada de Francisco del 16/12: cada clase del código y sus métodos públicos están en el diagrama. Solo se omiten los métodos privados |
+| Alcance | Dominio, servicios, infraestructura y presentación | Ventana predeterminada con cobertura parcial de RF25. Venta completa en `--consola`. |
+| Diferencias UML y código | Clases, atributos, métodos y relaciones actualizados | Francisco registró la revisión del 16/12 en [#8](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/8#issuecomment-7785225566). Las propiedades calculadas, como `total_clp`, se representan como atributos. |
 | Herencia no implementada | Las tres clases heredan de Persona | Implementada |
 | Regresión | Pruebas de servicios, menú y POO | Ver README |
 | Agenda del guía | Consulta dentro de la transacción de publicación | Implementada |
 
-Mantener el diagrama actualizado al integrar nuevas funcionalidades. Las clases pendientes no se presentan como terminadas. Referencia de notación: [diagramas de clases Mermaid](https://mermaid.js.org/syntax/classDiagram.html).
+El diagrama debe revisarse cuando cambien las clases o sus responsabilidades. [Referencia de notación de Mermaid](https://mermaid.js.org/syntax/classDiagram.html).

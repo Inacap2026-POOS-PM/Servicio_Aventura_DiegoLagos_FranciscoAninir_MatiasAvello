@@ -9,7 +9,7 @@
 | Matías Avello | `K1ngScode` | Responsable de seguridad · Responsable de datos |
 | Francisco Aniñir | `franciscosan75223-sys` | Responsable de datos · Responsable de calidad |
 
-> Este es el único documento del proyecto: reúne el documento teórico (#10) y el informe técnico (#25), como pidió la revisión docente del 11/12. Cada sección resume lo esencial y enlaza su capítulo detallado en `docs/`. Las tablas de requerimientos y del backlog se copian de esos capítulos para que coincidan.
+> Este informe reúne el documento teórico (#10) y el informe técnico grupal (#25). La revisión del 17/12/2026 corresponde al código [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). Las secciones enlazan a los requerimientos, los diagramas, la planificación y las evidencias del repositorio.
 
 ## Índice
 
@@ -66,7 +66,7 @@ Los criterios de aceptación, el origen y el problema que resuelve cada requerim
 | RF22 | El sistema debe permitir buscar una reserva por RUT del cliente o por código de reserva. | Debe | H10 | Implementado |
 | RF23 | En modo local el vendedor puede corregir observaciones, cancelar parte de los cupos a petición del cliente o solicitar la cancelación total. El administrador resuelve la total. Al aprobar, se liberan los cupos correspondientes y se registra la devolución al medio original. | Debe | H11 | Implementado en SQLite · se corrigen observaciones |
 | RF24 | El historial muestra fecha de compra, salida, vendedor y cupos comprados, devueltos y vigentes. Permite filtrar por vendedor o paquete. El administrador consulta por período cupos vendidos, ocupación, devoluciones, ingresos y resultado de las salidas. | Debe | H10, H12 | Implementado · registros locales |
-| RF25 | El requisito de alcance es una interfaz gráfica de escritorio en Python para los tres roles. El programa tiene consola por rol y una ventana gráfica opcional. | Debe | H13 | Parcial · la ventana muestra solo las opciones del rol y cubre las consultas; registrar ventas y editar el catálogo siguen en la consola |
+| RF25 | El sistema debe ofrecer una interfaz gráfica de escritorio en Python que muestre a cada usuario las operaciones autorizadas para su rol. | Debe | H13 | Parcial · acceso, menú, cuentas, consultas, reportes y resolución local de cancelaciones totales. El alta de clientes, la venta y la edición del catálogo requieren consola. |
 
 ### 2.2 Requerimientos no funcionales (12)
 
@@ -143,9 +143,9 @@ Cada historia tiene el formato «como [rol] quiero [acción] para [beneficio]»,
 | H10 | Como vendedor quiero buscar una reserva por RUT o por código y ver el historial para atender consultas de los clientes. | RF22, RF24 | Implementada | 2 | Diego | Debe |
 | H11 | Como vendedor quiero modificar una reserva, cancelar parte de los cupos o pedir la cancelación total, y como administrador quiero resolverla, para atender las solicitudes del cliente y mantener el control de los cupos y las devoluciones. | RF23, RN05 | Implementada en modo local | Cierre | Diego | Debe |
 | H12 | Como administrador quiero ver por período los cupos vendidos, la ocupación, las devoluciones y los ingresos para conocer el rendimiento de la agencia. | RF24 | Implementada · datos del equipo | Cierre | Diego | Debe |
-| H13 | Como usuario quiero una interfaz de escritorio que me muestre solo las opciones de mi rol para realizar mis funciones de forma clara, segura y sin acceder a operaciones no autorizadas. | RF25, RF04, RNF10 | Parcial · consola por rol y ventana gráfica para consultas | 2 y Cierre | Diego | Debe |
+| H13 | Como usuario quiero una interfaz de escritorio que me muestre solo las opciones de mi rol para realizar mis funciones de forma clara, segura y sin acceder a operaciones no autorizadas. | RF25, RF04, RNF10 | Parcial · ventana por rol y operaciones de venta por consola | 2 y Cierre | Diego | Debe |
 | H14 | Como vendedor de una agencia vinculada a Supabase, quiero guardar una solicitud de reserva cuando no haya conexión y consultar su resultado al recuperarla, para atender al cliente sin duplicar pagos ni comprometer cupos antes de la confirmación. | RF20, RF21, RN03, RN04, RN08, RNF08, RNF10 | Implementada en modo vinculado. [Evidencias de la prueba remota](../docs/evidencias/README.md) | Cierre | Matías | Debería |
-| H15 | Como equipo quiero un README con instrucciones de ejecución, pruebas de aceptación y un registro del uso de IA para que la entrega se pueda repetir y defender. | RNF11, RNF12 | Parcial · falta evidencia del equipo | 2 y Cierre | Diego (todos aportan) | Debe · RNF12, Debería · RNF11 |
+| H15 | Como equipo quiero un README con instrucciones de ejecución, pruebas de aceptación y un registro del uso de IA para que la entrega se pueda repetir y defender. | RNF11, RNF12 | Parcial · instalación comprobada. Faltan el tiempo hasta la primera venta, la revisión final y el ensayo. | 2 y Cierre | Diego (todos aportan) | Debe · RNF12, Debería · RNF11 |
 | H16 | Como administrador quiero filtrar paquetes por fecha y cupos, y reutilizar un recorrido anterior para programar otra salida. | RF17, RF18 | Implementada | Cierre | Francisco | Debe · RF18, Debería · RF17 |
 
 ### 4.3 Sprints y carta Gantt
@@ -156,7 +156,7 @@ Cada historia tiene el formato «como [rol] quiero [acción] para [beneficio]»,
 | Sprint 2 | 04/12 al 10/12 | Núcleo: base SQLite, cuentas, inicio de sesión con hash y bloqueo, registro de clientes |
 | Cierre | 11/12 al 18/12 | Catálogo, ventas, postventa, reportes, interfaz por rol, pruebas, informe y defensa |
 
-La [carta Gantt](../docs/planificacion/carta_gantt.md) muestra estas fechas por tarea. El cierre de cada sprint y las reuniones de seguimiento (fecha, asistentes, avances, bloqueos y acuerdos) están en [backlog_y_sprints.md](../docs/planificacion/backlog_y_sprints.md#reuniones-de-seguimiento). El avance de cada tarea se siguió en las [issues de GitHub](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues), con la revisión del docente en sus comentarios.
+La [carta Gantt](../docs/planificacion/carta_gantt.md) recoge las fechas previstas y el avance. El [backlog](../docs/planificacion/backlog_y_sprints.md#reuniones-de-seguimiento) conserva el cierre de los dos sprints y los resúmenes de tres reuniones internas. Las revisiones de clase del 04, 11, 14 y 16 de diciembre tienen evidencia en GitHub. Queda confirmar la asistencia y los acuerdos efectivos de cada jornada. Los [roles](../docs/planificacion/roles.md) distinguen quién implementó cada parte y quién la revisó.
 
 ## 5. Justificación técnica
 
@@ -171,7 +171,7 @@ La [carta Gantt](../docs/planificacion/carta_gantt.md) muestra estas fechas por 
 | Fernet (`cryptography`) para los datos personales e índice HMAC-SHA256 para buscar | El RUT, el nombre, el teléfono y el correo se guardan cifrados. Para buscar un RUT se compara su índice HMAC, nunca el texto plano. |
 | Consultas parametrizadas y validación en el dominio | Un nombre como `x'); DROP TABLE destino;--` se guarda como dato y no altera la base. RUT con dígito verificador, teléfono chileno y correo se validan antes de guardar. |
 | Mensajes de error centralizados (RNF10) | El usuario ve el texto de `ErrorAgencia`, nunca SQL, rutas ni trazas. Los fallos técnicos quedan en un registro local. |
-| Consola completa y ventana gráfica opcional (CustomTkinter) | La consola cubre todas las operaciones y funciona en cualquier equipo. La ventana (`--ventana`) usa los mismos servicios y muestra solo las opciones del rol. |
+| Ventana de escritorio y consola | Al iniciar, la aplicación intenta abrir CustomTkinter y, si el entorno gráfico no está disponible, utiliza la consola. Ambas interfaces reutilizan los servicios y la autorización por rol. La venta completa se realiza con `--consola`. |
 | Librerías de PyPI con versiones acotadas | `bcrypt`, `cryptography`, `python-dotenv`, `httpx` y `customtkinter`, declaradas en `requirements.txt`. Los secretos se guardan en `.env`, que no entra al repositorio. |
 | Pruebas con `unittest`, SQLite temporal y reloj inyectado | Cada prueba usa una base nueva y nunca la del equipo. El reloj inyectado permite probar el bloqueo de 5 minutos sin esperar. |
 
@@ -194,8 +194,9 @@ La [carta Gantt](../docs/planificacion/carta_gantt.md) muestra estas fechas por 
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe main.py --configurar   # crea la cuenta inicial (superadministrador)
-.\.venv\Scripts\python.exe main.py                # consola
-.\.venv\Scripts\python.exe main.py --ventana      # ventana gráfica
+.\.venv\Scripts\python.exe main.py                # ventana predeterminada con alternativa de consola
+.\.venv\Scripts\python.exe main.py --consola      # menús para registrar clientes y ventas
+.\.venv\Scripts\python.exe main.py --ventana      # exige la interfaz gráfica
 ```
 
 Los pasos completos, la configuración de Supabase y la solución de problemas están en el [README](../README.md#cómo-ejecutar).
@@ -204,11 +205,13 @@ Los pasos completos, la configuración de Supabase y la solución de problemas e
 
 - **Autenticación:** `ServicioAcceso.iniciar_sesion()` verifica el hash bcrypt, cuenta los fallos y bloquea la cuenta 5 minutos al tercero. La sesión vence tras 15 minutos de inactividad y cada operación protegida la vuelve a exigir.
 - **Persistencia:** SQLite guarda cuentas, clientes, destinos, guías, paquetes, salidas, reservas, pagos, cancelaciones y devoluciones ([modelo relacional](../docs/diagramas/05_modelo_relacional.md)).
-- **CRUD operativo:** cuentas (crear, modificar, desactivar, listar), destinos (registrar, modificar, retirar, eliminar si no se usa, listar), guías, paquetes y salidas, clientes, reservas con pago, cancelaciones con devolución y reportes por período.
+- **Operaciones por rol.** El superadministrador gestiona cuentas. Administración mantiene el catálogo, registra y lista guías, programa salidas y consulta reportes. Ventas registra clientes, confirma pagos completos y consulta reservas. En modo local también gestiona cambios y cancelaciones de cupos.
 
 ### 6.4 Pruebas y evidencias
 
-La ejecución completa del 16/12/2026 aprobó las 82 pruebas. Entre ellas: bloqueo al tercer intento, hashes distintos para la misma contraseña, RUT cifrado y encontrado con o sin puntos, texto con comillas guardado como dato, un solo cupo vendido ante dos confirmaciones simultáneas, reversión completa ante un fallo, precio de $20.000 por persona con entradas de $12.000, gastos de $3.000 y margen del 25 %, y menú distinto por rol en la ventana. El resultado de cada criterio, con fecha y commit, está en la [tabla de aceptación](../README.md#aceptación-por-criterio) del README, y las capturas en [docs/evidencias](../docs/evidencias/README.md).
+El 16/12/2026 se registraron 82 pruebas aprobadas con Tk en `73778af`. Se comprobaron bloqueo al tercer intento, hashes distintos para la misma contraseña, RUT cifrado y encontrado con o sin puntos, texto con comillas guardado como dato, un solo cupo vendido ante dos confirmaciones simultáneas, reversión completa ante un fallo, precio de $20.000 por persona con entradas de $12.000, gastos de $3.000 y margen del 25 %, y menú distinto por rol en la ventana. El resultado de cada criterio, con fecha y commit, está en la [tabla de aceptación](../README.md#aceptación-por-criterio) del README, y las capturas en [docs/evidencias](../docs/evidencias/README.md).
+
+La instalación desde un clon limpio se documentó para `df4f28f`. Queda por medir la primera reserva desde un clon nuevo (#27) y verificar el arranque después de `4b05fd2`. La ejecución anterior acredita la versión indicada en su registro.
 
 **Ventana gráfica por rol:**
 
@@ -224,16 +227,16 @@ Cada integrante registró en [bitacora-ia/](../bitacora-ia/) para qué usó la I
 
 ## 8. Alcance y trabajo futuro
 
-Lo que quedó fuera de esta versión, o solo parcial, con su motivo:
+La tabla separa las funciones disponibles de las validaciones y tareas de cierre pendientes.
 
 | Tema | Estado | Motivo |
 |---|---|---|
-| Ventana gráfica (RF25, H13) | Parcial | Cubre el inicio de sesión, el menú por rol y las consultas. Registrar clientes y ventas, cancelar cupos y editar el catálogo se hacen por consola, que está completa. Se priorizó el núcleo «Debe», como pidió la revisión del 14/12 (#33). |
+| Ventana gráfica (RF25, H13) | Parcial | La ventana permite iniciar y cerrar sesión, usar el menú del rol, administrar cuentas, consultar el catálogo, buscar reservas y ver reportes según los permisos. En modo local, administración también puede resolver cancelaciones totales. El alta de clientes, la confirmación de reservas, la gestión de cambios y cancelaciones por el vendedor y la edición del catálogo se realizan en la consola. Los cambios de reservas y las cancelaciones están disponibles solo en modo local. |
 | Cancelaciones en una instalación vinculada a Supabase (H11) | Fuera | En modo vinculado se rechazan para que SQLite y Supabase no queden distintos. Funcionan en modo local. |
-| Sincronización (H14) | Parcial | Falta probar el reenvío HTTP completo tras perder una respuesta y dos confirmaciones simultáneas del último cupo en Supabase. |
+| Sincronización (H14) | Implementada en modo vinculado · Debería | Se documentaron la reconexión, la revalidación de cupos y precio y el reintento de la función remota. Quedan dos comprobaciones adicionales en Supabase, la pérdida de la respuesta HTTP y dos confirmaciones simultáneas por el último cupo. |
 | Rendimiento (RNF11) | Sin medir | Falta medirlo en el equipo de la demostración. |
 | Indicador de movilización (RF19) | Opcional | Se mantiene opcional hasta que el docente precise su significado. |
-| Revisión cruzada y ensayo (#29) | En curso | Antes de la defensa del 18/12. |
+| Revisión cruzada y ensayo (#29) | Parcial | Francisco revisó las guías, los menús y el UML. Queda registrar el ensayo individual de los tres integrantes y las preguntas del equipo. |
 
 ## 9. Anexos
 
