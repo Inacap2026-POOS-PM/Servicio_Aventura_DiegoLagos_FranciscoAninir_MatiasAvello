@@ -701,7 +701,7 @@ Las pruebas automatizadas utilizan servicios reales y, cuando corresponde, SQLit
 
 ### Archivos de pruebas
 
-La versión actual contiene **85 métodos de prueba**. Nueve requieren Tk, CustomTkinter y una pantalla. Los resultados de `73778af` corresponden a las 82 pruebas de aquel commit. La nueva ejecución está pendiente. Entre los cambios están la prueba de retiro de destinos, dos pruebas de controladores gráficos y la validación de la segunda entrada de contraseña.
+La versión actual contiene **85 métodos de prueba**. Nueve requieren Tk, CustomTkinter y una pantalla. Los resultados de `73778af` corresponden a las 82 pruebas de aquel commit; las 85 actuales se ejecutaron el 17/12/2026 (ver evidencia de esa fecha). Entre los cambios están la prueba de retiro de destinos, dos pruebas de controladores gráficos y la validación de la segunda entrada de contraseña.
 
 | Archivo | Métodos |
 |---|---:|
@@ -766,6 +766,13 @@ El commit `c4ab908` superó las 70 pruebas en una copia limpia con entorno virtu
 | Clon limpio desde GitHub | En el equipo de Diego (Linux), con apoyo de IA registrado en la [bitácora](bitacora-ia/bitacora_diego_parte_3.md), se clonó `main`, se creó el entorno virtual, se instaló `requirements.txt` sin conflictos (`pip check`), se compiló, se configuró la cuenta inicial con `--configurar`, se inició y cerró sesión en la consola y se ejecutó la suite: 74 de 74 en 63,8 s. `git status` quedó vacío: `.env`, la base y los registros no entran al repositorio | 16/12/2026 | `df4f28f` |
 | `--ventana` sin Tkinter | Aviso «La ventana necesita Tkinter y customtkinter…», sin traza, código de salida 1 | 16/12/2026 | `73778af` |
 | `--ventana` con Tkinter | La ventana abre desde `main.py` y espera el inicio de sesión. [Figuras 22 a 25](docs/evidencias/README.md#issues-11-y-12--ventana-gráfica-por-rol-h13) | 16/12/2026 | `73778af` |
+
+### Evidencia del 17/12/2026
+
+| Criterio | Resultado observado | Fecha | Commit de referencia |
+|---|---|---|---|
+| Suite completa con Tkinter | 85 de 85 pruebas aprobadas en 82,9 s (Python 3.14 con Tk 8.6, CachyOS, equipo de Diego) | 17/12/2026 | `98f2d27` |
+| Ventana con el diseño negro con naranjo | Inicio de sesión, inicio por rol, secciones y formularios revisados en capturas de la ventana real con datos ficticios en una base temporal | 17/12/2026 | `98f2d27` |
 
 Las [evidencias de H14](docs/evidencias/README.md) documentan la desconexión, la reconexión y el reintento de la función remota. Quedan por comprobar el reenvío HTTP completo tras perder una respuesta y la competencia por el último cupo en Supabase. La demostración de la clase abstracta y el ensayo de defensa corresponden al equipo.
 
@@ -862,7 +869,7 @@ La [bitácora consolidada de IA](bitacora-ia/bitacora_ia.md) resume las decision
 
 | Integrante | Registros individuales |
 |---|---|
-| Diego Lagos | [Parte 1](bitacora-ia/bitacora_diego_parte_1.md) · [Parte 2](bitacora-ia/bitacora_diego_parte_2.md) · [Parte 3](bitacora-ia/bitacora_diego_parte_3.md) |
+| Diego Lagos | [Parte 1](bitacora-ia/bitacora_diego_parte_1.md) · [Parte 2](bitacora-ia/bitacora_diego_parte_2.md) · [Parte 3](bitacora-ia/bitacora_diego_parte_3.md) · [Parte 4](bitacora-ia/bitacora_diego_parte_4.md) |
 | Francisco Aniñir | [Parte 1](bitacora-ia/bitacora_francisco_parte_1.md) · [Parte 2](bitacora-ia/bitacora_francisco_parte_2.md) |
 | Matías Avello | [Parte 1](bitacora-ia/bitacora_matias_parte_1.md) · [Parte 2](bitacora-ia/bitacora_matias_parte_2.md) · [Parte 3](bitacora-ia/bitacora_matias_parte_3.md) |
 
