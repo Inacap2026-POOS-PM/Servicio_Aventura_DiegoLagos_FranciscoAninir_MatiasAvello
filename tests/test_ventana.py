@@ -82,9 +82,9 @@ class TestVentana(BaseAgencia):
 
     def test_menu_segun_rol(self):
         from presentacion.ventana_principal import CATALOGO
-        esperado = {"vendedor": ["Salidas disponibles", "Buscar reserva"],
-                    "administrador": list(CATALOGO),
-                    "inicial": ["Cuentas", *CATALOGO]}
+        esperado = {"vendedor": ["Salidas disponibles", "Buscar reserva", "Clientes", "Mi perfil"],
+                    "administrador": [*CATALOGO, "Mi perfil"],
+                    "inicial": ["Cuentas", *CATALOGO, "Mi perfil"]}
         for nombre, secciones in esperado.items():
             with self.subTest(nombre=nombre):
                 self.assertIsNone(self.ingresar(nombre, self.clave))
@@ -201,3 +201,29 @@ class TestVentana(BaseAgencia):
                 "ubicacion": "Lota", "entrada": "3000", "estado": "Disponible"}, vista)
         self.assertTrue(any(d.nombre == "Parque del Sur" and d.entrada_clp == 3000
                             for d in self.catalogo.listar_destinos()))
+
+    def test_vendedor_clientes_comprobante_y_perfil(self):
+        from presentacion import vista_agente
+        self.ingresar("vendedor", self.clave)
+        clientes = self.ventana.abrir("Clientes")
+        clientes.valor.insert(0, "12.345.678-5")
+        clientes.buscar()
+        self.assertEqual(len(clientes.tabla.get_children()), 1)
+        self.assertIn("Ana Prueba", clientes.aviso.cget("text"))
+        with patch.object(vista_agente, "formulario") as dialogo:
+            clientes._contacto()
+        guardar = dialogo.call_args.args[3]
+        self.assertIn("+56911112222", guardar({"telefono": "+56911112222", "correo": "ana@otro.cl"}, None))
+        busqueda = self.ventana.abrir("Buscar reserva")
+        busqueda.valor.insert(0, self.codigo)
+        busqueda.buscar()
+        busqueda.tabla.selection_set(busqueda.tabla.get_children()[0])
+        with patch.object(vista_agente, "ver_texto") as visor:
+            busqueda._comprobante()
+        self.assertIn(self.codigo, visor.call_args.args[2])
+        perfil = self.ventana.abrir("Mi perfil")
+        self.assertIn("Usuario: vendedor", perfil.datos.cget("text"))
+        for nombre, valor in zip(perfil.campos, ("incorrecta1", "b2" + self.clave, "b2" + self.clave)):
+            perfil.campos[nombre].insert(0, valor)
+        perfil.guardar()
+        self.assertEqual(perfil.aviso.cget("text"), "La contraseña actual no es correcta.")

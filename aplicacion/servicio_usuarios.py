@@ -94,3 +94,26 @@ class ServicioUsuarios:
                                 self.seguridad.descifrar(fila["telefono_cif"]),
                                 self.seguridad.descifrar(fila["correo_cif"]))
             return datos, Rol(fila["rol"])
+
+    def mi_perfil(self):
+        """Datos de la propia cuenta (RF30). Cualquier rol activo los ve; nunca los de otra cuenta."""
+        with self.base.transaccion(escritura=False) as con:
+            usuario = self.acceso.exigir_sesion(con)
+            fila = self.repo.por_id(con, usuario.id_usuario)
+            descifrar = self.seguridad.descifrar
+            datos = DatosCuenta(fila["nombre_usuario"], descifrar(fila["nombre_cif"]),
+                                descifrar(fila["telefono_cif"]), descifrar(fila["correo_cif"]))
+            return datos, usuario.rol
+
+    def cambiar_clave(self, actual, nueva, confirmacion):
+        """RF30: exige la clave actual, una nueva válida y su confirmación. El rol no cambia.
+        Al terminar se cierra la sesión para entrar con la nueva clave."""
+        with self.base.transaccion() as con:
+            usuario = self.acceso.exigir_sesion(con)
+            fila = self.repo.por_id(con, usuario.id_usuario)
+            if not self.seguridad.verificar(actual, fila["hash_clave"]):
+                raise DatosInvalidos("La contraseña actual no es correcta.")
+            if not isinstance(nueva, str) or nueva != confirmacion:
+                raise DatosInvalidos("Las contraseñas no coinciden.")
+            self.repo.cambiar_clave(con, usuario.id_usuario, self.seguridad.hashear(nueva))
+        self.acceso.cerrar_sesion()

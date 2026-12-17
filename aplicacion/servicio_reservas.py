@@ -15,6 +15,41 @@ from dominio.reserva import normalizar_codigo
 from infraestructura.repositorio_reservas import RepositorioReservas
 
 
+MEDIOS_PAGO = {"efectivo": "Efectivo", "debito": "Débito", "credito": "Crédito",
+               "transferencia": "Transferencia"}
+
+
+def _pesos(valor):
+    return f"${valor:,} CLP".replace(",", ".")
+
+
+def texto_comprobante(fila, nombre, destinos, cancelaciones):
+    """Comprobante interno en texto plano (RF29, RN13). No es un documento tributario."""
+    activos = fila["cantidad_inicial"] - sum(c["cantidad"] for c in cancelaciones)
+    lineas = [
+        "VIAJES AVENTURA · COMPROBANTE INTERNO (no tributario)",
+        "",
+        f"Código: {fila['codigo']}",
+        f"Fecha de compra: {fila['fecha']}",
+        f"Cliente: {nombre}",
+        f"Paquete: {fila['paquete']}",
+        f"Recorrido: {' → '.join(destinos)}",
+        f"Fechas: {fila['inicio']} a {fila['termino']}",
+        f"Punto de encuentro: {fila['lugar']}",
+        f"Pasajeros: {fila['cantidad_inicial']} comprados · {activos} activos",
+        f"Precio contratado por persona: {_pesos(fila['precio_unit_clp'])}",
+        f"Pago: {_pesos(fila['monto_clp'])} · {MEDIOS_PAGO.get(fila['medio'], fila['medio'])}",
+        f"Estado: {fila['estado']}",
+    ]
+    if cancelaciones:
+        lineas += ["", "Cancelaciones aprobadas y devoluciones registradas:"]
+        for c in cancelaciones:
+            devolucion = (f" · devolución {_pesos(c['monto_clp'])} el {c['fecha_devolucion']}"
+                          if c["monto_clp"] is not None else "")
+            lineas.append(f"- {c['fecha']} · {c['tipo']} · {c['cantidad']} cupos{devolucion}")
+    return "\n".join(lineas) + "\n"
+
+
 class ServicioReservas:
     def __init__(self, acceso, seguridad, hoy=date.today):
         self.acceso = acceso
@@ -129,6 +164,18 @@ class ServicioReservas:
                 resultado = self._comprobante(reserva)
         # Solo se entrega el comprobante después de un commit satisfactorio.
         return resultado
+
+    def comprobante(self, codigo):
+        """Texto del comprobante de una reserva confirmada. Las solicitudes pendientes
+        no son reservas todavía, así que no tienen comprobante."""
+        with self.base.transaccion(False) as con:
+            self._autorizar(con)
+            datos = self.repo.comprobante(con, normalizar_codigo(codigo))
+            if datos is None:
+                raise DatosInvalidos("No se encontró la reserva. Revisa el código.")
+            fila, destinos, cancelaciones = datos
+            nombre = f"{self.seguridad.descifrar(fila['nombre_cif'])} {self.seguridad.descifrar(fila['apellido_cif'])}"
+        return texto_comprobante(fila, nombre, destinos, cancelaciones)
 
     def buscar(self, valor, vendedor=None, paquete=None):
         """Buscar por código o índice HMAC del RUT, sin revelar el contacto."""

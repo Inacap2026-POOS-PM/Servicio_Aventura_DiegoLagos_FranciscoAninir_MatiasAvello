@@ -1,4 +1,5 @@
-from dominio.cliente import Cliente, normalizar_rut
+from dominio.cliente import Cliente, normalizar_correo_cliente, normalizar_rut
+from dominio.datos_contacto import normalizar_telefono
 from dominio.errores import AccesoDenegado, Conflicto, DatosInvalidos
 from dominio.usuario import Rol
 from infraestructura.repositorio_clientes import RepositorioClientes
@@ -56,3 +57,17 @@ class ServicioClientes:
                 correo=descifrar(fila["correo_cif"]),
                 id_cliente=fila["id_cliente"],
             )
+
+    def actualizar_contacto(self, rut: str, telefono: str, correo: str) -> Cliente:
+        """RF26: cambia solo teléfono y correo. El RUT y el nombre no se editan libremente (RN12)."""
+        with self.base.transaccion() as con:
+            self._autorizar(con)
+            fila = self.repo.buscar_por_rut_idx(con, self.seguridad.indice("rut", normalizar_rut(rut)))
+            if fila is None:
+                raise DatosInvalidos("No se encontró la ficha. Revisa el RUT.")
+            telefono = normalizar_telefono(telefono)
+            correo = normalizar_correo_cliente(correo)
+            self.repo.actualizar_contacto(con, fila["id_cliente"], self.seguridad.cifrar(telefono),
+                                          self.seguridad.indice("telefono", telefono),
+                                          self.seguridad.cifrar(correo))
+        return self.buscar_por_rut(rut)

@@ -9,7 +9,7 @@ from dominio.errores import DatosInvalidos
 from dominio.pago import Pago
 from dominio.reserva import SolicitudReserva
 from presentacion.componentes import Vista
-from presentacion.formularios_ventana import boton, entero, filtros, formulario
+from presentacion.formularios_ventana import boton, entero, filtros, formulario, ver_texto
 from presentacion.mensajes import clp
 
 MEDIOS = {"Efectivo": "efectivo", "Débito": "debito", "Crédito": "credito",
@@ -148,7 +148,8 @@ class VistaBuscarReserva(Vista):
         self.valor = ctk.CTkEntry(busqueda, width=230, placeholder_text="RUT o código VA-…")
         self.valor.pack(side="left")
         self.valor.bind("<Return>", lambda _evento: self.buscar())
-        for etiqueta, accion in [("Buscar", self.buscar), ("Detalle", self._detalle)]:
+        for etiqueta, accion in [("Buscar", self.buscar), ("Detalle", self._detalle),
+                                 ("Comprobante", self._comprobante)]:
             ctk.CTkButton(busqueda, text=etiqueta, width=85, command=accion).pack(side="left", padx=4)
         if ventana.local:
             self._servicio = ServicioCancelaciones(ventana.reservas.acceso, ventana.reservas.seguridad)
@@ -192,6 +193,14 @@ class VistaBuscarReserva(Vista):
                                 f"Pago original: {clp(f['monto_clp'])} · {f['medio']}\n"
                                 f"Observaciones: {f['observaciones'] or 'Sin observaciones'}", parent=self)
 
+    def _comprobante(self):
+        """RF29: comprobante interno de la reserva elegida, para ver o guardar en TXT."""
+        f = self._actual()
+        if f:
+            ok, texto = self.ejecutar(lambda: self.ventana.reservas.comprobante(f["codigo"]))
+            if ok:
+                ver_texto(self, "Comprobante", texto, f"comprobante_{f['codigo']}.txt")
+
     def _editar(self):
         f = self._actual()
         if not f:
@@ -229,3 +238,58 @@ class VistaBuscarReserva(Vista):
                    ("motivo", "Motivo de la solicitud", "")], enviar,
                    ayuda=f"{f['codigo']}\nCupos activos: {f['activos']}", accion="Revisar",
                    seccion="Buscar reserva")
+
+
+def _con_guion(rut):
+    """El RUT se guarda sin guion; los servicios lo piden con guion."""
+    return f"{rut[:-1]}-{rut[-1]}"
+
+
+class VistaClientes(Vista):
+    """RF26: ficha del cliente, historial de compras y actualización del contacto."""
+
+    def __init__(self, padre, ventana):
+        super().__init__(padre, ventana, "Clientes",
+                         ("Código", "Compra", "Estado", "Paquete", "Inicio", "Activos", "Pago CLP"))
+        self.ficha = None
+        self.valor = ctk.CTkEntry(self.barra, width=230, placeholder_text="RUT del cliente")
+        self.valor.pack(side="left")
+        self.valor.bind("<Return>", lambda _evento: self.buscar())
+        for etiqueta, accion in [("Buscar", self.buscar), ("Nuevo cliente", lambda: _cliente(self)),
+                                 ("Actualizar contacto", self._contacto)]:
+            ctk.CTkButton(self.barra, text=etiqueta, width=120, command=accion).pack(
+                side="left", padx=4)
+        self.avisar("Busca por RUT, con o sin puntos. El RUT y el nombre no se editan.")
+
+    def buscar(self):
+        ok, ficha = self.ejecutar(lambda: self.ventana.clientes.buscar_por_rut(self.valor.get()))
+        if not ok:
+            return
+        self.ficha = ficha
+        if ficha is None:
+            self.mostrar([])
+            self.avisar("No hay un cliente con ese RUT. Usa Nuevo cliente.", error=True)
+            return
+        rut = _con_guion(ficha.rut)
+        ok, filas = self.ejecutar(lambda: self.ventana.reservas.buscar(rut))
+        if ok:
+            self.mostrar([(f["codigo"], f["fecha"], f["estado"], f["paquete"], f["inicio"],
+                           f["activos"], clp(f["monto_clp"])) for f in filas])
+            self.avisar(f"{ficha.nombre} {ficha.apellido} · RUT {rut} · {ficha.telefono} · "
+                        f"{ficha.correo} · {len(filas)} compras")
+
+    def _contacto(self):
+        if self.ficha is None:
+            self.avisar("Primero busca al cliente por su RUT.", error=True)
+            return
+        ficha = self.ficha
+
+        def guardar(datos, _padre):
+            nueva = self.ventana.clientes.actualizar_contacto(_con_guion(ficha.rut), datos["telefono"],
+                                                             datos["correo"])
+            self.ficha = nueva
+            return f"Contacto actualizado: {nueva.telefono} · {nueva.correo}."
+
+        formulario(self, "Actualizar contacto", [("telefono", "Teléfono", ficha.telefono),
+                                                 ("correo", "Correo", ficha.correo)],
+                   guardar, ayuda=f"{ficha.nombre} {ficha.apellido}")

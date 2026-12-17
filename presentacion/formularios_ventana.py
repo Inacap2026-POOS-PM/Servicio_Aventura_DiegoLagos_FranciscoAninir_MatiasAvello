@@ -1,5 +1,6 @@
 """Controles de escritorio compartidos. Las reglas de negocio quedan en los servicios."""
-from tkinter import messagebox
+from pathlib import Path
+from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
 
@@ -137,3 +138,36 @@ def operar_seleccion(vista, titulo, servicio, seccion):
     correcto, _ = vista.ejecutar(lambda: servicio(entero(fila[0])))
     if correcto:
         vista.ventana.abrir(seccion)
+
+
+def ver_texto(vista, titulo, texto, archivo):
+    """Muestra un texto de solo lectura y permite guardarlo como TXT."""
+    dialogo = ctk.CTkToplevel(vista)
+    dialogo.title(titulo)
+    dialogo.transient(vista.ventana)
+    dialogo.geometry("560x520")
+    caja = ctk.CTkTextbox(dialogo, wrap="word")
+    caja.insert("1.0", texto)
+    caja.configure(state="disabled")
+    acciones = ctk.CTkFrame(dialogo, fg_color="transparent")
+    acciones.pack(side="bottom", fill="x", padx=16, pady=12)
+    aviso = ctk.CTkLabel(dialogo, text="", wraplength=500, justify="left")
+    aviso.pack(side="bottom", padx=16)
+    caja.pack(fill="both", expand=True, padx=16, pady=(16, 4))
+
+    def guardar():
+        ruta = filedialog.asksaveasfilename(parent=dialogo, defaultextension=".txt",
+                                            initialfile=archivo, filetypes=[("Texto", "*.txt")])
+        if not ruta:
+            return
+        try:
+            Path(ruta).write_text(texto, encoding="utf-8")
+        except OSError:
+            aviso.configure(text="No se pudo guardar el archivo. Elige otra carpeta.")
+            return
+        aviso.configure(text=f"Guardado en {Path(ruta).name}.")
+
+    ctk.CTkButton(acciones, text="Cerrar", width=100, command=dialogo.destroy).pack(side="left")
+    ctk.CTkButton(acciones, text="Guardar TXT", command=guardar).pack(side="right")
+    dialogo.bind("<Escape>", lambda _evento: dialogo.destroy())
+    return dialogo

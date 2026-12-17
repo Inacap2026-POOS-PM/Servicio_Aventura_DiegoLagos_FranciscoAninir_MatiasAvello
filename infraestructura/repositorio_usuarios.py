@@ -59,5 +59,11 @@ class RepositorioUsuarios:
         con.execute("UPDATE usuario SET activo=0, version_acceso=version_acceso+1 WHERE id_usuario=?", (identificador,))
 
     @staticmethod
+    def cambiar_clave(con, identificador, hash_nuevo):
+        # Sube la versión: las sesiones abiertas con la clave anterior dejan de valer.
+        con.execute("UPDATE usuario SET hash_clave=?, version_acceso=version_acceso+1 WHERE id_usuario=?",
+                    (hash_nuevo, identificador))
+
+    @staticmethod
     def registrar_intentos(con, identificador, fallos, hasta):
         con.execute("UPDATE usuario SET fallos=?, bloqueo_hasta=? WHERE id_usuario=?", (fallos, hasta, identificador))
