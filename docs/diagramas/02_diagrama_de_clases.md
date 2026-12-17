@@ -648,7 +648,8 @@ classDiagram
 
 | Archivo | Contenido |
 |---|---|
-| `presentacion/ventana_principal.py` | `VentanaPrincipal`, la función `secciones(usuario, local)` que decide el menú de cada rol y `ejecutar()`, con la misma firma que la consola |
+| `presentacion/ventana_principal.py` | `VentanaPrincipal` (inicio con un mosaico por sección, barra superior y vuelta al inicio con Esc), la función `secciones(usuario, local)` que decide el menú de cada rol y `ejecutar()`, con la misma firma que la consola |
+| `presentacion/tema.py` | Diseño negro con naranjo: `aplicar_tema()` define los colores de todos los controles de customtkinter y `elegir_fuente()` la letra. No contiene reglas |
 | `presentacion/inicio_sesion.py` | `InicioSesion` |
 | `presentacion/componentes.py` | `Vista`: título, tabla, aviso y `ejecutar()`, que muestra el texto de `ErrorAgencia` y nunca la traza |
 | `presentacion/vista_superadministrador.py` | `VistaCuentas` |
