@@ -149,6 +149,8 @@ La prueba usa SQLite temporal y respuestas controladas. La ejecución general de
 
 ## Issues #11 y #12 · Ventana gráfica por rol (H13)
 
+**Alcance de las capturas.** Estas imágenes documentan la versión del 16/12. Falta capturar y validar las operaciones gráficas agregadas el 17/12, incluida la confirmación de contraseña.
+
 **16 de diciembre de 2026.** Las figuras 22 a 25 son capturas de la ventana real (`python main.py --ventana`), abierta sobre una base SQLite temporal con los datos de `scripts/datos_ejemplo.py`, una venta de 3 cupos a $20.000 CLP y una solicitud de cancelación total. La misma secuencia está automatizada en [test_ventana.py](../../tests/test_ventana.py). Los nombres, RUT y correos son ficticios.
 
 | Comprobación | Resultado observado | Figura |

@@ -1,3 +1,4 @@
+from presentacion.mensajes import clp
 from presentacion.formulario_paquete import fecha
 
 
@@ -11,7 +12,7 @@ def mostrar_reporte(servicio):
         print(f"{f['id_salida']} · {f['nombre']} · {f['inicio']} · Vendidos {f['vendidos']} "
               f"· Devueltos {f['devueltos']} · Activos {f['activos']}/{f['cupo_maximo']} "
               f"· Ocupación {f['ocupacion']:.2f}%")
-        print(f"Pagos ${f['pagos']} · Devoluciones ${f['devoluciones']} · "
-              f"Ingreso neto ${f['neto']} · Resultado estimado ${f['resultado']} CLP")
-    print(f"Total neto ${sum(f['neto'] for f in filas)} CLP · "
-          f"Resultado estimado ${sum(f['resultado'] for f in filas)} CLP")
+        print(f"Pagos {clp(f['pagos'])} · Devoluciones {clp(f['devoluciones'])} · "
+              f"Ingreso neto {clp(f['neto'])} · Resultado estimado {clp(f['resultado'])}")
+    print(f"Total neto {clp(sum(f['neto'] for f in filas))} · "
+          f"Resultado estimado {clp(sum(f['resultado'] for f in filas))}")

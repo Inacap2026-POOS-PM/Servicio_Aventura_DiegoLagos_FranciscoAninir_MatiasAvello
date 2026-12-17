@@ -2,7 +2,7 @@
 
 **Proceso del negocio:** preparación de una oferta turística por el **Administrador**, con participación del **Guía** para confirmar su disponibilidad. El guía participa en la coordinación del viaje y no requiere una cuenta en la aplicación. El historial conserva las salidas anteriores, sus precios y sus reservas.
 
-1. El administrador decide si reutiliza un recorrido vencido o diseña un paquete nuevo. Selecciona o revisa los destinos disponibles y sus entradas. Define las fechas, el punto de encuentro y la capacidad de la salida.
+1. El administrador decide si toma una salida anterior como base o diseña un paquete nuevo. Selecciona o revisa los destinos disponibles y sus entradas. Define las fechas, el punto de encuentro y la capacidad de la salida.
 2. Consulta la disponibilidad de un guía. El guía comunica su disponibilidad; si no está disponible para las fechas o existe otra asignación simultánea, el administrador ajusta las fechas o consulta a otro guía. Si está disponible, lo asigna a la salida.
 3. El administrador calcula el precio por persona considerando las entradas, gastos y margen sobre la venta. Revisa las condiciones comerciales; si requieren ajustes, vuelve a revisar la propuesta. Si son correctas, publica la salida para su venta.
 4. Reutilizar un recorrido conserva los datos de las ventas anteriores. Las fechas pueden cambiar manteniendo los demás datos vigentes, previa revisión de guía, capacidad y precio.
@@ -12,8 +12,8 @@ flowchart LR
     subgraph ADM["Administrador"]
         direction LR
         INI((Inicio))
-        G1{¿Reutilizar<br/>paquete?}
-        T1[Elegir paquete vencido<br/>del historial]
+        G1{"¿Reutilizar una salida?"}
+        T1["Elegir una salida anterior del historial"]
         T2[Diseñar paquete nuevo]
         T3[Seleccionar o revisar<br/>destinos y entradas]
         T4[Definir fechas, punto<br/>de encuentro y cupos]
@@ -104,4 +104,4 @@ Con un margen de 25 % sobre el precio final, el costo se divide por 0,75:
 
 ## Trazabilidad
 
-RF08, RF10–RF14, RF18; RN01, RN02, RN06 y RN07. El catálogo de ventas excluye las salidas sin cupos, vencidas o ya iniciadas; el historial las conserva. La gestión del catálogo y los controles internos se detallan en los [requerimientos funcionales](../requerimientos/01_requerimientos_funcionales.md), los [casos de uso](01_casos_de_uso.md) y las [clases](02_diagrama_de_clases.md).
+RF07, RF08, RF10–RF14, RF18. RN01, RN02, RN06 y RN07. El catálogo de ventas excluye las salidas sin cupos, vencidas, ya iniciadas o con un destino retirado. El historial las conserva. La gestión del catálogo y los controles internos se detallan en los [requerimientos funcionales](../requerimientos/01_requerimientos_funcionales.md), los [casos de uso](01_casos_de_uso.md) y las [clases](02_diagrama_de_clases.md).

@@ -102,7 +102,7 @@ classDiagram
 
 1. El vendedor registra al cliente si es nuevo, consulta la oferta y selecciona la salida, los cupos y el medio de pago.
 2. El sistema valida los datos del cliente («include» Validar datos del cliente).
-3. Antes de guardar, el sistema vuelve a comprobar que todavía hay cupos suficientes. Si otro vendedor tomó los últimos cupos, informa y no confirma la reserva.
+3. Antes de guardar, el sistema vuelve a comprobar que todavía hay cupos suficientes. Si un destino se retiró o si otro vendedor tomó los últimos cupos, informa y no confirma la reserva.
 4. Una vez confirmados los cupos y el pago completo, se entrega el código de la reserva («include» Registrar pago completo).
 5. **Alternativa de H14.** Si aún no se conoce el resultado, el vendedor entrega una referencia de seguimiento y consulta la misma solicitud. Si se confirma, completa el paso 4. Si requiere revisión, informa al cliente y revisa las alternativas disponibles.
 
@@ -119,7 +119,7 @@ classDiagram
 | Combinar destinos, fechas y cupos | Administrador («include») | RF11, RF12 |
 | Calcular precio | Administrador («include») | RF13, RF14, RN01, RN02 |
 | Verificar agenda del guía | Administrador («include») | RF10, RN07 |
-| Reutilizar salida del historial | Administrador («extend») | RF18 |
+| Reutilizar salida | Administrador («extend») | RF18 |
 | Consultar destinos y salidas disponibles | Vendedor | RF08, RF16, RN06 |
 | Filtrar salidas por fecha y cupos | Vendedor y administrador | RF17, RN06 |
 | Confirmar reserva con pago completo | Vendedor | RF19–RF21, RN03, RN04, RN08 |
@@ -144,4 +144,4 @@ Una cancelación parcial autorizada por el vendedor conserva los demás cupos. S
 | Consultar destinos y salidas disponibles | `ServicioCatalogo.listar_salidas_vigentes()`, `SalidaCatalogo.se_puede_vender()` y `cupos_disponibles()` |
 | Confirmar reserva | `ServicioReservas.confirmar()` en modo local. En modo vinculado, `ServicioReservasRemotas.confirmar()` guarda una solicitud. Solo una respuesta aceptada permite dar la venta por confirmada. |
 
-La corrección de observaciones y las cancelaciones se atienden en modo local. El historial y los reportes usan reservas registradas en el equipo. El vendedor utiliza la opción 8 y el servicio `listar_salidas_vigentes()`. El administrador filtra desde Paquetes y salidas con `ServicioCatalogo.filtrar_salidas()`. El superadministrador hereda esta última opción. Los casos de uso describen objetivos. El alcance implementado se detalla por historia en el README.
+La corrección de observaciones y las cancelaciones se atienden en modo local. El historial y los reportes usan reservas registradas en el equipo. El vendedor filtra desde Salidas disponibles o con la opción 8 de consola mediante `listar_salidas_vigentes()`. El administrador filtra desde Salidas en la ventana o Paquetes y salidas en la consola con `ServicioCatalogo.filtrar_salidas()`. El superadministrador hereda esta última opción. Los casos de uso describen objetivos. El alcance implementado se detalla por historia en el README.

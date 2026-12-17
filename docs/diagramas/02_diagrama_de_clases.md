@@ -1,6 +1,6 @@
 # 02 · Diagrama de clases
 
-Código de referencia del 17/12/2026 · [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). Francisco registró la revisión del diagrama el 16/12 en [`693d113`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/693d113). Las pruebas se detallan en el [README](../../README.md#pruebas-del-sistema).
+La actualización del 17/12/2026 amplía el código de [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La validación de estos cambios sigue pendiente. Francisco registró la revisión del diagrama el 16/12 en [`693d113`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/693d113). Las pruebas se detallan en el [README](../../README.md#pruebas-del-sistema).
 
 El diagrama distingue el **dominio**, los **servicios e infraestructura** y la **jerarquía de excepciones**. Representa las clases relevantes y sus relaciones, diferenciando el código implementado del diseño pendiente.
 
@@ -588,7 +588,7 @@ Las excepciones específicas separan errores de validación, autorización, disp
 
 En `aplicacion/arranque.py`, `cargar_ventana()` comprueba si la interfaz gráfica está disponible. `python main.py` intenta abrirla y recurre a la consola si faltan componentes gráficos o una pantalla. `--consola` inicia directamente la consola y `--ventana` exige la ventana. La configuración inicial y la vinculación con Supabase siguen en consola.
 
-La ventana permite iniciar y cerrar sesión, usar el menú del rol, administrar cuentas, consultar el catálogo, buscar reservas y ver reportes según los permisos. En modo local, administración también puede resolver cancelaciones totales. El alta de clientes, la confirmación de reservas, la gestión de cambios y cancelaciones por el vendedor y la edición del catálogo se realizan en la consola. Los cambios de reservas y las cancelaciones están disponibles solo en modo local. Cada vista invoca los servicios de aplicación, que comprueban permisos aunque se intente acceder a una operación fuera del menú del rol.
+La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las cancelaciones totales locales y consulta reportes. En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta. Cada vista invoca los servicios de aplicación, que comprueban permisos aunque se intente acceder a una operación fuera del menú del rol.
 
 ```mermaid
 classDiagram
@@ -627,6 +627,10 @@ classDiagram
     }
     class VistaBuscarReserva {
         +buscar()
+        -_actual()
+        -_detalle()
+        -_editar()
+        -_cancelar()
     }
     VentanaPrincipal *-- InicioSesion
     VentanaPrincipal *-- Vista
@@ -639,6 +643,7 @@ classDiagram
     VistaCancelaciones ..> ServicioCancelaciones
     VistaReportes ..> ServicioReportes
     VistaBuscarReserva ..> ServicioReservas
+    VistaBuscarReserva ..> ServicioCancelaciones
 ```
 
 | Archivo | Contenido |
@@ -647,8 +652,16 @@ classDiagram
 | `presentacion/inicio_sesion.py` | `InicioSesion` |
 | `presentacion/componentes.py` | `Vista`: título, tabla, aviso y `ejecutar()`, que muestra el texto de `ErrorAgencia` y nunca la traza |
 | `presentacion/vista_superadministrador.py` | `VistaCuentas` |
-| `presentacion/vista_administrador.py` | `VistaCancelaciones`, `VistaReportes` y las funciones `vista_destinos()`, `vista_guias()`, `vista_paquetes()` y `vista_salidas()`, que crean una `Vista` de solo lectura |
-| `presentacion/vista_agente.py` | `VistaBuscarReserva` y `vista_salidas_disponibles()` |
+| `presentacion/vista_administrador.py` | `VistaCancelaciones`, `VistaReportes` y las funciones `vista_destinos()`, `vista_guias()`, `vista_paquetes()` y `vista_salidas()`, que habilitan la gestión del catálogo mediante servicios |
+| `presentacion/vista_agente.py` | `VistaBuscarReserva`, `vista_salidas_disponibles()`, `_cliente()`, `_reservar()` y `_solicitudes()`. El historial permite filtrar por vendedor y paquete. El vendedor utiliza `ServicioClientes` y `ServicioReservas` o `ServicioReservasRemotas` según el modo |
+| `presentacion/formularios_ventana.py` | `formulario()`, `boton()`, `entero()`, `filtros()` y `operar_seleccion()` |
+| `presentacion/mensajes.py` | `clp()` da formato a los importes y `mensaje_error()` traduce errores de aplicación |
+
+`RepositorioBase.obtener(self, con, *valores)` admite una o varias partes de la clave. La firma del diagrama abrevia el último parámetro como `valores`.
+
+Las excepciones comunes están en `dominio/errores.py`. `FormularioCancelado` pertenece a `presentacion/validaciones_formulario.py`, `ClienteYaRegistrado` a `aplicacion/servicio_clientes.py`, `PagoIncompleto` a `dominio/pago.py` y `SinCupos`, `SalidaNoDisponible` y `PrecioActualizado` a `dominio/reserva.py`.
+
+`SalidaCatalogo.se_puede_vender()` filtra el recorrido. `ServicioReservas._cotizar()` repite la verificación con `RepositorioReservas.salida()`. En modo vinculado `av_confirmar_reserva` decide con los datos recibidos en Supabase.
 
 ## 2.3 Cómo se aplican los cuatro pilares de la POO
 
@@ -730,7 +743,7 @@ Las pruebas de `test_guias.py` cubren cifrado, permisos, menú e idempotencia de
 | Persona sin método abstracto | `tipo()` abstracto | Corregido |
 | Falta de polimorfismo | Usuario, Cliente y Guia implementan `tipo()` | Implementado en código y UML |
 | Falta de composición | Reserva–Pago y Cancelacion–Devolucion | Corregido en el modelo de negocio |
-| Alcance | Dominio, servicios, infraestructura y presentación | Ventana predeterminada con cobertura parcial de RF25. Venta completa en `--consola`. |
+| Alcance | Dominio, servicios, infraestructura y presentación | Atención por ventana o consola. La ampliación de RF25 espera validación en escritorio. |
 | Diferencias UML y código | Clases, atributos, métodos y relaciones actualizados | Francisco registró la revisión del 16/12 en [#8](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/8#issuecomment-7785225566). Las propiedades calculadas, como `total_clp`, se representan como atributos. |
 | Herencia no implementada | Las tres clases heredan de Persona | Implementada |
 | Regresión | Pruebas de servicios, menú y POO | Ver README |

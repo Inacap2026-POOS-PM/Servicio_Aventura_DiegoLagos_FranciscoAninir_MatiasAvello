@@ -21,7 +21,7 @@ from dominio.reserva import (
 )
 
 from presentacion.formulario_cliente import SOLICITAR_RUT
-from presentacion.mensajes import mostrar_error
+from presentacion.mensajes import clp, mostrar_error
 from presentacion.validaciones_formulario import (
     FormularioCancelado,
     leer_validado,
@@ -211,12 +211,12 @@ def registrar_reserva(clientes, reservas):
 
         print(
             f"\nPrecio por persona: "
-            f"${cotizacion.precio_unit_clp:,} CLP"
+            f"{clp(cotizacion.precio_unit_clp)}"
         )
 
         print(
             f"Total de la reserva: "
-            f"${cotizacion.total_clp:,} CLP"
+            f"{clp(cotizacion.total_clp)}"
         )
 
         pago = leer_pago(
@@ -262,7 +262,7 @@ def registrar_reserva(clientes, reservas):
         )
 
         print(
-            f"Total: ${cotizacion.total_clp:,} CLP"
+            f"Total: {clp(cotizacion.total_clp)}"
         )
 
         print(
@@ -343,7 +343,7 @@ def registrar_reserva(clientes, reservas):
         )
 
         print(
-            f"Total: ${reserva.total_clp:,} CLP"
+            f"Total: {clp(reserva.total_clp)}"
         )
 
     except FormularioCancelado:

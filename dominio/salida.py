@@ -117,10 +117,12 @@ class SalidaCatalogo:
         return max(0, self.cupo_maximo - self.cupos_vendidos)
 
     def se_puede_vender(self, hoy: date) -> bool:
-        """Publicada, sin comenzar y con cupos libres (RN06)."""
+        """Publicada, con recorrido disponible, fecha futura y cupos libres (RF07 y RN06)."""
         return (
             self.estado == "publicada"
             and self.paquete_activo
+            and bool(self.destinos)
+            and all(d.disponible for d in self.destinos)
             and self.inicio > hoy
             and self.cupos_disponibles() > 0
         )

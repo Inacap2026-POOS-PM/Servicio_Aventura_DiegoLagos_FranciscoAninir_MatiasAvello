@@ -120,13 +120,21 @@ class TestVentana(BaseAgencia):
                 filas = [vista.tabla.item(i, "values") for i in vista.tabla.get_children()]
                 self.assertEqual([f[0] for f in filas], [self.codigo])
 
+        vista._vendedor.insert(0, "0")
+        vista.buscar()
+        self.assertEqual(vista.tabla.get_children(), ())
+        vista._vendedor.delete(0, "end")
+        vista._paquete.insert(0, filas[0][-2])
+        vista.buscar()
+        self.assertEqual(len(vista.tabla.get_children()), 1)
+
     def test_administrador_aprueba_cancelacion_y_ve_reporte(self):
         self.ingresar("administrador", self.clave)
         vista = self.ventana.abrir("Cancelaciones")
         vista.tabla.selection_set(vista.tabla.get_children()[0])
         with patch("presentacion.vista_administrador.messagebox.askyesno", return_value=True):
             vista.resolver(True)
-        self.assertEqual(vista.aviso.cget("text"), "Devolución registrada por $60000 CLP al "
+        self.assertEqual(vista.aviso.cget("text"), "Devolución registrada por $60.000 CLP al "
                                                    "medio debito. Cupos activos: 0.")
         reporte = self.ventana.abrir("Reportes")
         for entrada in (reporte.desde, reporte.hasta):
@@ -147,6 +155,9 @@ class TestVentana(BaseAgencia):
         vista.clave.delete(0, "end")
         vista.clave.insert(0, "a1" + self.clave)
         vista.crear()
+        self.assertEqual(vista.aviso.cget("text"), "Las contraseñas no coinciden.")
+        vista.confirmacion.insert(0, "a1" + self.clave)
+        vista.crear()
         self.assertEqual(vista.aviso.cget("text"), "Cuenta creada.")
         fila = next(i for i in vista.tabla.get_children()
                     if vista.tabla.item(i, "values")[1] == "nuevo")
@@ -157,3 +168,36 @@ class TestVentana(BaseAgencia):
         estados = {vista.tabla.item(i, "values")[1]: vista.tabla.item(i, "values")[3]
                    for i in vista.tabla.get_children()}
         self.assertEqual(estados["nuevo"], "Desactivada")
+
+    def test_venta_desde_el_formulario_con_pago_exacto(self):
+        from presentacion.vista_agente import _reservar
+        from dominio.pago import PagoIncompleto
+        self.ingresar("vendedor", self.clave)
+        vista = self.ventana.abrir("Salidas disponibles")
+        salida = next(s for s in self.catalogo.listar_salidas_vigentes() if s.cupo_maximo == 10)
+        with patch("presentacion.vista_agente.formulario") as dialogo:
+            _reservar(vista, salida)
+        enviar = dialogo.call_args.args[3]
+        campos = {"rut": "12345678-5", "cantidad": "2", "monto": "1",
+                  "medio": "Efectivo", "movilidad": "Sin indicar", "observaciones": ""}
+        with self.assertRaises(PagoIncompleto):
+            enviar(campos, vista)
+        campos["monto"] = str(2 * salida.precio_clp)
+        with patch("presentacion.vista_agente.messagebox.askyesno", return_value=True):
+            respuesta = enviar(campos, vista)
+        self.assertIn("Reserva confirmada", respuesta)
+        self.assertEqual(len(self.ventana.reservas.buscar(campos["rut"])), 2)
+
+    def test_destino_desde_ventana_administrativa(self):
+        from presentacion import vista_administrador
+        self.ingresar("administrador", self.clave)
+        with patch.object(vista_administrador, "boton") as botones:
+            vista = self.ventana.abrir("Destinos")
+        nuevo = next(llamada.args[2] for llamada in botones.call_args_list if llamada.args[1] == "Nuevo")
+        with patch.object(vista_administrador, "formulario") as dialogo:
+            nuevo()
+        enviar = dialogo.call_args.args[3]
+        enviar({"nombre": "Parque del Sur", "descripcion": "Senderos del bosque",
+                "ubicacion": "Lota", "entrada": "3000", "estado": "Disponible"}, vista)
+        self.assertTrue(any(d.nombre == "Parque del Sur" and d.entrada_clp == 3000
+                            for d in self.catalogo.listar_destinos()))

@@ -34,7 +34,9 @@ class ServicioReservas:
         validar_entero_positivo(cantidad)
         salida = self.repo.salida(con, id_salida)
         if (salida is None or salida["estado"] != "publicada"
-                or not salida["paquete_activo"] or salida["inicio"] <= self.hoy().isoformat()):
+                or not salida["paquete_activo"]
+                or not salida["recorrido_disponible"]
+                or salida["inicio"] <= self.hoy().isoformat()):
             raise SalidaNoDisponible("La salida ya no está disponible para reservar.")
         libres = salida["cupo_maximo"] - self.repo.cupos_vendidos(con, id_salida)
         if cantidad > libres:

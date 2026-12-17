@@ -43,6 +43,11 @@ MENSAJE_GENERAL = (
 )
 
 
+def clp(valor: int) -> str:
+    """Pesos enteros con separador de miles chileno, solo para presentación."""
+    return f"${valor:,} CLP".replace(",", ".")
+
+
 def mensaje_error(error: ErrorAgencia) -> str:
     """Obtiene un mensaje de dominio destinado al usuario."""
 

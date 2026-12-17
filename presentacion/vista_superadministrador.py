@@ -3,6 +3,7 @@ from tkinter import messagebox
 
 import customtkinter as ctk
 
+from dominio.errores import DatosInvalidos
 from dominio.usuario import DatosCuenta, Rol
 from presentacion.componentes import Vista
 
@@ -16,14 +17,15 @@ class VistaCuentas(Vista):
         super().__init__(padre, ventana, "Cuentas del personal", ("ID", "Usuario", "Rol", "Estado"))
         self.usuarios = ventana.usuarios
         self.editando = None
-        self.campos = {nombre: ctk.CTkEntry(self.barra, width=190) for nombre, _ in CAMPOS}
-        self.rol = ctk.CTkOptionMenu(self.barra, values=list(ROLES), width=190)
-        self.clave = ctk.CTkEntry(self.barra, show="*", width=190)
-        etiquetas = [texto for _, texto in CAMPOS] + ["Rol", "Contraseña (vacía: no cambia)"]
-        controles = [*self.campos.values(), self.rol, self.clave]
+        self.campos = {nombre: ctk.CTkEntry(self.barra, width=165) for nombre, _ in CAMPOS}
+        self.rol = ctk.CTkOptionMenu(self.barra, values=list(ROLES), width=165)
+        self.clave = ctk.CTkEntry(self.barra, show="*", width=165)
+        self.confirmacion = ctk.CTkEntry(self.barra, show="*", width=165)
+        etiquetas = [texto for _, texto in CAMPOS] + ["Rol", "Contraseña (vacía: no cambia)", "Repetir contraseña"]
+        controles = [*self.campos.values(), self.rol, self.clave, self.confirmacion]
         # Etiqueta fija sobre cada control: a diferencia del texto de ayuda, no se borra al escribir.
         for i, (texto, control) in enumerate(zip(etiquetas, controles)):
-            fila, columna = 2 * (i // 3), i % 3
+            fila, columna = 2 * (i // 4), i % 4
             ctk.CTkLabel(self.barra, text=texto).grid(row=fila, column=columna, sticky="w")
             control.grid(row=fila + 1, column=columna, padx=(0, 8), pady=(0, 6))
         botones = (("Crear cuenta", self.crear), ("Editar seleccionada", self.editar),
@@ -39,12 +41,14 @@ class VistaCuentas(Vista):
                                "Activa" if u.activo else "Desactivada"))
 
     def _datos(self):
+        if self.clave.get() != self.confirmacion.get():
+            raise DatosInvalidos("Las contraseñas no coinciden.")
         # El servicio normaliza y valida cada campo antes de guardar.
         return DatosCuenta(*(self.campos[nombre].get() for nombre, _ in CAMPOS))
 
     def _limpiar(self):
         self.editando = None
-        for entrada in (*self.campos.values(), self.clave):
+        for entrada in (*self.campos.values(), self.clave, self.confirmacion):
             entrada.delete(0, "end")
 
     def crear(self):

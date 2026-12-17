@@ -6,7 +6,7 @@ from dominio.destino import (normalizar_nombre_destino, normalizar_descripcion_d
 from dominio.errores import DatosInvalidos
 from dominio.salida import Salida, validar_gasto_clp, validar_margen
 from presentacion.formulario_reserva import leer_entero, leer_opcion
-from presentacion.mensajes import mostrar_error
+from presentacion.mensajes import clp, mostrar_error
 from presentacion.validaciones_formulario import leer_validado
 
 
@@ -40,7 +40,7 @@ def _gasto(mensaje):
     return _numero(texto)
 
 
-def _margen(texto):
+def convertir_margen(texto):
     try:
         valor = float(texto.replace(",", "."))
     except ValueError as error:
@@ -54,7 +54,7 @@ def _listar_paquetes(catalogo):
     for p in paquetes:
         estado = "activo" if p.activo else "retirado"
         lugares = ", ".join(d.nombre for d in p.destinos)
-        print(f"{p.id_paquete}. {p.nombre} ({estado}) · {lugares} · entradas ${p.calcular_entradas()} CLP")
+        print(f"{p.id_paquete}. {p.nombre} ({estado}) · {lugares} · entradas {clp(p.calcular_entradas())}")
     if not paquetes:
         print("Aún no hay paquetes.")
     return paquetes
@@ -71,7 +71,7 @@ def _recorrido(catalogo, editar):
         print("Primero registra un destino disponible.")
         return
     for i, d in disponibles.items():
-        print(f"{i}. {d.nombre} · entrada ${d.entrada_clp} CLP")
+        print(f"{i}. {d.nombre} · entrada {clp(d.entrada_clp)}")
 
     def ids(texto):
         valores = [_numero(v.strip()) for v in texto.split(",")]
@@ -91,13 +91,13 @@ def _recorrido(catalogo, editar):
 
 def mostrar_salidas(salidas):
     for s in salidas:
-        lugares = ", ".join(f"{d.nombre} (${d.entrada_clp})" for d in s.destinos)
+        lugares = ", ".join(f"{d.nombre} ({clp(d.entrada_clp)})" for d in s.destinos)
         print(f"ID {s.id_salida} · {s.paquete} · {s.inicio} al {s.termino} · {s.lugar}")
         print(f"Recorrido y entradas a tarifa actual: {lugares}")
-        print(f"Total de entradas incluido al publicar: ${s.entradas_clp} CLP por persona.")
+        print(f"Total de entradas incluido al publicar: {clp(s.entradas_clp)} por persona.")
         if sum(d.entrada_clp for d in s.destinos) != s.entradas_clp:
             print("Las tarifas cambiaron. Se mantiene el precio publicado de la salida.")
-        print(f"Cupos libres: {s.cupos_disponibles()} · Precio por persona: ${s.precio_clp} CLP")
+        print(f"Cupos libres: {s.cupos_disponibles()} · Precio por persona: {clp(s.precio_clp)}")
     if not salidas:
         print("No hay salidas para esta consulta.")
     return bool(salidas)
@@ -135,7 +135,7 @@ def _programar(catalogo, reutilizar):
                         campo("Lugar de encuentro: ", normalizar_ubicacion_destino),
                         leer_entero("Capacidad: "), _gasto("Gasto por persona en CLP: "),
                         _gasto("Gasto fijo total en CLP: "), leer_entero("Pasajeros previstos: "),
-                        _margen(leer_validado("Margen en %: ", _margen,
+                        convertir_margen(leer_validado("Margen en %: ", convertir_margen,
                                               cancelable=True, cancelacion="x")))
         nueva = catalogo.programar_salida(paquete, guia_id, salida)
     print("Salida publicada con ID", nueva)

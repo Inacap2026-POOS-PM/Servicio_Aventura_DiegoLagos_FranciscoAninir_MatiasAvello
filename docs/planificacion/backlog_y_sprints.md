@@ -9,7 +9,7 @@ El backlog parte de los requerimientos del informe base (02/12/2026), actualizad
 1. Cada ítem es una historia: *como [rol] quiero [acción] para [beneficio]*.
 2. Cada historia tiene criterios de aceptación, o sea, cómo se sabe que está terminada.
 3. Cada historia tiene un responsable y un sprint. El responsable responde por la historia, pero cualquiera del equipo puede ayudar.
-4. La revisión del 17/12/2026 corresponde al código [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La prioridad MoSCoW conserva el orden de trabajo acordado. La evidencia de prueba y el cierre de cada issue se registran por separado.
+4. La actualización del 17/12/2026 amplía el código de [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La validación de estos cambios sigue pendiente. La prioridad MoSCoW conserva el orden de trabajo acordado. La evidencia de prueba y el cierre de cada issue se registran por separado.
 
 ## Plan de sprints
 
@@ -54,12 +54,12 @@ El equipo puede comparar cada historia con su implementación y con los criterio
 | H10 | Como vendedor quiero buscar una reserva por RUT o por código y ver el historial para atender consultas de los clientes. | RF22, RF24 | Implementada | 2 | Diego | Debe |
 | H11 | Como vendedor quiero modificar una reserva, cancelar parte de los cupos o pedir la cancelación total, y como administrador quiero resolverla, para atender las solicitudes del cliente y mantener el control de los cupos y las devoluciones. | RF23, RN05 | Implementada en modo local | Cierre | Diego | Debe |
 | H12 | Como administrador quiero ver por período los cupos vendidos, la ocupación, las devoluciones y los ingresos para conocer el rendimiento de la agencia. | RF24 | Implementada · datos del equipo | Cierre | Diego | Debe |
-| H13 | Como usuario quiero una interfaz de escritorio que me muestre solo las opciones de mi rol para realizar mis funciones de forma clara, segura y sin acceder a operaciones no autorizadas. | RF25, RF04, RNF10 | Parcial · ventana por rol y operaciones de venta por consola | 2 y Cierre | Diego | Debe |
+| H13 | Como usuario quiero una interfaz de escritorio que me muestre solo las opciones de mi rol para realizar mis funciones de forma clara, segura y sin acceder a operaciones no autorizadas. | RF25, RF04, RNF10 | Implementada · pendiente de validación en escritorio | 2 y Cierre | Diego (ventana) y Matías (menús de consola) | Debe |
 | H14 | Como vendedor de una agencia vinculada a Supabase, quiero guardar una solicitud de reserva cuando no haya conexión y consultar su resultado al recuperarla, para atender al cliente sin duplicar pagos ni comprometer cupos antes de la confirmación. | RF20, RF21, RN03, RN04, RN08, RNF08, RNF10 | Implementada en modo vinculado. [Evidencias de la prueba remota](../evidencias/README.md) | Cierre | Matías | Debería |
 | H15 | Como equipo quiero un README con instrucciones de ejecución, pruebas de aceptación y un registro del uso de IA para que la entrega se pueda repetir y defender. | RNF11, RNF12 | Parcial · instalación comprobada. Faltan el tiempo hasta la primera venta, la revisión final y el ensayo. | 2 y Cierre | Diego (todos aportan) | Debe · RNF12, Debería · RNF11 |
-| H16 | Como administrador quiero filtrar paquetes por fecha y cupos, y reutilizar un recorrido anterior para programar otra salida. | RF17, RF18 | Implementada | Cierre | Francisco | Debe · RF18, Debería · RF17 |
+| H16 | Como administrador quiero filtrar salidas por fecha y cupos, y reutilizar un recorrido anterior para programar otra salida. | RF17, RF18 | Implementada | Cierre | Francisco | Debe · RF18, Debería · RF17 |
 
-**Cobertura de la versión.** H13 y RF25 tienen cobertura parcial. La ventana permite iniciar y cerrar sesión, usar el menú del rol, administrar cuentas, consultar el catálogo, buscar reservas y ver reportes según los permisos. En modo local, administración también puede resolver cancelaciones totales. El alta de clientes, la confirmación de reservas, la gestión de cambios y cancelaciones por el vendedor y la edición del catálogo se realizan en la consola. Los cambios de reservas y las cancelaciones están disponibles solo en modo local. El objetivo de rendimiento RNF11 requiere una medición en el equipo de demostración.
+**Cobertura de la versión.** H13 y RF25 esperan validación en escritorio. La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las cancelaciones totales locales y consulta reportes. En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta. El objetivo de rendimiento RNF11 requiere una medición en el equipo de demostración.
 
 **Dependencias.** H01 habilita las cuentas y el catálogo. H08 y H09 dependen de que existan salidas publicadas. H10, H11 y H12 usan las ventas registradas. H14 amplía H09 en equipos vinculados.
 
@@ -87,7 +87,7 @@ Salen de las columnas "Cómo se verificará" del informe y de los requerimientos
 ## Seguimiento de la entrega
 
 - H09 confirma en SQLite sin red en instalaciones locales. En instalaciones vinculadas, H14 requiere la decisión de Supabase. La sincronización de devoluciones queda fuera de la versión.
-- `python main.py` intenta abrir la ventana por defecto. Para el flujo completo de venta se usa `python main.py --consola`. La opción `--ventana` permite exigir la interfaz gráfica. Los comandos suponen el entorno virtual activo.
+- `python main.py` intenta abrir la ventana por defecto. Para usar la alternativa de consola se ejecuta `python main.py --consola`. La opción `--ventana` permite exigir la interfaz gráfica. Los comandos suponen el entorno virtual activo.
 - Los días 16 y 17/12 están destinados a integración y ensayo. La defensa y la entrega se planificaron para el 18/12.
 
 ## Reuniones de seguimiento

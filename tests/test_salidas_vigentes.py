@@ -120,6 +120,27 @@ class TestSalidasVigentes(unittest.TestCase):
         self.entrar("admin_prueba")
         return [s.id_salida for s in self.catalogo.historial_salidas()]
 
+    def test_retiro_bloquea_nuevas_ventas_y_conserva_la_anterior(self):
+        destino = self.catalogo.listar_destinos()[0]
+        self.entrar("vendedor_prueba")
+        venta = self.vender(self.primera, 1)
+        precio = self.reservas.cotizar(self.primera, 1).precio_unit_clp
+        solicitud = SolicitudReserva(
+            self.primera, venta.id_cliente, 1, precio, Pago(precio, "efectivo")
+        )
+        self.entrar("admin_prueba")
+        self.catalogo.retirar_destino(destino.id_destino)
+        self.assertEqual(self.vigentes(), [])
+        with self.assertRaises(Conflicto):
+            self.reservas.confirmar(solicitud)
+        self.assertEqual(self.reservas.buscar(venta.codigo)[0]["activos"], 1)
+        self.entrar("admin_prueba")
+        historial = self.catalogo.historial_salidas()
+        self.assertEqual([s.cupos_vendidos for s in historial], [1, 0])
+        with self.base.transaccion(False) as con:
+            self.assertEqual(con.execute("SELECT COUNT(*) FROM pago").fetchone()[0], 1)
+            self.assertEqual(con.execute("SELECT COUNT(*) FROM reserva").fetchone()[0], 1)
+
     def test_muestra_datos_para_vender_en_orden(self):
         self.assertEqual(self.vigentes(), [self.primera, self.segunda])
         salida = self.catalogo.listar_salidas_vigentes()[0]

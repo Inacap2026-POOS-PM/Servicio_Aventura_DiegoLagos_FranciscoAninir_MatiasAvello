@@ -59,7 +59,7 @@ flowchart LR
 
 - En una instalación vinculada, el pago y la reserva se acreditan al recibir la confirmación de Supabase. Ante un cambio de precio o falta de cupos, el estado pasa a `requiere_revision`. El vendedor consulta la misma referencia antes de ofrecer otra alternativa. En una instalación local, SQLite confirma la operación en el equipo.
 
-- Solo se ofrecen salidas vigentes, publicadas y con cupos libres (RN06). El precio incluye las entradas de todos los destinos; se informa el precio por persona y el total antes de confirmar (RN02).
+- Solo se ofrecen salidas publicadas, futuras y con cupos de paquetes activos con todos sus destinos disponibles (RF07 y RN06). Al confirmar se revalida el recorrido. Una venta anterior no se elimina por retirar un destino. El precio incluye las entradas de todos los destinos; se informa el precio por persona y el total antes de confirmar (RN02).
 - Solo se confirma una reserva con pago completo y cupos suficientes (RN04). Si dos clientes solicitan el último cupo, tiene prioridad quien confirme primero su compra. Una reserva no confirmada no descuenta cupos (RN03 y RN04). La disponibilidad debe mantenerse al confirmar la venta; si deja de existir, no se confirma la reserva.
 - El comprobante acredita la reserva confirmada. El pago solo se acepta definitivamente como parte de una venta confirmada. Si la venta no se concreta por pago incompleto o falta de cupos, se devuelve íntegramente cualquier importe recibido por el medio original; la agencia no registra una reserva confirmada ni descuenta cupos. Los pagos y las devoluciones se registran internamente en pesos chilenos, sin pasarela externa. La reserva conserva el vendedor original (RN08).
 

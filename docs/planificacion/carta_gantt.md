@@ -80,7 +80,7 @@ Cada sprint parte con una clase y termina justo antes de la siguiente.
 | **Hito C17:** sesión de trabajo y revisión de avance | Todos | 11/12 | 11/12 | Sprint 2 | — |
 | H05–H07 Guías, paquetes, salidas y precio | Matías (guías) y Francisco (agenda y paquetes) | 11/12 | 13/12 | H04 | Implementados. Francisco revisó el alta de guías y los menús el 16/12 (#14, #30 y #31). |
 | H09 Confirmar reserva con pago completo | Matías | 11/12 | 14/12 | H06–H07 y registro de clientes | Hecho en modo local (#19 y #20) |
-| H13 Vistas de administrador, vendedor y superadministrador | Diego (ventana) y Matías (menús de consola) | 11/12 | 15/12 | H03 | Parcial. Acceso, cuentas, consultas, reportes y resolución local de solicitudes en ventana. Ventas y edición de catálogo en consola. |
+| H13 Vistas de administrador, vendedor y superadministrador | Diego (ventana) y Matías (menús de consola) | 11/12 | 15/12 | H03 | Implementada · pendiente de validación en escritorio. La ampliación del 17/12 incorpora venta y edición del catálogo. |
 | Informe Técnico Grupal | Diego (todos aportan) | 12/12 | 17/12 | Parte teórica corregida | [Borrador en revisión](../../Informe/README.md) |
 | H08 Salidas vigentes con cupos para vender | Francisco | 14/12 | 15/12 | H06–H07 | Oferta vigente disponible por consola y ventana. |
 | H10 Búsqueda e historial de reservas | Diego | 14/12 | 15/12 | H09 | Búsqueda e historial implementados. Los filtros completos se usan por consola. |

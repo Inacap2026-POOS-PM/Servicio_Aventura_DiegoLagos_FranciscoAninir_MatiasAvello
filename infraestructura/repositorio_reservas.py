@@ -10,7 +10,16 @@ class RepositorioReservas:
     @staticmethod
     def salida(con, identificador):
         return con.execute("""
-            SELECT s.*, p.activo AS paquete_activo
+            SELECT s.*, p.activo AS paquete_activo,
+                   EXISTS (
+                       SELECT 1 FROM paquete_destino pd
+                       WHERE pd.id_paquete = p.id_paquete
+                   ) AND NOT EXISTS (
+                       SELECT 1 FROM paquete_destino pd
+                       LEFT JOIN destino d ON d.id_destino = pd.id_destino
+                       WHERE pd.id_paquete = p.id_paquete
+                         AND (d.disponible IS NULL OR d.disponible <> 1)
+                   ) AS recorrido_disponible
             FROM salida AS s JOIN paquete AS p ON p.id_paquete = s.id_paquete
             WHERE s.id_salida = ?
         """, (identificador,)).fetchone()

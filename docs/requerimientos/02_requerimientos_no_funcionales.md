@@ -1,7 +1,8 @@
 # Requerimientos no funcionales y reglas de negocio
 
 **Proyecto:** Viajes Aventura · TI3021 · Programación Orientada a Objeto Seguro · ES4  
-**Fuente:** Informe integrado de Viajes Aventura (secciones 5, 5.1, 6 y 8.4).  
+**Fuente:** [Informe Técnico Grupal](../../Informe/README.md), apartados 2.2 y 2.3.
+
 **Responsable:** Matías Avello · [Issue #2](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/2) · Criterio ES4 4.1.1
 
 ## 1. Requerimientos no funcionales
@@ -66,7 +67,7 @@ Las reglas del levantamiento se precisan con los acuerdos de la agencia sobre pa
 | RN03 | Cupos libres de una salida = capacidad − cupos vendidos vigentes. Los cupos vendidos vigentes son los confirmados menos las cantidades de cancelaciones aprobadas. El saldo mínimo es cero. | RF16, RF20 | Con capacidad 10, cinco cupos confirmados y dos cancelados con aprobación, verificar siete cupos libres; con diez cupos vigentes, verificar saldo cero. |
 | RN04 | Una reserva únicamente podrá confirmarse cuando existan cupos suficientes y el cliente haya realizado el pago completo. Si dos clientes solicitan el último cupo, tendrá prioridad quien confirme primero su compra. Las reservas no confirmadas no descontarán cupos. Si se recibió dinero, se devuelve íntegramente por el medio original. | RF20 | Intentar confirmar con pago incompleto o cupos insuficientes: no confirmar ni descontar cupos y devolver cualquier importe recibido por el medio original. Con dos solicitudes para el último cupo en la misma base, comprobar que solo una se confirma. |
 | RN05 | Una cancelación aprobada libera solo los cupos devueltos. El sistema registra el reembolso al precio unitario original y por el mismo medio de pago. Una solicitud pendiente conserva los cupos activos. | RF23 | Cancelar un cupo de una reserva de tres a $20.000; verificar dos activos y un registro de devolución de $20.000 al medio original. Una solicitud pendiente no libera cupos. |
-| RN06 | Una salida agotada, vencida o ya iniciada se mantiene en el historial y se excluye del catálogo de ventas. | RF16, RF18 | Consultar oferta e historial con salidas agotadas, vencidas o iniciadas; no deben estar en venta y sí deben conservarse en historial. |
+| RN06 | Solo se ofrecen salidas publicadas, futuras, con cupos libres, paquete activo y todos sus destinos disponibles. Retirar un destino conserva el historial y bloquea las nuevas ventas del recorrido. | RF07, RF16, RF18 | Consultar oferta e historial con salidas agotadas, vencidas, iniciadas o con un destino retirado. Verificar que quedan fuera de la oferta y se conservan en el historial. |
 | RN07 | Cada salida tiene un guía habilitado. No puede haber dos asignaciones simultáneas para el mismo guía. | RF10 | Intentar asignar el mismo guía a dos salidas solapadas; comprobar el rechazo y que se permite otra asignación en fechas habilitadas no superpuestas. |
 | RN08 | El cliente compra por medio de un vendedor. La venta queda ligada a quien la registró y el cliente puede recibir atención de otro agente autorizado. | RF19, RF21 | Registrar la compra con un vendedor y una atención posterior con otro autorizado; comprobar que se conserva la identidad del vendedor original y la del responsable de la atención. |
 

@@ -1,11 +1,12 @@
 """Atención de solicitudes y devoluciones en el registro de la agencia."""
+from presentacion.mensajes import clp
 from dominio.reserva import normalizar_codigo, normalizar_observaciones
 from presentacion.formulario_paquete import campo
 from presentacion.formulario_reserva import leer_entero, leer_opcion
 
 
 def _mostrar(dato):
-    print(f"Devolución registrada por ${dato.monto_clp} CLP al medio {dato.medio}. "
+    print(f"Devolución registrada por {clp(dato.monto_clp)} al medio {dato.medio}. "
           f"Cupos activos: {dato.cupos_activos}.")
 
 

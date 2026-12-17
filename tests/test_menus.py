@@ -36,7 +36,7 @@ class TestMenus(BaseAgencia):
         inicio = date.today() + timedelta(days=190)
         texto = self.opcion("3", ["3","2","1","fecha",str(inicio),str(inicio),
                                   "Punto de encuentro", "10","3000","0","10","25"])
-        self.assertIn("20000 CLP", texto)
+        self.assertIn("20.000 CLP", texto)
         salidas = self.catalogo.filtrar_salidas(inicio, inicio, 10)
         self.assertEqual(len(salidas), 1)
         siguiente = str(inicio + timedelta(days=14))
@@ -73,7 +73,7 @@ class TestMenus(BaseAgencia):
         self.assertIn("Reserva confirmada correctamente", texto)
         codigo = self.ventas.buscar(rut)[0]["codigo"]
         self.assertIn(codigo, self.opcion("6", [rut, "", ""]))
-        self.assertIn("20000 CLP", self.opcion("7", ["2",codigo,"1","Viaja una persona menos","s"]))
+        self.assertIn("20.000 CLP", self.opcion("7", ["2",codigo,"1","Viaja una persona menos","s"]))
         self.assertIn("pendiente", self.opcion("7", ["2",codigo,"2","Petición del cliente","s"]))
         self.entrar("inicial")
-        self.assertIn("40000 CLP", self.opcion("8", ["2","1","s"]))
+        self.assertIn("40.000 CLP", self.opcion("8", ["2","1","s"]))

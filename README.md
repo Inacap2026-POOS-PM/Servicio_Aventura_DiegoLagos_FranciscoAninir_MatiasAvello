@@ -2,7 +2,7 @@
 
 **TI3021 · Programación Orientada a Objeto Seguro · Evaluación Sumativa 4 · INACAP**
 
-Aplicación de escritorio en Python para **Viajes Aventura**. Al iniciar, intenta abrir la ventana gráfica. La consola (`--consola`) permite realizar el flujo completo de ventas y las operaciones disponibles en cada modo de instalación.
+**Servicio Aventura** es la aplicación de escritorio en Python de la agencia **Viajes Aventura**. Al iniciar, intenta abrir la ventana gráfica. La consola (`--consola`) ofrece una alternativa para operar con los mismos servicios.
 
 Cada paquete combina uno o más destinos y se programa en salidas con fecha, punto de encuentro, guía, precio y cupos disponibles.
 
@@ -52,9 +52,9 @@ El detalle está disponible en [roles y responsabilidades](docs/planificacion/ro
 
 ## Estado del desarrollo
 
-Código de referencia del 17/12/2026 en `main` · [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La integración de servicios se registró en [`ad9df6f`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/ad9df6f), la ventana en [`73778af`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/73778af) y el cambio de arranque en [`4b05fd2`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4b05fd2). La [ejecución de 82 pruebas con Tk](#evidencia-del-16122026) corresponde a `73778af`. Queda por registrar una ejecución después del cambio de arranque.
+La actualización del 17/12/2026 amplía el código de [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La validación de estos cambios sigue pendiente. La integración de servicios se registró en [`ad9df6f`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/ad9df6f), la ventana en [`73778af`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/73778af) y el cambio de arranque en [`4b05fd2`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4b05fd2). La [ejecución de 82 pruebas con Tk](#evidencia-del-16122026) corresponde a `73778af`. Queda por registrar una ejecución después del cambio de arranque.
 
-El vendedor puede filtrar salidas por fecha y cupos con la opción 8 de la consola. Las consultas distinguen las tarifas vigentes de los importes fijados al publicar. Las cuatro pruebas de estos cambios figuran en la [tabla de aceptación](#aceptación-por-criterio) con la referencia `df4f28f`.
+El vendedor puede filtrar salidas por fecha y cupos desde la ventana o con la opción 8 de la consola. Las consultas distinguen las tarifas vigentes de los importes fijados al publicar. Las cuatro pruebas anteriores de consola y precios figuran en la [tabla de aceptación](#aceptación-por-criterio) con la referencia `df4f28f`.
 
 «Implementada» indica que existe código y una vía para usar la función. La validación del equipo y el cierre de cada issue se registran por separado. En modo local, SQLite confirma la venta. En modo vinculado, la solicitud queda pendiente hasta que Supabase responda.
 
@@ -72,7 +72,7 @@ El vendedor puede filtrar salidas por fecha y cupos con la opción 8 de la conso
 | H10 | Implementada | Consulta por código o RUT con filtros. |
 | H11 | Implementada en modo local | Correcciones de observaciones y cancelaciones con devolución interna. La gestión remota queda fuera de esta versión. |
 | H12 | Implementada | Reporte con datos de SQLite por fecha de inicio de salida. |
-| H13 | Parcial | La ventana permite iniciar y cerrar sesión, usar el menú del rol, administrar cuentas, consultar el catálogo, buscar reservas y ver reportes según los permisos. En modo local, administración también puede resolver cancelaciones totales. El alta de clientes, la confirmación de reservas, la gestión de cambios y cancelaciones por el vendedor y la edición del catálogo se realizan en la consola. Los cambios de reservas y las cancelaciones están disponibles solo en modo local. |
+| H13 | Implementada · pendiente de validación en escritorio | La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las cancelaciones totales locales y consulta reportes. En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta. |
 | H14 | Implementada en modo vinculado | Cola cifrada, reintentos y resultado por referencia. Ver [evidencias de reconexión y reintento](docs/evidencias/README.md). |
 | H15 | Parcial | Se comprobó la instalación desde un clon limpio. Quedan la reserva cronometrada de #27, la revisión final y el ensayo de #29. |
 | H16 | Implementada | Cambiar fechas conserva el recorrido. Administración y ventas pueden filtrar por fecha y cupos. |
@@ -104,7 +104,7 @@ La aplicación registra el importe y el medio de pago. No efectúa transacciones
 ## Estructura del proyecto
 
 ```text
-Servicio_Aventura/
+./
 │
 ├── aplicacion/       # Arranque y servicios de aplicación
 ├── dominio/          # Entidades, validaciones y excepciones
@@ -471,9 +471,9 @@ El asistente conserva las claves locales y guarda automáticamente la configurac
 
 Una vez configurada la cuenta inicial, `main.py` intenta abrir la ventana. Si faltan los componentes gráficos o el equipo no dispone de pantalla, el programa avisa y continúa en consola. El argumento `--ventana` exige la interfaz gráfica y muestra un aviso si no puede abrirla.
 
-La ventana permite iniciar y cerrar sesión, usar el menú del rol, administrar cuentas, consultar el catálogo, buscar reservas y ver reportes según los permisos. En modo local, administración también puede resolver cancelaciones totales.
+La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las cancelaciones totales locales y consulta reportes. En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta.
 
-El alta de clientes, la confirmación de reservas, la gestión de cambios y cancelaciones por el vendedor y la edición del catálogo se realizan en la consola. Los cambios de reservas y las cancelaciones están disponibles solo en modo local. Para seguir las instrucciones numeradas de esta guía, iniciar la consola desde la raíz del proyecto.
+Para seguir las instrucciones numeradas de consola, iniciar desde la raíz del proyecto. En la ventana, el vendedor trabaja en **Salidas disponibles** y **Buscar reserva**. Administración utiliza **Destinos**, **Guías**, **Paquetes** y **Salidas**. Al retirar un destino se conservan las ventas anteriores y se bloquean nuevas ventas de los recorridos afectados.
 
 ```powershell
 .\.venv\Scripts\python.exe main.py --consola
@@ -691,13 +691,17 @@ Para reproducir la prueba offline, utilizar una instalación vinculada y una sal
 
 Los detalles técnicos se registran localmente cuando corresponde. Revisarlos de forma privada y compartir únicamente mensajes anonimizados si se solicita ayuda.
 
+## Actualización de una instalación vinculada
+
+Para aplicar RF07 a un proyecto de pruebas ya instalado, revisar y ejecutar la versión completa de [05_operaciones_sincronizadas.sql](supabase/sql/05_operaciones_sincronizadas.sql) antes de reabrir las ventas. El script actualiza las funciones y los permisos del esquema. Conservar el origen vinculado y las claves locales. La regla remota se aplica al catálogo recibido por Supabase. Comprobar la sincronización del retiro antes de validar una solicitud remota. En una instalación exclusivamente local no se ejecutan scripts de Supabase.
+
 ## Pruebas del sistema
 
 Las pruebas automatizadas utilizan servicios reales y, cuando corresponde, SQLite temporal, cuentas ficticias y claves aleatorias. Las pruebas HTTP controlan las respuestas mediante `httpx.MockTransport`; no utilizan credenciales ni proyectos reales. La lógica de recuperación, cifrado y almacenamiento pertenece al código del proyecto.
 
 ### Archivos de pruebas
 
-Hay **82 métodos de prueba** en el código de referencia. El 16/12/2026 se registraron 82 aprobados con Tk en `73778af`. Sin Tk o sin pantalla se omiten siete pruebas gráficas. La comprobación de ausencia de SQL en presentación se ejecuta también sin ventana.
+La versión actual contiene **85 métodos de prueba**. Nueve requieren Tk, CustomTkinter y una pantalla. Los resultados de `73778af` corresponden a las 82 pruebas de aquel commit. La nueva ejecución está pendiente. Entre los cambios están la prueba de retiro de destinos, dos pruebas de controladores gráficos y la validación de la segunda entrada de contraseña.
 
 | Archivo | Métodos |
 |---|---:|
@@ -714,10 +718,10 @@ Hay **82 métodos de prueba** en el código de referencia. El 16/12/2026 se regi
 | [test_postventa.py](tests/test_postventa.py) | 5 |
 | [test_precio.py](tests/test_precio.py) | 6 |
 | [test_rollback.py](tests/test_rollback.py) | 1 |
-| [test_salidas_vigentes.py](tests/test_salidas_vigentes.py) | 11 |
+| [test_salidas_vigentes.py](tests/test_salidas_vigentes.py) | 12 |
 | [test_solicitudes.py](tests/test_solicitudes.py) | 3 |
-| [test_ventana.py](tests/test_ventana.py) | 8 |
-| **Total** | **82** |
+| [test_ventana.py](tests/test_ventana.py) | 10 |
+| **Total** | **85** |
 
 ### Ejecutar las pruebas
 
@@ -774,6 +778,15 @@ FROM aventura.pago;
 ```
 
 Utilizar exclusivamente datos ficticios. No modificar la base habitual ni compartir información privada.
+
+## Verificación pendiente de la actualización
+
+| Criterio | Comprobación que debe registrar el equipo | Resultado |
+|---|---|---|
+| RF07 y RN06 | Publicar, vender, cotizar de nuevo, retirar un destino e intentar confirmar. Revisar oferta, historial, pagos y cupos en ambos modos. | Pendiente |
+| H13 | Probar alta de cliente, venta, filtro, gestión del catálogo, confirmación de clave y posventa local. Revisar solicitudes en modo vinculado. | Pendiente |
+| RNF08 | Comprobar el rechazo tras sincronizar el retiro, sin duplicar una venta ya confirmada. | Pendiente |
+| H15 | Ejecutar la suite, registrar el commit y medir el tiempo hasta la primera venta desde un clon limpio. | Pendiente |
 
 ## Aceptación por criterio
 

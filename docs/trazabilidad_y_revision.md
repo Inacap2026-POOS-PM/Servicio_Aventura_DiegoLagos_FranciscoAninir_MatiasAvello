@@ -2,7 +2,7 @@
 
 **TI3021 · Programación Orientada a Objeto Seguro · ES4** · Issue #10 · Responsable de calidad: Diego Lagos
 
-La matriz relaciona los [diagramas](diagramas/README.md), la [planificación](planificacion/backlog_y_sprints.md) y el [informe técnico único](../Informe/README.md). El código de referencia al 17/12/2026 es [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21).
+La matriz relaciona los [diagramas](diagramas/README.md), la [planificación](planificacion/backlog_y_sprints.md) y el [informe técnico único](../Informe/README.md). La actualización del 17/12/2026 amplía el código de [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La validación de estos cambios sigue pendiente.
 
 ## Matriz de trazabilidad
 
@@ -24,18 +24,24 @@ Cada requerimiento se sigue hasta su caso de uso, su proceso BPMN, sus clases, s
 | RF15 | Gestionar paquetes y programar salidas | — | `ServicioCatalogo` | `paquete.activo` | H06 |
 | RF16 | Consultar destinos y salidas disponibles | 04 · Consultar oferta | `SalidaCatalogo.cupos_disponibles()`, `ServicioCatalogo` | `salida`, `reserva` | H08 |
 | RF17 | Filtrar salidas por fecha y cupos | — | `ServicioCatalogo.filtrar_salidas()` y `ServicioCatalogo.listar_salidas_vigentes()` | `salida` | H16 |
-| RF18 | Reutilizar salida («extend») | 03 · ¿Reutiliza paquete? | `ServicioCatalogo.reutilizar_salida()` | `paquete`, `salida` | H16 |
+| RF18 | Reutilizar salida («extend») | 03 · ¿Reutilizar una salida? | `ServicioCatalogo.reutilizar_salida()` | `paquete`, `salida` | H16 |
 | RF19 | Confirmar reserva («include» Validar datos del cliente) | 04 · Entregar datos del cliente | `Cliente`, `ServicioClientes`, `Seguridad` | `cliente`, `reserva` | H09 |
 | RF20 | Confirmar reserva («include» Registrar pago completo) | 04 · Recibir pago y confirmar cupos | `ServicioReservas.confirmar()`, `ServicioReservasRemotas.confirmar()`, `SincronizadorSupabase` | `reserva`, `pago`, `operacion_sincronizada`, `solicitud_remota` | H09, H14 |
 | RF21 | Confirmar reserva | 04 | `Reserva` (vende `Usuario`) | `reserva.id_vendedor`, `solicitud_remota.id_vendedor` | H09, H14 |
 | RF22 | Consultar historial | — | `ServicioReservas.buscar()`, `RepositorioReservas.historial()` | `cliente.rut_idx`, `reserva.codigo` | H10 |
 | RF23 | Modificar reserva o cancelar parte de los cupos, Solicitar cancelación total, Resolver cancelación total | — | `Cancelacion`, `Devolucion`, `ServicioCancelaciones` | `cancelacion`, `devolucion` | H11 |
 | RF24 | Consultar historial, Consultar reservas y rendimiento | — | `RepositorioReservas.historial()`, `ServicioReportes.por_periodo()` | `reserva`, `pago`, `devolucion` | H10, H12 |
-| RF25 | Todos (interfaz de los tres roles) | — | Consola: `presentacion/consola_acceso.py`. Ventana: `VentanaPrincipal`, `InicioSesion`, `Vista` | — | H13 |
+| RF25 | Operaciones por rol | 03 y 04 | `VentanaPrincipal`, `InicioSesion`, `Vista`, `VistaCuentas`, `VistaBuscarReserva`, `VistaCancelaciones`, `VistaReportes` y funciones de `presentacion/formularios_ventana.py` | Las de cada servicio | H13 |
 
-La consola proporciona el flujo completo de venta con `python main.py --consola`. La ventana se abre por defecto y cubre parte de RF25. La ventana permite iniciar y cerrar sesión, usar el menú del rol, administrar cuentas, consultar el catálogo, buscar reservas y ver reportes según los permisos. En modo local, administración también puede resolver cancelaciones totales. El alta de clientes, la confirmación de reservas, la gestión de cambios y cancelaciones por el vendedor y la edición del catálogo se realizan en la consola. Los cambios de reservas y las cancelaciones están disponibles solo en modo local. El [estado de las historias](../README.md#estado-del-desarrollo) distingue el alcance de cada modo.
+La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las cancelaciones totales locales y consulta reportes. En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta. La consola se inicia con `python main.py --consola`.
+
+### Verificación de RF07 y RN06
+
+`SalidaCatalogo.se_puede_vender()` excluye los recorridos afectados. `RepositorioReservas.salida()` y `ServicioReservas._cotizar()` impiden el acceso directo a la venta por identificador. La función remota `av_confirmar_reserva` verifica la disponibilidad registrada en Supabase. Queda por ejecutar el caso de retiro y conservar la evidencia local y vinculada.
 
 ## Observaciones históricas sobre el informe base del 02/12/2026
+
+Los nombres antiguos de esta tabla corresponden al informe inicial. Las referencias actuales se encuentran en la matriz anterior y en el informe único. La movilización continúa pendiente de aclaración.
 
 | # | Dónde | Problema | Corrección propuesta | Quién |
 |---|---|---|---|---|

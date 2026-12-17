@@ -1,4 +1,5 @@
 """Consultas de reservas con filtros opcionales."""
+from presentacion.mensajes import clp
 from dominio.cliente import normalizar_rut
 from dominio.errores import DatosInvalidos
 from dominio.pago import validar_entero_positivo
@@ -33,7 +34,7 @@ def historial(reservas):
         print(f"Paquete {f['id_paquete']} {f['paquete']} · Salida {f['id_salida']} "
               f"del {f['inicio']} al {f['termino']} · Vendedor {f['id_vendedor']} {f['vendedor']}")
         print(f"Comprados {f['cantidad_inicial']} · Devueltos {f['devueltos']} · Activos {f['activos']}")
-        print(f"Pago original ${f['monto_clp']} CLP · {f['medio']}")
+        print(f"Pago original {clp(f['monto_clp'])} · {f['medio']}")
         if f["pendiente"]:
             print("Cancelación total pendiente.")
         if f["observaciones"]:

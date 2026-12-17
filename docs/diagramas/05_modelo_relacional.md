@@ -29,7 +29,8 @@ erDiagram
     CLIENTE ||--o{ RESERVA : "compra"
     RESERVA ||--|| PAGO : "se paga con"
     RESERVA ||--o{ CANCELACION : "puede tener"
-    USUARIO ||--o{ CANCELACION : "solicita / resuelve"
+    USUARIO ||--o{ CANCELACION : "solicita"
+    USUARIO |o--o{ CANCELACION : "resuelve"
     CANCELACION ||--o| DEVOLUCION : "origina"
     PAGO ||--o{ DEVOLUCION : "se devuelve por"
 

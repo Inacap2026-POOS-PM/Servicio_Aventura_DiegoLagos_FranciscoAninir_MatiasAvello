@@ -463,6 +463,17 @@ BEGIN
            FROM aventura.paquete
            WHERE id_paquete = salida.id_paquete
              AND activo = 1
+       )
+       -- RF07. Un recorrido vacío o con destinos retirados no admite ventas.
+       OR NOT EXISTS (
+           SELECT 1 FROM aventura.paquete_destino AS pd
+           WHERE pd.id_paquete = salida.id_paquete
+       )
+       OR EXISTS (
+           SELECT 1 FROM aventura.paquete_destino AS pd
+           LEFT JOIN aventura.destino AS d ON d.id_destino = pd.id_destino
+           WHERE pd.id_paquete = salida.id_paquete
+             AND d.disponible IS DISTINCT FROM 1
        ) THEN
 
         motivo := 'salida';
