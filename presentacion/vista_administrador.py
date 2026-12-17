@@ -187,8 +187,7 @@ def vista_salidas(padre, ventana):
     def mostrar(filas):
         v.mostrar([(s.id_salida, s.paquete, s.inicio, s.termino,
                     f"{s.cupos_vendidos}/{s.cupo_maximo}", clp(s.precio_clp),
-                    "Retirada de venta" if not s.paquete_activo or not all(
-                        d.disponible for d in s.destinos) else s.estado) for s in filas])
+                    s.estado_actual(ventana.catalogo.hoy()).capitalize()) for s in filas])
 
     def reiniciar():
         ok, filas = v.ejecutar(ventana.catalogo.historial_salidas)

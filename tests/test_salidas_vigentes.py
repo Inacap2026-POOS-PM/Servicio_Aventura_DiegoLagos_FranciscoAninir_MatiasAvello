@@ -309,3 +309,24 @@ class TestSalidasVigentes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestEstadoActual(unittest.TestCase):
+    """RF27: el estado de la salida se deriva de la fecha, el recorrido y los cupos."""
+
+    def salida(self, vendidos=0, activo=True, inicio=date(2027, 1, 10), termino=date(2027, 1, 12)):
+        from dominio.destino import Destino
+        from dominio.salida import SalidaCatalogo
+        return SalidaCatalogo(1, "Paquete", (Destino("Mina", "Ficticio", "Lota", 5_000),),
+                              inicio, termino, "Plaza", 20_000, 10, vendidos, "publicada", activo, 5_000)
+
+    def test_estados_derivados(self):
+        casos = ((self.salida(), date(2027, 1, 1), "disponible"),
+                 (self.salida(vendidos=10), date(2027, 1, 1), "agotada"),
+                 (self.salida(), date(2027, 1, 11), "en curso"),
+                 (self.salida(), date(2027, 1, 13), "finalizada"),
+                 (self.salida(activo=False), date(2027, 1, 1), "retirada de venta"))
+        for salida, hoy, esperado in casos:
+            with self.subTest(esperado=esperado):
+                self.assertEqual(salida.estado_actual(hoy), esperado)
+                self.assertEqual(salida.se_puede_vender(hoy), esperado == "disponible")

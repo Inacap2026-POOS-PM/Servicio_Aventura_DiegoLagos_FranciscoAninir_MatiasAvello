@@ -116,13 +116,18 @@ class SalidaCatalogo:
         """Capacidad menos cupos vendidos vigentes; mínimo cero (RN03)."""
         return max(0, self.cupo_maximo - self.cupos_vendidos)
 
+    def estado_actual(self, hoy: date) -> str:
+        """RF27: estado derivado de la publicación, el recorrido, la fecha y los cupos.
+        No se guarda: así nunca queda desactualizado."""
+        if (self.estado != "publicada" or not self.paquete_activo or not self.destinos
+                or not all(d.disponible for d in self.destinos)):
+            return "retirada de venta"
+        if self.termino < hoy:
+            return "finalizada"
+        if self.inicio <= hoy:
+            return "en curso"
+        return "agotada" if self.cupos_disponibles() == 0 else "disponible"
+
     def se_puede_vender(self, hoy: date) -> bool:
         """Publicada, con recorrido disponible, fecha futura y cupos libres (RF07 y RN06)."""
-        return (
-            self.estado == "publicada"
-            and self.paquete_activo
-            and bool(self.destinos)
-            and all(d.disponible for d in self.destinos)
-            and self.inicio > hoy
-            and self.cupos_disponibles() > 0
-        )
+        return self.estado_actual(hoy) == "disponible"
