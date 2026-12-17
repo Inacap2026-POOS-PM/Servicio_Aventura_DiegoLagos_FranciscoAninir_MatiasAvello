@@ -117,6 +117,7 @@ classDiagram
         +estado: str
         +paquete_activo: bool
         +cupos_disponibles() int
+        +estado_actual(hoy) str
         +se_puede_vender(hoy) bool
     }
 
@@ -274,6 +275,8 @@ classDiagram
         +desactivar(identificador) None
         +listar() list
         +datos_edicion(identificador) tuple
+        +mi_perfil() tuple
+        +cambiar_clave(actual, nueva, confirmacion) None
         -_autorizar(con) None
         -_proteger(datos) tuple
     }
@@ -284,6 +287,7 @@ classDiagram
         +repo: RepositorioClientes
         +registrar(cliente) int
         +buscar_por_rut(rut) Cliente opcional
+        +actualizar_contacto(rut, telefono, correo) Cliente
         -_autorizar(con) None
     }
     class ServicioCatalogo {
@@ -315,6 +319,7 @@ classDiagram
         +cotizar(id_salida, cantidad)
         +confirmar(solicitud) Reserva
         +buscar(valor, vendedor, paquete)
+        +comprobante(codigo) str
     }
     class ServicioReservasRemotas {
         +sincronizador: SincronizadorSupabase
@@ -336,6 +341,8 @@ classDiagram
     }
     class ServicioReportes {
         +por_periodo(desde, hasta)
+        +por_vendedor(desde, hasta) list
+        +mis_ventas(desde, hasta) list
     }
     class Seguridad {
         -_cifrador
@@ -629,8 +636,22 @@ classDiagram
         +buscar()
         -_actual()
         -_detalle()
+        -_comprobante()
         -_editar()
         -_cancelar()
+    }
+    class VistaClientes {
+        +buscar()
+        -_contacto()
+    }
+    class VistaMisVentas {
+        +consultar()
+    }
+    class VistaActividadVendedores {
+        +consultar()
+    }
+    class VistaPerfil {
+        +guardar()
     }
     VentanaPrincipal *-- InicioSesion
     VentanaPrincipal *-- Vista
@@ -638,12 +659,20 @@ classDiagram
     Vista <|-- VistaCancelaciones
     Vista <|-- VistaReportes
     Vista <|-- VistaBuscarReserva
+    Vista <|-- VistaClientes
+    Vista <|-- VistaMisVentas
+    Vista <|-- VistaActividadVendedores
+    VentanaPrincipal *-- VistaPerfil
     InicioSesion ..> ServicioAcceso
     VistaCuentas ..> ServicioUsuarios
     VistaCancelaciones ..> ServicioCancelaciones
     VistaReportes ..> ServicioReportes
     VistaBuscarReserva ..> ServicioReservas
     VistaBuscarReserva ..> ServicioCancelaciones
+    VistaClientes ..> ServicioClientes
+    VistaMisVentas ..> ServicioReportes
+    VistaActividadVendedores ..> ServicioReportes
+    VistaPerfil ..> ServicioUsuarios
 ```
 
 | Archivo | Contenido |
@@ -651,11 +680,12 @@ classDiagram
 | `presentacion/ventana_principal.py` | `VentanaPrincipal` (inicio con un mosaico por sección, barra superior y vuelta al inicio con Esc), la función `secciones(usuario, local)` que decide el menú de cada rol y `ejecutar()`, con la misma firma que la consola |
 | `presentacion/tema.py` | Diseño negro con naranjo: `aplicar_tema()` define los colores de todos los controles de customtkinter y `elegir_fuente()` la letra. No contiene reglas |
 | `presentacion/inicio_sesion.py` | `InicioSesion` |
+| `presentacion/vista_perfil.py` | `VistaPerfil`: datos propios y cambio de contraseña (RF30) |
 | `presentacion/componentes.py` | `Vista`: título, tabla, aviso y `ejecutar()`, que muestra el texto de `ErrorAgencia` y nunca la traza |
 | `presentacion/vista_superadministrador.py` | `VistaCuentas` |
-| `presentacion/vista_administrador.py` | `VistaCancelaciones`, `VistaReportes` y las funciones `vista_destinos()`, `vista_guias()`, `vista_paquetes()` y `vista_salidas()`, que habilitan la gestión del catálogo mediante servicios |
-| `presentacion/vista_agente.py` | `VistaBuscarReserva`, `vista_salidas_disponibles()`, `_cliente()`, `_reservar()` y `_solicitudes()`. El historial permite filtrar por vendedor y paquete. El vendedor utiliza `ServicioClientes` y `ServicioReservas` o `ServicioReservasRemotas` según el modo |
-| `presentacion/formularios_ventana.py` | `formulario()`, `boton()`, `entero()`, `filtros()` y `operar_seleccion()` |
+| `presentacion/vista_administrador.py` | `VistaCancelaciones`, `VistaReportes`, `VistaActividadVendedores` y las funciones `vista_destinos()`, `vista_guias()`, `vista_paquetes()` y `vista_salidas()`, que habilitan la gestión del catálogo mediante servicios |
+| `presentacion/vista_agente.py` | `VistaBuscarReserva` (con comprobante), `VistaClientes`, `VistaMisVentas`, `vista_salidas_disponibles()`, `_cliente()`, `_reservar()` y `_solicitudes()`. El historial permite filtrar por vendedor y paquete. El vendedor utiliza `ServicioClientes` y `ServicioReservas` o `ServicioReservasRemotas` según el modo |
+| `presentacion/formularios_ventana.py` | `formulario()`, `boton()`, `entero()`, `filtros()`, `operar_seleccion()`, `ver_texto()`, `barra_periodo()` y `periodo()` |
 | `presentacion/mensajes.py` | `clp()` da formato a los importes y `mensaje_error()` traduce errores de aplicación |
 
 `RepositorioBase.obtener(self, con, *valores)` admite una o varias partes de la clave. La firma del diagrama abrevia el último parámetro como `valores`.

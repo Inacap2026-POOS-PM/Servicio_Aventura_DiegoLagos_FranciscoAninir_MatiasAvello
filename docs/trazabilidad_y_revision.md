@@ -32,6 +32,12 @@ Cada requerimiento se sigue hasta su caso de uso, su proceso BPMN, sus clases, s
 | RF23 | Modificar reserva o cancelar parte de los cupos, Solicitar cancelación total, Resolver cancelación total | — | `Cancelacion`, `Devolucion`, `ServicioCancelaciones` | `cancelacion`, `devolucion` | H11 |
 | RF24 | Consultar historial, Consultar reservas y rendimiento | — | `RepositorioReservas.historial()`, `ServicioReportes.por_periodo()` | `reserva`, `pago`, `devolucion` | H10, H12 |
 | RF25 | Operaciones por rol | 03 y 04 | `VentanaPrincipal`, `InicioSesion`, `Vista`, `VistaCuentas`, `VistaBuscarReserva`, `VistaCancelaciones`, `VistaReportes` y funciones de `presentacion/formularios_ventana.py` | Las de cada servicio | H13 |
+| RF26 | Gestionar clientes | — | `ServicioClientes.actualizar_contacto()`, `VistaClientes` | `cliente` | H17 |
+| RF27 | Consultar salidas | — | `SalidaCatalogo.estado_actual()` | `salida` | H16 |
+| RF28 | Confirmar reserva | 04 | `Reserva` (precio contratado), `Salida` (precio al publicar) | `reserva.precio_unit_clp`, `salida.precio_clp` | H07, H11 |
+| RF29 | Consultar historial | — | `ServicioReservas.comprobante()`, `RepositorioReservas.comprobante()`, `ver_texto()` | `reserva`, `pago`, `cancelacion`, `devolucion` | H19 |
+| RF30 | Mi perfil | — | `ServicioUsuarios.mi_perfil()`, `ServicioUsuarios.cambiar_clave()`, `VistaPerfil` | `usuario` | H20 |
+| RF31 | Consultar solicitudes | 04 | `ServicioReservasRemotas.listar_solicitudes()` | `solicitud_remota` | H14 |
 
 La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las cancelaciones totales locales y consulta reportes. En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta. La consola se inicia con `python main.py --consola`.
 

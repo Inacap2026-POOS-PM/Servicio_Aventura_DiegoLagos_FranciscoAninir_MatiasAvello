@@ -247,6 +247,9 @@ La tabla separa las funciones disponibles de las validaciones y tareas de cierre
 | Rendimiento (RNF11) | Sin medir | Falta medirlo en el equipo de la demostración. |
 | Indicador de movilización (RF19) | Opcional | Se mantiene opcional hasta que el docente precise su significado. |
 | Revisión cruzada y ensayo (#29) | Parcial | Francisco revisó las guías, los menús y el UML. Queda registrar el ensayo individual de los tres integrantes y las preguntas del equipo. |
+| Ampliación del 17/12 (RF26–RF31, RN09–RN13, H17–H20) | Implementada en su mayoría | Clientes, comprobante TXT, Mi perfil, Mis ventas y actividad de vendedores, filtros por destino y precio, regla de 48 horas y estados derivados de las salidas, con 100 pruebas aprobadas. Es un cambio de alcance del equipo, sin aprobación docente. |
+| Transporte por salida y ampliación de guías (RF19, RN10, RF09, RF10) | Trabajo futuro | Cambian tablas que también existen en Supabase y obligarían a cada integrante a volver a ejecutar los scripts SQL de su proyecto; en la víspera de la entrega se priorizó la estabilidad. |
+| Cancelación por la agencia, excepciones para salidas iniciadas, comparación de períodos, destinos populares y CSV | Trabajo futuro | No alcanzaron para el 18/12; se priorizó el núcleo obligatorio. |
 
 ## 9. Anexos
 

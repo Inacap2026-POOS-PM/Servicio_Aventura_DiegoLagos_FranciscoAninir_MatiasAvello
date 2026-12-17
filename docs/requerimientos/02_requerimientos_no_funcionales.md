@@ -71,6 +71,16 @@ Las reglas del levantamiento se precisan con los acuerdos de la agencia sobre pa
 | RN07 | Cada salida tiene un guía habilitado. No puede haber dos asignaciones simultáneas para el mismo guía. | RF10 | Intentar asignar el mismo guía a dos salidas solapadas; comprobar el rechazo y que se permite otra asignación en fechas habilitadas no superpuestas. |
 | RN08 | El cliente compra por medio de un vendedor. La venta queda ligada a quien la registró y el cliente puede recibir atención de otro agente autorizado. | RF19, RF21 | Registrar la compra con un vendedor y una atención posterior con otro autorizado; comprobar que se conserva la identidad del vendedor original y la del responsable de la atención. |
 
+**Reglas agregadas por el equipo el 17/12/2026** (cambio de alcance, sin aprobación docente):
+
+| ID | Regla | Relacionado con | Criterio de comprobación | Estado |
+| --- | --- | --- | --- | --- |
+| RN09 | Reutilizar una salida o un recorrido no altera las reservas ni los recorridos anteriores. | RF18 | Reutilizar una salida con ventas y verificar que las ventas anteriores no cambian. | Implementada para salidas; copiar un paquete con recorrido distinto queda como trabajo futuro |
+| RN10 | El transporte se incluye en el precio de la salida. | RF19 | — | Trabajo futuro: la movilización sigue opcional en las reservas |
+| RN11 | Una venta conserva el precio contratado; las devoluciones usan ese precio. | RF28, RF23 | Cambiar tarifas después de vender y devolver un cupo al precio original. | Implementada |
+| RN12 | El RUT del cliente es único y no se edita libremente. | RF26 | Registrar dos veces el mismo RUT y actualizar el contacto sin cambiar el RUT. | Implementada |
+| RN13 | Solo hay comprobante de reservas confirmadas, cancelaciones aprobadas y devoluciones registradas; nunca de solicitudes pendientes. | RF29 | Pedir el comprobante de un código inexistente o pendiente y verificar el rechazo. | Implementada |
+
 ## 4. Consistencia y seguimiento
 
 - Los identificadores RNF01–RNF12 y RN01–RN08 coinciden con el informe y se mantienen sin guion.

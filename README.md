@@ -701,11 +701,12 @@ Las pruebas automatizadas utilizan servicios reales y, cuando corresponde, SQLit
 
 ### Archivos de pruebas
 
-La versión actual contiene **85 métodos de prueba**. Nueve requieren Tk, CustomTkinter y una pantalla. Los resultados de `73778af` corresponden a las 82 pruebas de aquel commit; las 85 actuales se ejecutaron el 17/12/2026 (ver evidencia de esa fecha). Entre los cambios están la prueba de retiro de destinos, dos pruebas de controladores gráficos y la validación de la segunda entrada de contraseña.
+La versión actual contiene **100 métodos de prueba**. Doce requieren Tk, CustomTkinter y una pantalla. Los resultados de `73778af` corresponden a las 82 pruebas de aquel commit; las 100 actuales se ejecutaron el 17/12/2026 (ver evidencia de esa fecha). Entre los cambios están la prueba de retiro de destinos, dos pruebas de controladores gráficos y la validación de la segunda entrada de contraseña.
 
 | Archivo | Métodos |
 |---|---:|
 | [test_acceso.py](tests/test_acceso.py) | 5 |
+| [test_atencion_cliente.py](tests/test_atencion_cliente.py) | 7 |
 | [test_cifrado.py](tests/test_cifrado.py) | 4 |
 | [test_concurrencia.py](tests/test_concurrencia.py) | 1 |
 | [test_destinos.py](tests/test_destinos.py) | 7 |
@@ -715,13 +716,13 @@ La versión actual contiene **85 métodos de prueba**. Nueve requieren Tk, Custo
 | [test_menus.py](tests/test_menus.py) | 3 |
 | [test_paquetes_salidas.py](tests/test_paquetes_salidas.py) | 13 |
 | [test_persona.py](tests/test_persona.py) | 4 |
-| [test_postventa.py](tests/test_postventa.py) | 5 |
+| [test_postventa.py](tests/test_postventa.py) | 8 |
 | [test_precio.py](tests/test_precio.py) | 6 |
 | [test_rollback.py](tests/test_rollback.py) | 1 |
-| [test_salidas_vigentes.py](tests/test_salidas_vigentes.py) | 12 |
+| [test_salidas_vigentes.py](tests/test_salidas_vigentes.py) | 14 |
 | [test_solicitudes.py](tests/test_solicitudes.py) | 3 |
-| [test_ventana.py](tests/test_ventana.py) | 10 |
-| **Total** | **85** |
+| [test_ventana.py](tests/test_ventana.py) | 13 |
+| **Total** | **100** |
 
 ### Ejecutar las pruebas
 
@@ -773,6 +774,7 @@ El commit `c4ab908` superó las 70 pruebas en una copia limpia con entorno virtu
 |---|---|---|---|
 | Suite completa con Tkinter | 85 de 85 pruebas aprobadas en 82,9 s (Python 3.14 con Tk 8.6, CachyOS, equipo de Diego) | 17/12/2026 | `98f2d27` |
 | Ventana con el diseño negro con naranjo | Inicio de sesión, inicio por rol, secciones y formularios revisados en capturas de la ventana real con datos ficticios en una base temporal | 17/12/2026 | `98f2d27` |
+| Suite con la ampliación del 17/12 | 100 de 100 pruebas aprobadas en 104,0 s (Python 3.14 con Tk 8.6, CachyOS): clientes, comprobante, perfil, 48 horas, reportes de ventas, filtros y estados de salida | 17/12/2026 | [`185a648`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/185a648) |
 
 Las [evidencias de H14](docs/evidencias/README.md) documentan la desconexión, la reconexión y el reintento de la función remota. Quedan por comprobar el reenvío HTTP completo tras perder una respuesta y la competencia por el último cupo en Supabase. La demostración de la clase abstracta y el ensayo de defensa corresponden al equipo.
 
