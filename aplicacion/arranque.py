@@ -1,4 +1,3 @@
-
 """Inicialización y ejecución de Servicio Aventura."""
 
 import argparse
@@ -18,7 +17,44 @@ from infraestructura.registro_tecnico import configurar_registros
 from presentacion.mensajes import mostrar_error
 
 
-def iniciar(carpeta, configurar=False, vincular=False, ventana=False):
+def cargar_ventana(exigir=False):
+    """Devuelve la función de la ventana si este equipo puede abrirla.
+
+    Si no puede, avisa y devuelve None para seguir con la consola.
+    Con --ventana (exigir=True) se informa el error en lugar de cambiar a la consola.
+    """
+    try:
+        from tkinter import TclError, Tk
+
+        from presentacion.ventana_principal import ejecutar
+    except ImportError as error:
+        motivo = "La ventana necesita Tkinter y customtkinter."
+        causa = error
+    else:
+        try:
+            # Comprueba que haya pantalla antes de pedir el inicio de sesión.
+            Tk().destroy()
+            return ejecutar
+        except TclError as error:
+            motivo = "No se pudo abrir la ventana en este equipo."
+            causa = error
+
+    if exigir:
+        raise Configuracion(
+            f"{motivo} Revisa la instalación o usa la consola."
+        ) from causa
+
+    print(f"{motivo} Se abrirá el menú de consola.")
+    return None
+
+
+def iniciar(
+    carpeta,
+    configurar=False,
+    vincular=False,
+    ventana=True,
+    exigir_ventana=False,
+):
 
     configurar_registros(carpeta)
 
@@ -80,14 +116,11 @@ def iniciar(carpeta, configurar=False, vincular=False, ventana=False):
 
         return
 
-    if ventana:
-        try:
-            from presentacion.ventana_principal import ejecutar
-        except ImportError as error:
-            raise Configuracion(
-                "La ventana necesita Tkinter y customtkinter. "
-                "Revisa la instalación o usa la consola."
-            ) from error
+    # La ventana es la opción predeterminada. Vincular Supabase siempre usa la consola.
+    abrir_menu = ejecutar
+
+    if ventana and not vincular:
+        abrir_menu = cargar_ventana(exigir_ventana) or ejecutar
 
     from dotenv import load_dotenv
 
@@ -120,7 +153,7 @@ def iniciar(carpeta, configurar=False, vincular=False, ventana=False):
             seguridad,
         )
 
-        ejecutar(
+        abrir_menu(
             acceso,
             usuarios,
             clientes,
@@ -173,7 +206,7 @@ def iniciar(carpeta, configurar=False, vincular=False, ventana=False):
 
     try:
 
-        ejecutar(
+        abrir_menu(
             acceso,
             usuarios,
             clientes,
@@ -207,7 +240,16 @@ def ejecutar_aplicacion():
     parser.add_argument(
         "--ventana",
         action="store_true",
-        help="Abrir la interfaz gráfica. Sin esta opción se usa la consola.",
+        help=(
+            "Exigir la ventana gráfica. Sin opciones ya se abre la ventana, "
+            "pero si no está disponible se usa la consola."
+        ),
+    )
+
+    parser.add_argument(
+        "--consola",
+        action="store_true",
+        help="Usar el menú de consola en lugar de la ventana gráfica.",
     )
 
     opciones = parser.parse_args()
@@ -221,13 +263,17 @@ def ejecutar_aplicacion():
             "de vincular Supabase."
         )
 
+    if opciones.ventana and opciones.consola:
+        parser.error("Elige --ventana o --consola, no las dos.")
+
     try:
 
         iniciar(
             Path(__file__).resolve().parents[1],
             opciones.configurar,
             opciones.vincular_supabase,
-            opciones.ventana,
+            ventana=not opciones.consola,
+            exigir_ventana=opciones.ventana,
         )
 
     except ModuleNotFoundError as error:

@@ -2,7 +2,7 @@
 
 **TI3021 · Programación Orientada a Objeto Seguro · Evaluación Sumativa 4 · INACAP**
 
-Aplicación desarrollada en Python, con un menú de consola completo y una ventana gráfica opcional (`--ventana`), para la agencia **Viajes Aventura**, orientada a la gestión de destinos, paquetes turísticos, clientes, reservas, pagos, cancelaciones y devoluciones.
+Aplicación desarrollada en Python, con una ventana gráfica que se abre al iniciar y un menú de consola completo (`--consola`), para la agencia **Viajes Aventura**, orientada a la gestión de destinos, paquetes turísticos, clientes, reservas, pagos, cancelaciones y devoluciones.
 
 Cada paquete combina uno o más destinos y se programa en salidas con fecha, punto de encuentro, guía, precio y cupos disponibles.
 
