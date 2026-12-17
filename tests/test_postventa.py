@@ -115,3 +115,21 @@ class TestPostventa(BaseAgencia):
             con.execute("UPDATE configuracion_sincronizacion SET vinculada=1")
         with self.assertRaises(Conflicto):
             self.atencion.cancelar(self.codigo, 3, "No procede")
+
+    def test_parcial_con_menos_de_48_horas_requiere_aprobacion(self):
+        vispera = ServicioCancelaciones(self.acceso, self.seguridad,
+                                        hoy=lambda: self.fecha - timedelta(days=1))
+        self.assertIsNone(vispera.cancelar(self.codigo, 1, "Enfermedad"))
+        self.assertEqual(self.ventas.buscar(self.codigo)[0]["activos"], 3)
+        with self.assertRaises(Conflicto):
+            vispera.cancelar(self.codigo, 1, "Otra solicitud")
+        self.entrar("adminprueba")
+        pendiente = vispera.pendientes()[0]
+        self.assertEqual(pendiente["cantidad"], 1)
+        devolucion = vispera.resolver(self.codigo, pendiente["id_cancelacion"], True)
+        self.assertEqual((devolucion.monto_clp, devolucion.cupos_activos), (20000, 2))
+
+    def test_parcial_con_48_horas_se_aplica_de_inmediato(self):
+        a_tiempo = ServicioCancelaciones(self.acceso, self.seguridad,
+                                         hoy=lambda: self.fecha - timedelta(days=2))
+        self.assertEqual(a_tiempo.cancelar(self.codigo, 1, "Cambio de planes").cupos_activos, 2)

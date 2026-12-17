@@ -171,7 +171,7 @@ class VistaBuscarReserva(Vista):
         if ok:
             self.mostrar([(f["codigo"], f["fecha"], f["estado"], f["paquete"], f["inicio"],
                            f["activos"], f["devueltos"], clp(f["monto_clp"]),
-                           "Total pendiente" if f["pendiente"] else "", f["cantidad_inicial"],
+                           "Pendiente" if f["pendiente"] else "", f["cantidad_inicial"],
                            f"{f['id_vendedor']} · {f['vendedor']}", f["id_paquete"], f["id_salida"])
                           for f in filas])
 
@@ -224,13 +224,14 @@ class VistaBuscarReserva(Vista):
                 raise DatosInvalidos("La cantidad supera los cupos activos.")
             importe = clp(f["precio_unit_clp"] * cantidad)
             mensaje = (f"Se solicitará aprobación por {importe}. Los cupos se mantienen mientras esté pendiente."
-                       if cantidad == f["activos"] else f"Se liberarán {cantidad} cupos y se devolverán {importe}.")
+                       if cantidad == f["activos"] else f"Se liberarán {cantidad} cupos y se devolverán {importe}. "
+                       "Si faltan menos de 48 horas para la salida, queda pendiente de aprobación.")
             if not messagebox.askyesno("Confirmar cancelación", mensaje + "\n¿El cliente confirmó?",
                                        parent=padre):
                 return None
             resultado = self._servicio.cancelar(f["codigo"], cantidad, datos["motivo"])
             if resultado is None:
-                return "Cancelación total pendiente de aprobación. Vuelve a buscar para actualizar."
+                return "Solicitud pendiente de aprobación del administrador. Vuelve a buscar para actualizar."
             return (f"Devolución de {clp(resultado.monto_clp)} por {resultado.medio}. "
                     f"Quedan {resultado.cupos_activos} cupos activos. Actualiza la búsqueda.")
 

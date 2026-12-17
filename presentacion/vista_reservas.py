@@ -36,6 +36,6 @@ def historial(reservas):
         print(f"Comprados {f['cantidad_inicial']} · Devueltos {f['devueltos']} · Activos {f['activos']}")
         print(f"Pago original {clp(f['monto_clp'])} · {f['medio']}")
         if f["pendiente"]:
-            print("Cancelación total pendiente.")
+            print("Cancelación pendiente de aprobación.")
         if f["observaciones"]:
             print("Observaciones:", " ".join(f["observaciones"].split()))

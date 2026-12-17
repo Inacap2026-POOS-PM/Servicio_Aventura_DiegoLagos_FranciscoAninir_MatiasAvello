@@ -20,11 +20,12 @@ def gestionar_reserva(servicio):
         return
     cantidad = leer_entero("Cupos que solicita cancelar el cliente: ")
     motivo = campo("Motivo informado por el cliente: ", normalizar_observaciones)
-    print("La cancelación parcial se aplica de inmediato. La total requiere aprobación.")
+    print("La parcial se aplica de inmediato si faltan 48 horas o más para la salida. "
+          "La total, o la parcial con menos de 48 horas, requiere aprobación.")
     if leer_opcion("¿Confirmas la solicitud del cliente? [s/N] ", {"s","n",""}, "Usa s o n.") == "s":
         resultado = servicio.cancelar(codigo, cantidad, motivo)
         if resultado is None:
-            print("Solicitud total pendiente. Los cupos se mantienen hasta su aprobación.")
+            print("Solicitud pendiente. Los cupos se mantienen hasta su aprobación.")
         else:
             _mostrar(resultado)
 

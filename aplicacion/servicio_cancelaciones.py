@@ -10,6 +10,10 @@ from dominio.usuario import Rol
 from infraestructura.repositorio_catalogo import RepositorioCatalogo
 from infraestructura.repositorio_cancelaciones import RepositorioCancelaciones
 
+# RF23: el vendedor cancela por su cuenta con 48 horas de anticipación. Las salidas guardan
+# solo la fecha de inicio, así que 48 horas equivalen a dos días antes de esa fecha.
+ANTICIPACION_DIAS = 2
+
 
 class ServicioCancelaciones:
     def __init__(self, acceso, seguridad, hoy=date.today):
@@ -45,23 +49,26 @@ class ServicioCancelaciones:
                                self.seguridad.cifrar(dato) if dato else None)
 
     def cancelar(self, codigo, cantidad, motivo):
-        """Devuelve el comprobante parcial o None si se requiere aprobación."""
+        """Devuelve el comprobante parcial o None si se requiere aprobación: la total siempre,
+        y la parcial cuando faltan menos de 48 horas para la salida (RF23)."""
         with self.base.transaccion() as con:
             vendedor = self._autorizar(con)
             fila = self._venta(con, codigo)
             if fila["pendiente"]:
-                raise Conflicto("Ya hay una solicitud total pendiente.")
+                raise Conflicto("Ya hay una solicitud pendiente para esta reserva.")
             solicitud = Cancelacion(cantidad, motivo)
             texto = solicitud.validar(fila["activos"])
             total = solicitud.es_total(fila["activos"])
+            faltan = (date.fromisoformat(fila["inicio"]) - self.hoy()).days
+            revision = total or faltan < ANTICIPACION_DIAS
             identificador = self.repo.cancelaciones.insertar(con, {
                 "id_reserva": fila["id_reserva"], "solicitado_por": vendedor,
-                "resuelto_por": None if total else vendedor, "cantidad": cantidad,
+                "resuelto_por": None if revision else vendedor, "cantidad": cantidad,
                 "tipo": "total" if total else "parcial",
-                "estado": "pendiente" if total else "aprobada",
+                "estado": "pendiente" if revision else "aprobada",
                 "motivo_cif": self.seguridad.cifrar(texto),
             })
-            if not total:
+            if not revision:
                 return self._devolver(con, fila, identificador, cantidad)
             return None
 
@@ -83,8 +90,10 @@ class ServicioCancelaciones:
             if not fila or fila["pendiente"] != identificador:
                 raise Conflicto("La solicitud ya no está pendiente.")
             solicitud = self.repo.cancelaciones.obtener(con, identificador)
-            if aprobar and (fila["activos"] != solicitud["cantidad"]
-                            or fila["estado"] != "confirmada"):
+            # Una parcial pendiente aún cabe si no superan los cupos activos; una total los cubre todos.
+            cambio = (solicitud["cantidad"] > fila["activos"] if solicitud["tipo"] == "parcial"
+                      else solicitud["cantidad"] != fila["activos"])
+            if aprobar and (cambio or fila["estado"] != "confirmada"):
                 raise Conflicto("La reserva cambió. Revisa la solicitud.")
             estado = "aprobada" if aprobar else "rechazada"
             if self.repo.resolver(con, identificador, estado, administrador) != 1:

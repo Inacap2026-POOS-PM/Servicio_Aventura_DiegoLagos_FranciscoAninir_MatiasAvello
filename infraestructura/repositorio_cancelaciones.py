@@ -25,14 +25,14 @@ class RepositorioCancelaciones:
         return con.execute("""
             SELECT c.id_cancelacion, r.codigo, c.cantidad, c.motivo_cif, c.fecha
             FROM cancelacion c JOIN reserva r USING(id_reserva)
-            WHERE c.tipo='total' AND c.estado='pendiente' ORDER BY c.id_cancelacion
+            WHERE c.estado='pendiente' ORDER BY c.id_cancelacion
         """).fetchall()
 
     @staticmethod
     def resolver(con, identificador, estado, usuario):
         return con.execute("""
             UPDATE cancelacion SET estado=?, resuelto_por=?
-            WHERE id_cancelacion=? AND tipo='total' AND estado='pendiente'
+            WHERE id_cancelacion=? AND estado='pendiente'
         """, (estado, usuario, identificador)).rowcount
 
     @staticmethod

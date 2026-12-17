@@ -202,7 +202,7 @@ def vista_salidas(padre, ventana):
 
 class VistaCancelaciones(Vista):
     def __init__(self, padre, ventana):
-        super().__init__(padre, ventana, "Cancelaciones totales pendientes",
+        super().__init__(padre, ventana, "Cancelaciones pendientes",
                          ("ID", "Código", "Cupos", "Fecha", "Motivo"))
         self.servicio = ServicioCancelaciones(ventana.reservas.acceso, ventana.reservas.seguridad)
         for texto, aprobar in (("Aprobar y devolver", True), ("Rechazar", False)):
