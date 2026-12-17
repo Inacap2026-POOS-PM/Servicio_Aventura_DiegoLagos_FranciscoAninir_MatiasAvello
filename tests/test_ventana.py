@@ -240,3 +240,18 @@ class TestVentana(BaseAgencia):
                 vista.consultar()
                 self.assertEqual(len(vista.tabla.get_children()), 1)
                 self.ventana.cerrar.invoke()
+
+    def test_vendedor_filtra_por_destino_y_precio(self):
+        from presentacion import formularios_ventana
+        self.ingresar("vendedor", self.clave)
+        vista = self.ventana.abrir("Salidas disponibles")
+        boton_filtrar = next(w for banda in vista.barra.winfo_children()
+                             for w in banda.winfo_children() if w.cget("text") == "Filtrar")
+        with patch.object(formularios_ventana, "formulario") as dialogo:
+            boton_filtrar.invoke()
+        aplicar = dialogo.call_args.args[3]
+        datos = {"desde": "2026-01-01", "hasta": "2099-12-31", "cupos": "1", "destino": "", "precio": ""}
+        total = len(vista.tabla.get_children())
+        self.assertEqual(aplicar(datos, None), f"Salidas disponibles encontradas: {total}.")
+        self.assertEqual(aplicar(dict(datos, precio="1"), None), "Salidas disponibles encontradas: 0.")
+        self.assertEqual(aplicar(dict(datos, destino="no existe"), None), "Salidas disponibles encontradas: 0.")

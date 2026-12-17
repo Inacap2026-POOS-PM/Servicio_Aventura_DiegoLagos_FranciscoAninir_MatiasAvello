@@ -113,11 +113,16 @@ def formulario(vista, titulo, campos, guardar, *, ayuda="", accion="Guardar",
     dialogo.bind("<Map>", lambda e: dialogo.grab_set() if e.widget is dialogo else None)
 
 
-def filtros(vista, consultar, mostrar, reiniciar):
-    """Mismo filtro de período y cupos para el vendedor y la administración."""
+def filtros(vista, consultar, mostrar, reiniciar, destino_y_precio=False):
+    """Mismo filtro de período y cupos para el vendedor y la administración.
+    El vendedor además filtra por destino y precio máximo."""
     def aplicar(datos, _padre):
+        extra = ()
+        if destino_y_precio:
+            precio = datos["precio"].strip()
+            extra = (datos["destino"], entero(precio) if precio else None)
         filas = consultar(convertir_fecha(datos["desde"]), convertir_fecha(datos["hasta"]),
-                          entero(datos["cupos"]))
+                          entero(datos["cupos"]), *extra)
         mostrar(filas)
         return f"Salidas disponibles encontradas: {len(filas)}."
 
@@ -125,7 +130,10 @@ def filtros(vista, consultar, mostrar, reiniciar):
         formulario(vista, "Filtrar salidas", [
             ("desde", "Inicio desde (AAAA-MM-DD)", ""),
             ("hasta", "Inicio hasta (AAAA-MM-DD)", ""),
-            ("cupos", "Cupos necesarios", "1")], aplicar, accion="Aplicar")
+            ("cupos", "Cupos necesarios", "1")] + ([
+            ("destino", "Destino del recorrido (opcional)", ""),
+            ("precio", "Precio máximo por persona (opcional)", "")] if destino_y_precio else []),
+            aplicar, accion="Aplicar")
 
     boton(vista, "Filtrar", abrir, 1)
     boton(vista, "Restablecer", reiniciar, 1)

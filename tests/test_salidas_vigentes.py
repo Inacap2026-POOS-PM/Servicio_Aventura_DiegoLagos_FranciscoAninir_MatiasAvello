@@ -264,6 +264,20 @@ class TestSalidasVigentes(unittest.TestCase):
             with self.subTest(filtros=filtros), self.assertRaises(DatosInvalidos):
                 self.catalogo.listar_salidas_vigentes(**filtros)
 
+    def test_filtra_por_destino_y_precio(self):
+        self.entrar("vendedor_prueba")
+        precio = self.catalogo.listar_salidas_vigentes()[0].precio_clp
+        casos = (({"destino": " MINA "}, [self.primera, self.segunda]),
+                 ({"destino": "playa"}, []),
+                 ({"precio_max": precio}, [self.primera, self.segunda]),
+                 ({"precio_max": precio - 1}, []))
+        for filtros, esperado in casos:
+            with self.subTest(filtros=filtros):
+                salidas = self.catalogo.listar_salidas_vigentes(**filtros)
+                self.assertEqual([s.id_salida for s in salidas], esperado)
+        with self.assertRaises(DatosInvalidos):
+            self.catalogo.listar_salidas_vigentes(precio_max=0)
+
     def test_filtra_por_fecha_y_cupos(self):
         self.entrar("vendedor_prueba")
         self.vender(self.primera, 7)  # Quedan 3 cupos.

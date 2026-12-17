@@ -663,13 +663,19 @@ class ServicioCatalogo:
         desde: date | None = None,
         hasta: date | None = None,
         cupos: int = 1,
+        destino: str = "",
+        precio_max: int | None = None,
     ) -> list[SalidaCatalogo]:
         """Muestra al vendedor solo lo que puede vender (RF16).
 
-        Puede filtrar por fecha de inicio y cupos necesarios (RF17).
+        Puede filtrar por fecha de inicio, cupos necesarios (RF17), un destino del recorrido
+        y el precio máximo por persona.
         """
 
         validar_entero_positivo(cupos)
+        if precio_max is not None:
+            validar_entero_positivo(precio_max)
+        texto = destino.strip().lower() if isinstance(destino, str) else ""
 
         if any(valor is not None and type(valor) is not date for valor in (desde, hasta)):
             raise DatosInvalidos("Revisa las fechas del período.")
@@ -699,6 +705,8 @@ class ServicioCatalogo:
                 and (desde is None or salida.inicio >= desde)
                 and (hasta is None or salida.inicio <= hasta)
                 and salida.cupos_disponibles() >= cupos
+                and (not texto or any(texto in d.nombre.lower() for d in salida.destinos))
+                and (precio_max is None or salida.precio_clp <= precio_max)
             ]
 
     def historial_salidas(self) -> list[SalidaCatalogo]:

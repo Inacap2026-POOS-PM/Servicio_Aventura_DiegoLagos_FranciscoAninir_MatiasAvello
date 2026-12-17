@@ -127,7 +127,7 @@ def vista_salidas_disponibles(padre, ventana):
     boton(v, "Reservar", reservar)
     if not ventana.local:
         boton(v, "Solicitudes", lambda: _solicitudes(v))
-    filtros(v, ventana.catalogo.listar_salidas_vigentes, mostrar, reiniciar)
+    filtros(v, ventana.catalogo.listar_salidas_vigentes, mostrar, reiniciar, destino_y_precio=True)
     reiniciar()
     return v
 
