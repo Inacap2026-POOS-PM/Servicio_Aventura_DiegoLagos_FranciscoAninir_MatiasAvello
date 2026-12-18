@@ -26,7 +26,7 @@ El detalle está disponible en [roles y responsabilidades](docs/planificacion/ro
 
 | Tema | Documento |
 |---|---|
-| Requerimientos funcionales | [RF01–RF25](docs/requerimientos/01_requerimientos_funcionales.md) |
+| Requerimientos funcionales | [RF01–RF31](docs/requerimientos/01_requerimientos_funcionales.md) |
 | Requerimientos no funcionales y reglas de negocio | [RNF y RN](docs/requerimientos/02_requerimientos_no_funcionales.md) |
 | Diagramas UML, BPMN y modelo relacional | [Diagramas](docs/diagramas/README.md) |
 | Roles y responsabilidades | [Roles](docs/planificacion/roles.md) |
@@ -52,7 +52,7 @@ El detalle está disponible en [roles y responsabilidades](docs/planificacion/ro
 
 ## Estado del desarrollo
 
-La actualización del 17/12/2026 amplía el código de [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La validación de estos cambios sigue pendiente. La integración de servicios se registró en [`ad9df6f`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/ad9df6f), la ventana en [`73778af`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/73778af) y el cambio de arranque en [`4b05fd2`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4b05fd2). La [ejecución de 82 pruebas con Tk](#evidencia-del-16122026) corresponde a `73778af`. Queda por registrar una ejecución después del cambio de arranque.
+La actualización del 17/12/2026 amplía el código de [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La validación de estos cambios sigue pendiente. La integración de servicios se registró en [`ad9df6f`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/ad9df6f), la ventana en [`73778af`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/73778af) y el cambio de arranque en [`4b05fd2`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4b05fd2). La [ejecución de 82 pruebas con Tk](#evidencia-del-16122026) corresponde a `73778af`. Las ejecuciones del 17/12 (100 pruebas en `185a648` y 114 en `de3b8c6`) son posteriores al cambio de arranque.
 
 El vendedor puede filtrar salidas por fecha y cupos desde la ventana o con la opción 8 de la consola. Las consultas distinguen las tarifas vigentes de los importes fijados al publicar. Las cuatro pruebas anteriores de consola y precios figuran en la [tabla de aceptación](#aceptación-por-criterio) con la referencia `df4f28f`.
 
@@ -72,10 +72,14 @@ El vendedor puede filtrar salidas por fecha y cupos desde la ventana o con la op
 | H10 | Implementada | Consulta por código o RUT con filtros. |
 | H11 | Implementada en modo local | Correcciones de observaciones y cancelaciones con devolución interna. La gestión remota queda fuera de esta versión. |
 | H12 | Implementada | Reporte con datos de SQLite por fecha de inicio de salida. «Mis ventas» y «Actividad de vendedores» usan la fecha de compra. |
-| H13 | Implementada · pendiente de validación en escritorio | La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las solicitudes pendientes (cancelación total o parcial a menos de 48 horas del inicio) y consulta los reportes y la actividad de los vendedores. El vendedor además actualiza el contacto de sus clientes, guarda comprobantes en TXT y consulta sus ventas. Cada usuario cambia su contraseña en «Mi perfil». En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta. |
+| H13 | Implementada · pendiente de validación en escritorio | La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las solicitudes pendientes (todas las cancelaciones totales y las parciales pedidas con menos de 48 horas de anticipación) y consulta los reportes y la actividad de los vendedores. El vendedor además actualiza el contacto de sus clientes, guarda comprobantes en TXT y consulta sus ventas. Cada usuario cambia su contraseña en «Mi perfil». En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta. |
 | H14 | Implementada en modo vinculado | Cola cifrada, reintentos y resultado por referencia. Ver [evidencias de reconexión y reintento](docs/evidencias/README.md). |
 | H15 | Parcial | Se comprobó la instalación desde un clon limpio. Quedan la reserva cronometrada de #27, la revisión final y el ensayo de #29. |
 | H16 | Implementada | Cambiar fechas conserva el recorrido. Administración y ventas pueden filtrar por fecha y cupos. |
+| H17 | Implementada | Ficha e historial del cliente y actualización de su teléfono y correo. El RUT no se edita. |
+| H18 | Implementada | «Mis ventas» del vendedor y actividad de cada vendedor para administración, por fecha de compra. |
+| H19 | Implementada | Comprobante interno de una reserva confirmada, visible y guardado en TXT, sin RUT, teléfono, correo ni costos internos. |
+| H20 | Implementada | «Mi perfil»: cada usuario ve sus datos y cambia su contraseña. |
 
 La aplicación registra el importe y el medio de pago. No efectúa transacciones bancarias. La comprobación del arranque desde un clon limpio (#24) y la medición hasta la primera reserva (#27) son verificaciones diferentes.
 
@@ -471,7 +475,7 @@ El asistente conserva las claves locales y guarda automáticamente la configurac
 
 Una vez configurada la cuenta inicial, `main.py` intenta abrir la ventana. Si faltan los componentes gráficos o el equipo no dispone de pantalla, el programa avisa y continúa en consola. El argumento `--ventana` exige la interfaz gráfica y muestra un aviso si no puede abrirla.
 
-La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las solicitudes pendientes (cancelación total o parcial a menos de 48 horas del inicio) y consulta los reportes y la actividad de los vendedores. El vendedor además actualiza el contacto de sus clientes, guarda comprobantes en TXT y consulta sus ventas. Cada usuario cambia su contraseña en «Mi perfil». En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta.
+La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las solicitudes pendientes (todas las cancelaciones totales y las parciales pedidas con menos de 48 horas de anticipación) y consulta los reportes y la actividad de los vendedores. El vendedor además actualiza el contacto de sus clientes, guarda comprobantes en TXT y consulta sus ventas. Cada usuario cambia su contraseña en «Mi perfil». En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta.
 
 Para seguir las instrucciones numeradas de consola, iniciar desde la raíz del proyecto. En la ventana, el vendedor trabaja en **Salidas disponibles** y **Buscar reserva**. Administración utiliza **Destinos**, **Guías**, **Paquetes** y **Salidas**. Al retirar un destino se conservan las ventas anteriores y se bloquean nuevas ventas de los recorridos afectados.
 
@@ -581,10 +585,10 @@ El script delega en `ServicioCatalogo.registrar_guia()`, que utiliza `Guia.norma
 | Rol | Menú |
 |---|---|
 | Vendedor | 3 muestra las salidas antes de reservar. 4 consulta solicitudes vinculadas. 5 lista salidas. 6 busca por código o RUT y filtra por vendedor o paquete. 7 permite corregir observaciones o cancelar cupos en modo local. 8 filtra salidas por fechas y cupos. |
-| Administrador | 1 destinos, 2 guías, 3 paquetes y salidas, 4 resolver cancelaciones totales en local, 5 reporte. |
-| Superadministrador | 1 a 4 cuentas. 5 destinos, 6 guías, 7 paquetes y salidas, 8 resolver cancelaciones en local, 9 reporte. |
+| Administrador | 1 destinos, 2 guías, 3 paquetes y salidas, 4 gestionar solicitudes de cancelación en local, 5 reporte. |
+| Superadministrador | 1 a 4 cuentas. 5 destinos, 6 guías, 7 paquetes y salidas, 8 gestionar solicitudes de cancelación en local, 9 reporte. |
 
-En modo local se aceptan solicitudes de cambio antes del inicio de la salida. El vendedor indica cantidad y motivo. La cancelación parcial libera los cupos y registra el reembolso al medio original en la misma transacción, salvo que falten menos de 48 horas para el inicio: en ese caso queda pendiente de aprobación administrativa. Si se solicitan todos los cupos activos se conserva el saldo hasta la decisión administrativa. Una solicitud pendiente impide tramitar otra sobre la misma reserva. Las correcciones conservan el vendedor original y registran quién las efectuó.
+En modo local se aceptan solicitudes de cambio antes del inicio de la salida. El vendedor indica cantidad y motivo. La cancelación parcial libera los cupos y registra el reembolso al medio original en la misma transacción, salvo que falten menos de 48 horas para el inicio: en ese caso queda pendiente de aprobación administrativa. Como la salida guarda solo la fecha de inicio, el sistema cuenta las 48 horas como dos días antes de esa fecha. Si se solicitan todos los cupos activos se conserva el saldo hasta la decisión administrativa. Una solicitud pendiente impide tramitar otra sobre la misma reserva. Si la salida ya comenzó, administración solo puede rechazar la solicitud. Las correcciones conservan el vendedor original y registran quién las efectuó.
 
 El reporte incluye las salidas cuya fecha de inicio está dentro del período consultado, incluidos ambos extremos. El reporte usa la información confirmada que existe en SQLite. Los ingresos netos son los pagos menos las devoluciones. El resultado estimado resta los gastos fijos y, por cada cupo activo, las entradas y el gasto variable. Se trata de una estimación del viaje que supone que estos costos variables se evitan al cancelar. No equivale a un cierre contable.
 
@@ -701,7 +705,7 @@ Las pruebas automatizadas utilizan servicios reales y, cuando corresponde, SQLit
 
 ### Archivos de pruebas
 
-La versión actual contiene **100 métodos de prueba**. Doce requieren Tk, CustomTkinter y una pantalla. Los resultados de `73778af` corresponden a las 82 pruebas de aquel commit; las 100 actuales se ejecutaron el 17/12/2026 (ver evidencia de esa fecha). Entre los cambios están la prueba de retiro de destinos, dos pruebas de controladores gráficos y la validación de la segunda entrada de contraseña.
+La versión actual contiene **119 métodos de prueba**. Quince requieren Tk, CustomTkinter y una pantalla. Los resultados de `73778af` corresponden a las 82 pruebas de aquel commit. El 17/12/2026 se ejecutaron las 100 de `185a648`, las 114 de `de3b8c6`, que suma las pruebas del indicador de conexión, y las 119 de `98903f6`, que suma las de los plazos de cancelación (ver evidencia de esa fecha). Entre los cambios están la prueba de retiro de destinos, dos pruebas de controladores gráficos y la validación de la segunda entrada de contraseña.
 
 | Archivo | Métodos |
 |---|---:|
@@ -713,16 +717,18 @@ La versión actual contiene **100 métodos de prueba**. Doce requieren Tk, Custo
 | [test_guias.py](tests/test_guias.py) | 6 |
 | [test_http_401.py](tests/test_http_401.py) | 3 |
 | [test_idempotencia.py](tests/test_idempotencia.py) | 2 |
+| [test_indicador_conexion.py](tests/test_indicador_conexion.py) | 12 |
+| [test_indicador_integracion.py](tests/test_indicador_integracion.py) | 2 |
 | [test_menus.py](tests/test_menus.py) | 3 |
 | [test_paquetes_salidas.py](tests/test_paquetes_salidas.py) | 13 |
 | [test_persona.py](tests/test_persona.py) | 4 |
-| [test_postventa.py](tests/test_postventa.py) | 8 |
+| [test_postventa.py](tests/test_postventa.py) | 11 |
 | [test_precio.py](tests/test_precio.py) | 6 |
 | [test_rollback.py](tests/test_rollback.py) | 1 |
 | [test_salidas_vigentes.py](tests/test_salidas_vigentes.py) | 14 |
 | [test_solicitudes.py](tests/test_solicitudes.py) | 3 |
-| [test_ventana.py](tests/test_ventana.py) | 13 |
-| **Total** | **100** |
+| [test_ventana.py](tests/test_ventana.py) | 15 |
+| **Total** | **119** |
 
 ### Ejecutar las pruebas
 
@@ -775,6 +781,8 @@ El commit `c4ab908` superó las 70 pruebas en una copia limpia con entorno virtu
 | Suite completa con Tkinter | 85 de 85 pruebas aprobadas en 82,9 s (Python 3.14 con Tk 8.6, CachyOS, equipo de Diego) | 17/12/2026 | `98f2d27` |
 | Ventana con el diseño negro con naranjo | Inicio de sesión, inicio por rol, secciones y formularios revisados en capturas de la ventana real con datos ficticios en una base temporal | 17/12/2026 | `98f2d27` |
 | Suite con la ampliación del 17/12 | 100 de 100 pruebas aprobadas en 104,0 s (Python 3.14 con Tk 8.6, CachyOS): clientes, comprobante, perfil, 48 horas, reportes de ventas, filtros y estados de salida | 17/12/2026 | [`185a648`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/185a648) |
+| Suite con el indicador de conexión | 114 de 114 pruebas aprobadas en 128,9 s, ninguna omitida (Python 3.12 con Tk 8.6, Linux con pantalla virtual Xvfb). Ejecución de revisión con IA, registrada en la [bitácora de Francisco](bitacora-ia/bitacora_francisco_parte_3.md) | 17/12/2026 | [`de3b8c6`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/de3b8c6) |
+| Suite con los plazos de cancelación | 119 de 119 pruebas aprobadas en 140,8 s, ninguna omitida (Python 3.12 con Tk 8.6, Linux con pantalla virtual Xvfb). Ejecución de revisión con IA, registrada en la [bitácora de Francisco](bitacora-ia/bitacora_francisco_parte_3.md) | 17/12/2026 | [`98903f6`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/98903f6) |
 
 Las [evidencias de H14](docs/evidencias/README.md) documentan la desconexión, la reconexión y el reintento de la función remota. Quedan por comprobar el reenvío HTTP completo tras perder una respuesta y la competencia por el último cupo en Supabase. La demostración de la clase abstracta y el ensayo de defensa corresponden al equipo.
 
@@ -867,12 +875,12 @@ Las filas con `ad9df6f` corresponden a la revisión de la integración. La prueb
 
 El uso de inteligencia artificial se documenta de acuerdo con RNF12, indicando qué se solicitó, qué entregó la herramienta, qué decisiones tomó el integrante y cómo se verificaron los resultados.
 
-La [bitácora consolidada de IA](bitacora-ia/bitacora_ia.md) resume las decisiones y las comprobaciones registradas en las ocho partes del equipo.
+La [bitácora consolidada de IA](bitacora-ia/bitacora_ia.md) resume las decisiones y las comprobaciones registradas en las diez partes del equipo.
 
 | Integrante | Registros individuales |
 |---|---|
 | Diego Lagos | [Parte 1](bitacora-ia/bitacora_diego_parte_1.md) · [Parte 2](bitacora-ia/bitacora_diego_parte_2.md) · [Parte 3](bitacora-ia/bitacora_diego_parte_3.md) · [Parte 4](bitacora-ia/bitacora_diego_parte_4.md) |
-| Francisco Aniñir | [Parte 1](bitacora-ia/bitacora_francisco_parte_1.md) · [Parte 2](bitacora-ia/bitacora_francisco_parte_2.md) |
+| Francisco Aniñir | [Parte 1](bitacora-ia/bitacora_francisco_parte_1.md) · [Parte 2](bitacora-ia/bitacora_francisco_parte_2.md) · [Parte 3](bitacora-ia/bitacora_francisco_parte_3.md) |
 | Matías Avello | [Parte 1](bitacora-ia/bitacora_matias_parte_1.md) · [Parte 2](bitacora-ia/bitacora_matias_parte_2.md) · [Parte 3](bitacora-ia/bitacora_matias_parte_3.md) |
 
 

@@ -40,7 +40,7 @@ El sistema reemplaza el cuaderno por una aplicación de escritorio en Python con
 
 Los criterios de aceptación, el origen y el problema que resuelve cada requerimiento están en [docs/requerimientos/](../docs/requerimientos/). Prioridad según MoSCoW.
 
-### 2.1 Requerimientos funcionales (25)
+### 2.1 Requerimientos funcionales (31)
 
 | ID | Requerimiento | Prioridad | Historia | Estado |
 |---|---|---|---|---|
@@ -70,6 +70,19 @@ Los criterios de aceptación, el origen y el problema que resuelve cada requerim
 | RF24 | El historial muestra fecha de compra, salida, vendedor y cupos comprados, devueltos y vigentes. Permite filtrar por vendedor o paquete. El administrador consulta por período cupos vendidos, ocupación, devoluciones, ingresos y resultado de las salidas. | Debe | H10, H12 | Implementado · registros locales |
 | RF25 | El sistema debe ofrecer una interfaz gráfica de escritorio en Python que muestre a cada usuario las operaciones autorizadas para su rol. | Debe | H13 | Implementada · pendiente de validación en escritorio |
 
+**Agregados por el equipo el 17/12/2026** (cambio de alcance del equipo, sin aprobación docente):
+
+| ID | Requerimiento | Prioridad | Historia | Estado |
+|---|---|---|---|---|
+| RF26 | El vendedor registra clientes, los busca por RUT, consulta su historial y actualiza su teléfono y correo. El RUT es único y no se edita; los clientes con historial no se eliminan. | Debería | H17 | Implementado · [`bca613c`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/bca613c) |
+| RF27 | Cada salida muestra su estado: disponible, agotada, en curso, finalizada o retirada de venta, derivado de la publicación, el recorrido, la fecha y los cupos. | Debería | H16 | Parcial · estados derivados en [`185a648`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/185a648); borrador, cancelada y estados del paquete quedan como trabajo futuro |
+| RF28 | Una venta conserva el precio contratado aunque después cambien los costos o el margen; las devoluciones usan ese precio. | Debería | H07, H11 | Implementado con el precio fijado al publicar la salida; el desglose histórico por destino queda como trabajo futuro |
+| RF29 | Desde la gestión de reservas se ve y se guarda en TXT el comprobante interno de una reserva confirmada, con sus cancelaciones aprobadas y devoluciones, sin RUT, teléfono, correo ni costos internos. | Debería | H19 | Implementado · [`bca613c`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/bca613c) |
+| RF30 | Cada usuario consulta sus datos y cambia su contraseña validando la actual, la nueva y la confirmación, sin cambiar su rol. | Debería | H20 | Implementado · [`bca613c`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/bca613c) |
+| RF31 | En modo vinculado el vendedor consulta el estado de sus solicitudes pendientes. | Debería | H14 | Implementado (H14) |
+
+Ajustes del 17/12 a requerimientos existentes: RF17 suma en la ventana los filtros por destino y precio máximo; RF23 exige aprobación administrativa para la cancelación parcial pedida con menos de 48 horas de anticipación; RF24 suma «Mis ventas» y la actividad por vendedor según la fecha de compra; RF25 suma Clientes, Mis ventas, Actividad de vendedores y Mi perfil. El detalle está en los [requerimientos funcionales](../docs/requerimientos/01_requerimientos_funcionales.md).
+
 ### 2.2 Requerimientos no funcionales (12)
 
 | ID | Prioridad | Categoría | Requisito |
@@ -87,7 +100,7 @@ Los criterios de aceptación, el origen y el problema que resuelve cada requerim
 | RNF11 | Debería | Rendimiento | Listar, buscar y confirmar localmente en menos de dos segundos en el equipo de demostración. En modo vinculado, sincronizar fuera de la interacción. |
 | RNF12 | Debe | Calidad | Mantener el proyecto en Git con instrucciones de ejecución y un registro del apoyo de IA y de la validación realizada por el equipo. |
 
-### 2.3 Reglas de negocio (8)
+### 2.3 Reglas de negocio (13)
 
 | ID | Regla | Relacionado con |
 |---|---|---|
@@ -99,6 +112,16 @@ Los criterios de aceptación, el origen y el problema que resuelve cada requerim
 | RN06 | Solo se ofrecen salidas publicadas, futuras, con cupos libres, paquete activo y todos sus destinos disponibles. Retirar un destino conserva el historial y bloquea las nuevas ventas del recorrido. | RF07, RF16, RF18 |
 | RN07 | Cada salida tiene un guía habilitado. No puede haber dos asignaciones simultáneas para el mismo guía. | RF10 |
 | RN08 | El cliente compra por medio de un vendedor. La venta queda ligada a quien la registró y el cliente puede recibir atención de otro agente autorizado. | RF19, RF21 |
+
+**Agregadas por el equipo el 17/12/2026** (cambio de alcance del equipo, sin aprobación docente):
+
+| ID | Regla | Relacionado con |
+|---|---|---|
+| RN09 | Reutilizar una salida o un recorrido no altera las reservas ni los recorridos anteriores. | RF18 |
+| RN10 | El transporte se incluye en el precio de la salida. | RF19 |
+| RN11 | Una venta conserva el precio contratado; las devoluciones usan ese precio. | RF28, RF23 |
+| RN12 | El RUT del cliente es único y no se edita libremente. | RF26 |
+| RN13 | Solo hay comprobante de reservas confirmadas, cancelaciones aprobadas y devoluciones registradas; nunca de solicitudes pendientes. | RF29 |
 
 ## 3. Diagramas UML y BPMN
 
@@ -150,6 +173,15 @@ Cada historia tiene el formato «como [rol] quiero [acción] para [beneficio]»,
 | H15 | Como equipo quiero un README con instrucciones de ejecución, pruebas de aceptación y un registro del uso de IA para que la entrega se pueda repetir y defender. | RNF11, RNF12 | Parcial · instalación comprobada. Faltan el tiempo hasta la primera venta, la revisión final y el ensayo. | 2 y Cierre | Diego (todos aportan) | Debe · RNF12, Debería · RNF11 |
 | H16 | Como administrador quiero filtrar salidas por fecha y cupos, y reutilizar un recorrido anterior para programar otra salida. | RF17, RF18 | Implementada | Cierre | Francisco | Debe · RF18, Debería · RF17 |
 
+**Historias agregadas por el equipo el 17/12/2026** (cambio de alcance del equipo, sin aprobación docente):
+
+| Historia | Descripción | Requerimientos | Estado | Sprint | Responsable | Prioridad |
+|---|---|---|---|---|---|---|
+| H17 | Como vendedor quiero consultar la ficha y el historial de un cliente y actualizar su contacto. | RF26, RN12 | Implementada · [`bca613c`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/bca613c) | Cierre | Diego | Debería |
+| H18 | Como vendedor quiero ver mis ventas del período, y como administrador la actividad de cada vendedor. | RF24 | Implementada · [`f323cdf`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/f323cdf) | Cierre | Diego | Debería |
+| H19 | Como vendedor quiero ver y guardar en TXT el comprobante de una reserva. | RF29, RN13 | Implementada · [`bca613c`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/bca613c) | Cierre | Diego | Debería |
+| H20 | Como usuario quiero ver mis datos y cambiar mi contraseña. | RF30 | Implementada · [`bca613c`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/bca613c) | Cierre | Diego | Debería |
+
 ### 4.3 Sprints y carta Gantt
 
 | Iteración | Fechas | Objetivo |
@@ -189,7 +221,7 @@ La [carta Gantt](../docs/planificacion/carta_gantt.md) recoge las fechas previst
 | `infraestructura/` | Repositorios con consultas parametrizadas, `Seguridad` (bcrypt, Fernet, HMAC) y la conexión con Supabase |
 | `sqlite/` | Conexión, `esquema_local.sql` y `sincronizacion_local.sql` |
 | `presentacion/` | Consola por rol y ventana gráfica |
-| `tests/` | 85 métodos de prueba en la versión actual. Ejecución pendiente. |
+| `tests/` | 119 métodos de prueba en la versión actual, aprobados el 17/12/2026 en `98903f6`. |
 | `supabase/sql/` | Seis scripts de instalación y funciones remotas |
 | `scripts/datos_ejemplo.py` | Preparación de una demostración repetible |
 | `docs/` | Requerimientos, planificación, diagramas y evidencias |
@@ -220,9 +252,9 @@ Los pasos completos, la configuración de Supabase y la solución de problemas e
 
 ### 6.4 Pruebas y evidencias
 
-El 16/12/2026 se registraron 82 pruebas aprobadas con Tk en `73778af`. Se comprobaron bloqueo al tercer intento, hashes distintos para la misma contraseña, RUT cifrado y encontrado con o sin puntos, texto con comillas guardado como dato, un solo cupo vendido ante dos confirmaciones simultáneas, reversión completa ante un fallo, precio de $20.000 por persona con entradas de $12.000, gastos de $3.000 y margen del 25 %, y menú distinto por rol en la ventana. El resultado de cada criterio, con fecha y commit, está en la [tabla de aceptación](../README.md#aceptación-por-criterio) del README, y las capturas en [docs/evidencias](../docs/evidencias/README.md).
+El 16/12/2026 se registraron 82 pruebas aprobadas con Tk en `73778af`. Se comprobaron bloqueo al tercer intento, hashes distintos para la misma contraseña, RUT cifrado y encontrado con o sin puntos, texto con comillas guardado como dato, un solo cupo vendido ante dos confirmaciones simultáneas, reversión completa ante un fallo, precio de $20.000 por persona con entradas de $12.000, gastos de $3.000 y margen del 25 %, y menú distinto por rol en la ventana. El 17/12/2026 se aprobaron las 100 pruebas de `185a648`, que cubren la ampliación (clientes, comprobante, perfil, 48 horas, reportes de ventas, filtros y estados de salida), las 114 de `de3b8c6`, que suma el indicador de conexión, y las 119 de `98903f6`, que suma los plazos de cancelación. El resultado de cada criterio, con fecha y commit, está en la [tabla de aceptación](../README.md#aceptación-por-criterio) del README, y las capturas en [docs/evidencias](../docs/evidencias/README.md).
 
-La instalación desde un clon limpio se documentó para `df4f28f`. Queda por medir la primera reserva desde un clon nuevo (#27) y verificar el arranque después de `4b05fd2`. La ejecución anterior acredita la versión indicada en su registro.
+La instalación desde un clon limpio se documentó para `df4f28f`. Queda por medir la primera reserva desde un clon nuevo (#27). Las ejecuciones del 17/12 son posteriores al cambio de arranque de `4b05fd2`. La ejecución anterior acredita la versión indicada en su registro.
 
 **Ventana gráfica por rol:**
 
@@ -242,7 +274,7 @@ La tabla separa las funciones disponibles de las validaciones y tareas de cierre
 
 | Tema | Estado | Motivo |
 |---|---|---|
-| Ventana gráfica (RF25, H13) | Implementada · pendiente de validación en escritorio | La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las solicitudes pendientes (cancelación total o parcial a menos de 48 horas del inicio) y consulta los reportes y la actividad de los vendedores. El vendedor además actualiza el contacto de sus clientes, guarda comprobantes en TXT y consulta sus ventas. Cada usuario cambia su contraseña en «Mi perfil». En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta. |
+| Ventana gráfica (RF25, H13) | Implementada · pendiente de validación en escritorio | La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las solicitudes pendientes (todas las cancelaciones totales y las parciales pedidas con menos de 48 horas de anticipación) y consulta los reportes y la actividad de los vendedores. El vendedor además actualiza el contacto de sus clientes, guarda comprobantes en TXT y consulta sus ventas. Cada usuario cambia su contraseña en «Mi perfil». En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta. |
 | Cancelaciones en una instalación vinculada a Supabase (H11) | Fuera | En modo vinculado se rechazan para que SQLite y Supabase no queden distintos. Funcionan en modo local. |
 | Sincronización (H14) | Implementada en modo vinculado · Debería | Se documentaron la reconexión, la revalidación de cupos y precio y el reintento de la función remota. Quedan dos comprobaciones adicionales en Supabase, la pérdida de la respuesta HTTP y dos confirmaciones simultáneas por el último cupo. |
 | Rendimiento (RNF11) | Sin medir | Falta medirlo en el equipo de la demostración. |
