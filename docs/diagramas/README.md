@@ -11,6 +11,7 @@ Diagramas del modelado de la solución, del [informe técnico grupal](../../Info
 | 03 | BPMN — Creación de un paquete y su salida | [03_gestion_de_paquetes_bpmn.md](03_gestion_de_paquetes_bpmn.md) |
 | 04 | BPMN — Reserva y pago completo | [04_reserva_y_pago_bpmn.md](04_reserva_y_pago_bpmn.md) |
 | 05 | Modelo relacional | [05_modelo_relacional.md](05_modelo_relacional.md) |
+| 06 | BPMN — Cancelación y devolución | [06_cancelacion_y_devolucion_bpmn.md](06_cancelacion_y_devolucion_bpmn.md) |
 
 ## Alcance
 

@@ -21,10 +21,20 @@ El equipo trabaja con un enfoque ágil. Cada integrante tiene roles asignados, p
 | **Responsable de seguridad** | Hash de contraseñas con bcrypt y sal, manejo de secretos (`.env`), validación de datos, consultas parametrizadas y cifrado de datos personales. | Los demás no revisen seguridad: todos la revisan. |
 | **Responsable de calidad** | Que el sistema corra, que se pruebe y que se documente (README, pruebas de aceptación, registro del uso de IA). | Sea quien arregla todo al final. |
 
+## Equivalencia con los roles de Scrum
+
+El equipo no usó los nombres de Scrum, pero sus responsabilidades se cubrieron así:
+
+| Rol de Scrum | Quién lo cumplió | Cómo se notó en el proyecto |
+|---|---|---|
+| **Product Owner** | El docente, Nilson Guerra, en representación de la agencia | Presentó el caso y la entrevista del cliente (27/11), aprobó el backlog el 11/12 y fijó prioridades: Supabase como «Debería» (04/12) y búsqueda, cancelación y menú por rol primero (#33, 14/12). |
+| **Scrum Master** | Diego, como líder de proyecto | Mantuvo el backlog, la carta Gantt y las issues, coordinó las sesiones de seguimiento y llevó las dudas del equipo al docente. |
+| **Equipo de desarrollo** | Diego, Matías y Francisco | Los tres programaron, probaron y documentaron sus historias, y revisaron el trabajo de los otros. |
+
 ## Tareas del líder de proyecto (según la guía de la ES4)
 
 1. **Coordinar las actividades del equipo:** mantener el Product Backlog y la carta Gantt al día, y repartir los issues.
-2. **Gestionar reuniones de seguimiento:** al menos una por semana, distinguiendo el trabajo interno de las revisiones de clase y registrar cada una en [backlog_y_sprints.md](backlog_y_sprints.md#reuniones-de-seguimiento).
+2. **Gestionar reuniones de seguimiento:** las reuniones fueron las clases de cada semana, donde el docente revisó el avance y el equipo se repartió sus observaciones. Cada sesión queda en el [registro de reuniones](registro_reuniones.md).
 3. **Supervisar el cumplimiento de tareas:** revisar el avance de cada issue y avisar cuando algo se atrasa respecto de la [carta Gantt](carta_gantt.md).
 4. **Mantener la comunicación con el docente:** llevar las dudas del equipo a la clase. Por ejemplo, el significado del indicador de movilización de RF19.
 
