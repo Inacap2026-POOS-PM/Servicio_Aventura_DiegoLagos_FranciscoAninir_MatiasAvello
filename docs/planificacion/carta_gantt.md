@@ -9,7 +9,7 @@ La ES4 dura **4 semanas**, de la semana 15 a la 18. Calendario actualizado segú
 - **Última semana:** clases el **miércoles 16/12**, el **jueves 17/12** y el **viernes 18/12**.
 - **Viernes 18/12:** defensas individuales y entrega del informe y el código en el AAI, hasta las 23:00.
 
-La [planificación de los sprints](backlog_y_sprints.md) reúne las historias H01–H16. El gráfico conserva las fechas planificadas y la tabla recoge el avance comprobable al 17/12/2026 en [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). Las fechas reales de integración se indican cuando difieren del plan. Los resultados de las reuniones se registran en el backlog.
+La [planificación de los sprints](backlog_y_sprints.md) reúne las historias H01–H16. El gráfico conserva las fechas planificadas y la tabla recoge el avance comprobable al 17/12/2026 en [`4ed21bb`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4ed21bb). Las fechas reales de integración se indican cuando difieren del plan. Los resultados de las reuniones se registran en el backlog.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "Calibri, Carlito, Arial, sans-serif", "titleColor": "#000000", "sectionBkgColor": "#DDEBF7", "altSectionBkgColor": "#FFFFFF", "sectionBkgColor2": "#DDEBF7", "gridColor": "#BFBFBF", "taskBkgColor": "#9BC2E6", "taskBorderColor": "#2F75B5", "taskTextColor": "#000000", "taskTextDarkColor": "#000000", "taskTextOutsideColor": "#000000", "activeTaskBkgColor": "#FFE699", "activeTaskBorderColor": "#BF8F00", "doneTaskBkgColor": "#A9D08E", "doneTaskBorderColor": "#548235", "critBkgColor": "#F8696B", "critBorderColor": "#C00000"}, "themeCSS": ".section { stroke: #BFBFBF; stroke-width: 1px; opacity: 0.7; } .grid .tick line { stroke: #BFBFBF; opacity: 1; } .grid .tick text { fill: #000000; }", "gantt": {"barHeight": 22, "barGap": 6, "fontSize": 12, "sectionFontSize": 13, "leftPadding": 80, "topAxis": true}}}%%
@@ -80,7 +80,7 @@ Cada sprint parte con una clase y termina justo antes de la siguiente.
 | **Hito C17:** sesión de trabajo y revisión de avance | Todos | 11/12 | 11/12 | Sprint 2 | — |
 | H05–H07 Guías, paquetes, salidas y precio | Matías (guías) y Francisco (agenda y paquetes) | 11/12 | 13/12 | H04 | Implementados. Francisco revisó el alta de guías y los menús el 16/12 (#14, #30 y #31). |
 | H09 Confirmar reserva con pago completo | Matías | 11/12 | 14/12 | H06–H07 y registro de clientes | Hecho en modo local (#19 y #20) |
-| H13 Vistas de administrador, vendedor y superadministrador | Diego (ventana) y Matías (menús de consola) | 11/12 | 15/12 | H03 | Implementada · pendiente de validación en escritorio. La ampliación del 17/12 incorpora venta y edición del catálogo. |
+| H13 Vistas de administrador, vendedor y superadministrador | Diego (ventana) y Matías (menús de consola) | 11/12 | 15/12 | H03 | Implementada · validada en escritorio el 17/12. La ampliación del 17/12 incorpora venta y edición del catálogo. |
 | Informe Técnico Grupal | Diego (todos aportan) | 12/12 | 17/12 | Parte teórica corregida | [Borrador en revisión](../../Informe/README.md) |
 | H08 Salidas vigentes con cupos para vender | Francisco | 14/12 | 15/12 | H06–H07 | Oferta vigente disponible por consola y ventana. |
 | H10 Búsqueda e historial de reservas | Diego | 14/12 | 15/12 | H09 | Búsqueda e historial implementados. Los filtros completos se usan por consola. |
@@ -89,7 +89,7 @@ Cada sprint parte con una clase y termina justo antes de la siguiente.
 | **Hito:** clase del miércoles · integración en la interfaz | Todos | 16/12 | 16/12 | — | — |
 | H16 Reutilizar recorrido y filtros | Francisco | 16/12 | 16/12 | H06 | Implementados en consola. Se conserva el recorrido anterior. |
 | H12 Reportes por período | Diego | 16/12 | 17/12 | H09 y H11 | Implementados por período con información de SQLite. |
-| H15 Pruebas de aceptación y README de ejecución | Todos | 16/12 | 17/12 | Historias terminadas | Parcial. Pendientes la venta cronometrada, la verificación del último cambio y el ensayo. |
+| H15 Pruebas de aceptación y README de ejecución | Todos | 16/12 | 17/12 | Historias terminadas | Parcial. Venta cronometrada el 18/12 (11 min 30 s, #27). Pendientes la verificación del último cambio y el ensayo. |
 | Trazabilidad y revisión de calidad (#10) | Diego | 17/12 | 17/12 | Correcciones, historias y pruebas terminadas | Matriz actualizada, revisión final pendiente |
 | **Hito:** clase del jueves · ensayo de defensas | Todos | 17/12 | 17/12 | Pruebas | — |
 | Revisión final del informe y del código, y subida al AAI | Diego | 18/12 | 18/12 (hasta las 23:00) | Informe y pruebas | Por hacer |

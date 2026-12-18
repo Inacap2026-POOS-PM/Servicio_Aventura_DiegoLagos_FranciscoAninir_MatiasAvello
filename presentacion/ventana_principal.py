@@ -171,12 +171,13 @@ class VentanaPrincipal(ctk.CTk):
         grilla = ctk.CTkFrame(self.area, fg_color="transparent")
         grilla.pack(fill="x")
         nombres = secciones(usuario, self.local)
-        columnas = 4 if len(nombres) > 4 else max(len(nombres), 2)
+        # Con más de 8 opciones, 5 columnas: tres filas no caben en el alto inicial de 680 px.
+        columnas = 5 if len(nombres) > 8 else 4 if len(nombres) > 4 else max(len(nombres), 2)
         for columna in range(columnas):
             grilla.grid_columnconfigure(columna, weight=1, uniform="mosaico")
         self.botones = {}
         for i, nombre in enumerate(nombres):
-            mosaico = self._mosaico(grilla, nombre, 160 if columnas == 4 else 400)
+            mosaico = self._mosaico(grilla, nombre, 160 if columnas >= 4 else 400)
             mosaico.grid(row=i // columnas, column=i % columnas, sticky="nsew", pady=(0, 14),
                          padx=(0 if i % columnas == 0 else 7,
                                0 if i % columnas == columnas - 1 else 7))
@@ -195,7 +196,7 @@ class VentanaPrincipal(ctk.CTk):
                      font=ctk.CTkFont(size=22, weight="bold")).place(relx=0.5, rely=0.5,
                                                                      anchor="center")
         ctk.CTkLabel(caja, text=nombre, font=ctk.CTkFont(size=17, weight="bold"),
-                     anchor="w").pack(fill="x", padx=18)
+                     anchor="w", justify="left", wraplength=ancho_texto).pack(fill="x", padx=18)
         ctk.CTkLabel(caja, text=descripcion, text_color=C["texto_suave"], anchor="nw",
                      justify="left", wraplength=ancho_texto, height=38).pack(fill="x", padx=18)
         ctk.CTkLabel(caja, text="→", font=ctk.CTkFont(size=16), text_color=C["texto_suave"],

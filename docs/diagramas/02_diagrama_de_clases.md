@@ -1,6 +1,6 @@
 # 02 · Diagrama de clases
 
-La actualización del 17/12/2026 amplía el código de [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La validación de estos cambios sigue pendiente. Francisco registró la revisión del diagrama el 16/12 en [`693d113`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/693d113). Las pruebas se detallan en el [README](../../README.md#pruebas-del-sistema).
+Describe la versión de `main` del 17/12/2026, cuya suite completa de 120 pruebas se aprobó en [`4ed21bb`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4ed21bb). Francisco registró la revisión del diagrama el 16/12 en [`693d113`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/693d113). Las pruebas se detallan en el [README](../../README.md#pruebas-del-sistema).
 
 El diagrama distingue el **dominio**, los **servicios e infraestructura** y la **jerarquía de excepciones**. Representa las clases relevantes y sus relaciones, diferenciando el código implementado del diseño pendiente.
 
@@ -309,7 +309,7 @@ classDiagram
         +programar_salida(id_paquete, id_guia, salida) int
         +reutilizar_salida(id_salida, inicio, termino, id_guia) int
         -_publicar(con, id_paquete, id_guia, salida)
-        +listar_salidas_vigentes(desde, hasta, cupos) list~SalidaCatalogo~
+        +listar_salidas_vigentes(desde, hasta, cupos, destino, precio_max) list~SalidaCatalogo~
         +historial_salidas() list~SalidaCatalogo~
         +listar_paquetes() list~Paquete~
         +filtrar_salidas(desde, hasta, cupos) list~SalidaCatalogo~
@@ -595,7 +595,7 @@ Las excepciones específicas separan errores de validación, autorización, disp
 
 En `aplicacion/arranque.py`, `cargar_ventana()` comprueba si la interfaz gráfica está disponible. `python main.py` intenta abrirla y recurre a la consola si faltan componentes gráficos o una pantalla. `--consola` inicia directamente la consola y `--ventana` exige la ventana. La configuración inicial y la vinculación con Supabase siguen en consola.
 
-La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las cancelaciones totales locales y consulta reportes. En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta. Cada vista invoca los servicios de aplicación, que comprueban permisos aunque se intente acceder a una operación fuera del menú del rol.
+La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las solicitudes pendientes (todas las cancelaciones totales y las parciales pedidas con menos de 48 horas de anticipación) y consulta los reportes y la actividad de los vendedores. El vendedor además actualiza el contacto de sus clientes, guarda comprobantes en TXT y consulta sus ventas. Cada usuario cambia su contraseña en «Mi perfil». En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta. Cada vista invoca los servicios de aplicación, que comprueban permisos aunque se intente acceder a una operación fuera del menú del rol.
 
 ```mermaid
 classDiagram
@@ -774,7 +774,7 @@ Las pruebas de `test_guias.py` cubren cifrado, permisos, menú e idempotencia de
 | Persona sin método abstracto | `tipo()` abstracto | Corregido |
 | Falta de polimorfismo | Usuario, Cliente y Guia implementan `tipo()` | Implementado en código y UML |
 | Falta de composición | Reserva–Pago y Cancelacion–Devolucion | Corregido en el modelo de negocio |
-| Alcance | Dominio, servicios, infraestructura y presentación | Atención por ventana o consola. La ampliación de RF25 espera validación en escritorio. |
+| Alcance | Dominio, servicios, infraestructura y presentación | Atención por ventana o consola. La ampliación de RF25 se validó en escritorio el 17/12. |
 | Diferencias UML y código | Clases, atributos, métodos y relaciones actualizados | Francisco registró la revisión del 16/12 en [#8](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/8#issuecomment-7785225566). Las propiedades calculadas, como `total_clp`, se representan como atributos. |
 | Herencia no implementada | Las tres clases heredan de Persona | Implementada |
 | Regresión | Pruebas de servicios, menú y POO | Ver README |

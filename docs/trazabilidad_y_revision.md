@@ -2,7 +2,7 @@
 
 **TI3021 · Programación Orientada a Objeto Seguro · ES4** · Issue #10 · Responsable de calidad: Diego Lagos
 
-La matriz relaciona los [diagramas](diagramas/README.md), la [planificación](planificacion/backlog_y_sprints.md) y el [informe técnico único](../Informe/README.md). La actualización del 17/12/2026 amplía el código de [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La validación de estos cambios sigue pendiente.
+La matriz relaciona los [diagramas](diagramas/README.md), la [planificación](planificacion/backlog_y_sprints.md) y el [informe técnico único](../Informe/README.md). Describe la versión de `main` del 17/12/2026, cuya suite completa de 120 pruebas se aprobó en [`4ed21bb`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4ed21bb).
 
 ## Matriz de trazabilidad
 
@@ -39,7 +39,7 @@ Cada requerimiento se sigue hasta su caso de uso, su proceso BPMN, sus clases, s
 | RF30 | Mi perfil | — | `ServicioUsuarios.mi_perfil()`, `ServicioUsuarios.cambiar_clave()`, `VistaPerfil` | `usuario` | H20 |
 | RF31 | Consultar solicitudes | 04 | `ServicioReservasRemotas.listar_solicitudes()` | `solicitud_remota` | H14 |
 
-La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las cancelaciones totales locales y consulta reportes. En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta. La consola se inicia con `python main.py --consola`.
+La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las solicitudes pendientes (todas las cancelaciones totales y las parciales pedidas con menos de 48 horas de anticipación) y consulta los reportes y la actividad de los vendedores. El vendedor además actualiza el contacto de sus clientes, guarda comprobantes en TXT y consulta sus ventas. Cada usuario cambia su contraseña en «Mi perfil». En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta. La consola se inicia con `python main.py --consola`.
 
 ### Verificación de RF07 y RN06
 
@@ -92,6 +92,13 @@ Se comprobó el reintento en la función remota con el mismo identificador. Qued
 | `df4f28f` | El equipo registró 74 pruebas aprobadas, incluidas las cuatro incorporadas el 16/12. Diego comprobó la instalación y el acceso desde un clon limpio. La primera reserva cronometrada sigue pendiente en [#27](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/27). |
 | `73778af` | [82 pruebas aprobadas con Tk](../README.md#evidencia-del-16122026). La ejecución sin Tk tuvo 75 aprobadas y 7 omitidas. |
 | `693d113` | Francisco revisó la correspondencia entre clases y UML. El uso de `Persona.tipo()` se encuentra en `presentacion/mensajes.py`, en la función `etiqueta_persona()`. |
-| `5f6dc7a` | Incluye el cambio de arranque de `4b05fd2`. Falta registrar una ejecución que compruebe esta versión. |
+| `5f6dc7a` | Incluye el cambio de arranque de `4b05fd2`. Las ejecuciones de `185a648` y `de3b8c6` son posteriores. |
+| `185a648` | 100 pruebas aprobadas en el equipo de Diego (Python 3.14 con Tk 8.6), con la ampliación del 17/12. |
+| `de3b8c6` | Matías agregó el indicador de conexión con 14 pruebas. Francisco revisó la versión: 114 pruebas aprobadas con Tk (Python 3.12, Linux con pantalla virtual), según su [bitácora](../bitacora-ia/bitacora_francisco_parte_3.md). |
+| `98903f6` | Matías agregó la validación de plazos de cancelación con 5 pruebas. Revisión de Francisco: 119 pruebas aprobadas con Tk, según su [bitácora](../bitacora-ia/bitacora_francisco_parte_3.md). |
+| `4ed21bb` | Diego igualó el aviso de bloqueo de la ventana para cuentas reales e inexistentes, con 1 prueba: 120 pruebas aprobadas con Tk (Python 3.14, CachyOS). |
+| `c51333a` | Validación de la ventana real con los tres roles en el equipo de Diego: 45 comprobaciones correctas. Se corrigió el inicio del superadministrador, que no cabía en 680 px; 120 pruebas aprobadas. |
+| `cd604a6` | Diego cronometró la primera reserva desde un clon nuevo (#27): 11 min 30 s, sobre la meta de cinco minutos, sin errores de la aplicación. El tiempo se fue en el clonado por internet móvil y en volver a ingresar datos mal escritos en la consola. |
+| `1346cf0` | Diego repitió la sincronización con Supabase (H14) en su equipo y con su propio proyecto, mediante un script de prueba escrito con IA: venta con red, venta sin red y reconexión, 12 de 12 comprobaciones correctas. |
 
 Los comentarios de Francisco en [#8](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/8#issuecomment-7785225566), [#14](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/14#issuecomment-7785234045), [#30](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/30#issuecomment-7785240783) y [#31](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/31#issuecomment-7785245440) documentan la revisión del UML, las guías y los menús. El ensayo de defensa de [#29](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/29) sigue pendiente de registro.
