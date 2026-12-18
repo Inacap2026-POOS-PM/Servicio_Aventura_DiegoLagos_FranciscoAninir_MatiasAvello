@@ -1,3 +1,4 @@
+from collections import OrderedDict
 import math
 import secrets
 import time
@@ -19,19 +20,47 @@ class ServicioAcceso:
         self._reloj = reloj
         self._actividad = actividad
         self._sesion = None
+        # Solo avisos de esta ejecución. El bloqueo real permanece en SQLite.
+        self._intentos_visuales = OrderedDict()
         # Permite hacer la misma comprobación bcrypt para un usuario inexistente.
         self._hash_neutro = Seguridad.hashear("A1" + secrets.token_urlsafe(24))
 
+    @staticmethod
+    def _nombre(usuario):
+        nombre = usuario.strip().lower() if isinstance(usuario, str) else ""
+        return nombre if nombre.isascii() and len(nombre) <= 40 else ""
+
+    def segundos_bloqueo(self, usuario):
+        """Solo lee avisos ya emitidos, sin consultar cuentas al escribir."""
+        _, hasta = self._intentos_visuales.get(self._nombre(usuario), (0, 0))
+        return min(BLOQUEO_SEGUNDOS, max(0, math.ceil(hasta - self._reloj())))
+
+    def _anotar_rechazo(self, nombre, ahora, hasta):
+        if not nombre:
+            return
+        # Reproducir la espera también para nombres desconocidos o inactivos.
+        fallos, anterior = self._intentos_visuales.pop(nombre, (0, 0))
+        if anterior and anterior <= ahora:
+            fallos = 0
+        if anterior <= ahora:
+            fallos += 1
+        if not hasta:
+            hasta = anterior if anterior > ahora else 0
+            if not hasta and fallos >= LIMITE_FALLOS:
+                hasta = math.ceil(ahora + BLOQUEO_SEGUNDOS)
+        self._intentos_visuales[nombre] = (fallos, hasta)
+        if len(self._intentos_visuales) > 256:
+            self._intentos_visuales.popitem(last=False)
+
     def iniciar_sesion(self, usuario, clave):
         self.cerrar_sesion()
-        nombre = usuario.strip().lower() if isinstance(usuario, str) else ""
-        if not nombre.isascii() or len(nombre) > 40:
-            nombre = ""
+        nombre = self._nombre(usuario)
         exito = None
         with self.base.transaccion() as con:
             fila = RepositorioUsuarios.por_nombre(con, nombre)
             ahora = self._reloj()
             bloqueada = bool(fila and (fila["bloqueo_hasta"] or 0) > ahora)
+            hasta = fila["bloqueo_hasta"] if bloqueada else None
             habilitada = bool(fila and fila["activo"] and not bloqueada)
             hash_guardado = fila["hash_clave"] if habilitada else self._hash_neutro
             coincide = Seguridad.verificar(clave, hash_guardado)
@@ -46,7 +75,9 @@ class ServicioAcceso:
                     RepositorioUsuarios.registrar_intentos(con, fila["id_usuario"], fallos, hasta)
         # Los fallos deben quedar guardados antes de devolver el rechazo.
         if exito is None:
+            self._anotar_rechazo(nombre, ahora, hasta)
             raise AccesoDenegado(AVISO_ACCESO)
+        self._intentos_visuales.pop(nombre, None)
         persona, version = exito
         self._sesion = (persona.id_usuario, version, self._actividad())
         return persona

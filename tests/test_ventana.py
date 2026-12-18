@@ -4,7 +4,6 @@ from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
-from aplicacion.servicio_acceso import AVISO_ACCESO
 from aplicacion.servicio_cancelaciones import ServicioCancelaciones
 from aplicacion.servicio_reportes import ServicioReportes
 from aplicacion.servicio_reservas import ServicioReservas
@@ -72,12 +71,24 @@ class TestVentana(BaseAgencia):
         self.assertEqual(inicio.clave.get(), "")
         return inicio.aviso.cget("text")
 
-    def test_tercer_fallo_bloquea_con_el_mismo_aviso(self):
-        avisos = {self.ingresar("inicial", "incorrecta1") for _ in range(3)}
-        avisos.add(self.ingresar("inexistente", "incorrecta1"))
-        self.assertEqual(avisos, {AVISO_ACCESO})
-        self.assertEqual(self.ingresar("inicial", self.clave), AVISO_ACCESO)
-        self.ahora += 300
+    def test_bloqueo_visible_y_cambio_de_usuario(self):
+        inicio = self.ventana.contenido
+        for nombre in ("inicial", "inexistente"):
+            for _ in range(2):
+                self.assertIn("Usuario o contraseña", self.ingresar(nombre, "incorrecta1"))
+            self.assertIn("05:00", self.ingresar(nombre, "incorrecta1"))
+            self.assertEqual(inicio.boton.cget("state"), "disabled")
+            inicio.entrar()
+            self.assertIn("05:00", inicio.aviso.cget("text"))
+        inicio.usuario.delete(0, "end")
+        inicio.usuario.insert(0, "administrador")
+        self.assertEqual(inicio.boton.cget("state"), "normal")
+        self.ahora += 299
+        self.assertIn("00:01", self.ingresar("INICIAL", self.clave))
+        self.ahora += 1
+        self.ventana.after(1150, self.ventana.quit)
+        self.ventana.mainloop()
+        self.assertEqual(inicio.boton.cget("state"), "normal")
         self.assertIsNone(self.ingresar("inicial", self.clave))
 
     def test_menu_segun_rol(self):

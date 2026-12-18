@@ -1,7 +1,7 @@
 """Inicio de sesión gráfico. Usa el mismo ServicioAcceso que la consola (H03, H13)."""
 import customtkinter as ctk
 
-from dominio.errores import ErrorAgencia
+from dominio.errores import AccesoDenegado, ErrorAgencia
 from presentacion.mensajes import mensaje_error
 from presentacion.tema import C, mezclar
 
@@ -39,11 +39,17 @@ class InicioSesion(ctk.CTkFrame):
         self.aviso = ctk.CTkLabel(self.caja_aviso, text="", wraplength=280, justify="left",
                                   anchor="w")
         self.aviso.pack(side="left", padx=(0, 12), pady=8)
-        ctk.CTkButton(caja, text="Entrar", command=self.entrar, width=340, height=42,
-                      font=ctk.CTkFont(weight="bold")).pack(side="bottom")
+        self.boton = ctk.CTkButton(caja, text="Entrar", command=self.entrar, width=340, height=42,
+                      font=ctk.CTkFont(weight="bold"))
+        self.boton.pack(side="bottom")
+        self._timer = None
+        self._bloqueado = False
+        self._nombre = ctk.StringVar(master=self)
+        self.usuario.configure(textvariable=self._nombre)
+        self._traza = self._nombre.trace_add("write", self._cambio_usuario)
         self.usuario.bind("<Return>", lambda _evento: self.clave.focus_set())
         self.clave.bind("<Return>", lambda _evento: self.entrar())
-        self.after(100, lambda: self.usuario.winfo_exists() and self.usuario.focus_set())
+        self._foco = self.after(100, lambda: self.usuario.winfo_exists() and self.usuario.focus_set())
         if aviso:
             self.avisar(aviso, error=False)
 
@@ -55,12 +61,53 @@ class InicioSesion(ctk.CTkFrame):
         self.caja_aviso.pack(fill="x", pady=(0, 16))
         self.clave.configure(border_color=color if error else C["borde"])
 
+    def _cambio_usuario(self, *_):
+        self.caja_aviso.pack_forget()
+        self.clave.configure(border_color=C["borde"])
+        self._actualizar_bloqueo()
+
+    def _actualizar_bloqueo(self):
+        if self._timer is not None:
+            self.after_cancel(self._timer)
+            self._timer = None
+        segundos = self.acceso.segundos_bloqueo(self._nombre.get())
+        if segundos:
+            minutos, resto = divmod(segundos, 60)
+            if not self._bloqueado:
+                self.boton.configure(state="disabled")
+                self.clave.delete(0, "end")
+                self.clave.configure(state="disabled")
+                self._bloqueado = True
+            self.avisar("Acceso bloqueado temporalmente.\n"
+                        "Demasiados intentos fallidos.\n"
+                        f"Vuelve a intentarlo en {minutos:02d}:{resto:02d}.")
+            self._timer = self.after(1000, self._actualizar_bloqueo)
+        elif self._bloqueado:
+            self._bloqueado = False
+            self.boton.configure(state="normal")
+            self.clave.configure(state="normal")
+            self.caja_aviso.pack_forget()
+            self.clave.configure(border_color=C["borde"])
+        return self._bloqueado
+
+    def destroy(self):
+        self.after_cancel(self._foco)
+        if self._timer is not None:
+            self.after_cancel(self._timer)
+        self._nombre.trace_remove("write", self._traza)
+        super().destroy()
+
     def entrar(self):
+        if self._actualizar_bloqueo():
+            return
         try:
             usuario = self.acceso.iniciar_sesion(self.usuario.get(), self.clave.get())
         except ErrorAgencia as error:
-            # Mismo aviso para usuario inexistente, clave incorrecta o cuenta bloqueada.
             self.clave.delete(0, "end")
+            if isinstance(error, AccesoDenegado):
+                if not self._actualizar_bloqueo():
+                    self.avisar("Usuario o contraseña incorrectos. Revisa tus datos.")
+                return
             self.avisar(mensaje_error(error))
             return
         self.al_entrar(usuario)
