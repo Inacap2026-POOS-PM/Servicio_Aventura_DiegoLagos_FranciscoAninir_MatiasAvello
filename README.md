@@ -76,7 +76,7 @@ La barra superior de la ventana muestra el estado de la conexión: «Modo local�
 | H12 | Implementada | Reporte con datos de SQLite por fecha de inicio de salida. «Mis ventas» y «Actividad de vendedores» usan la fecha de compra. |
 | H13 | Implementada · validada en escritorio el 17/12 | La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las solicitudes pendientes (todas las cancelaciones totales y las parciales pedidas con menos de 48 horas de anticipación) y consulta los reportes y la actividad de los vendedores. El vendedor además actualiza el contacto de sus clientes, guarda comprobantes en TXT y consulta sus ventas. Cada usuario cambia su contraseña en «Mi perfil». En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta. |
 | H14 | Implementada en modo vinculado | Cola cifrada, reintentos y resultado por referencia. Ver [evidencias de reconexión y reintento](docs/evidencias/README.md). |
-| H15 | Parcial | Se comprobó la instalación desde un clon limpio. Quedan la reserva cronometrada de #27, la revisión final y el ensayo de #29. |
+| H15 | Parcial | Se comprobó la instalación desde un clon limpio y se cronometró la primera reserva (#27): 11 min 30 s, sobre la meta de cinco minutos. Quedan la revisión final y el ensayo de #29. |
 | H16 | Implementada | Cambiar fechas conserva el recorrido. Administración y ventas pueden filtrar por fecha y cupos. |
 | H17 | Implementada | Ficha e historial del cliente y actualización de su teléfono y correo. El RUT no se edita. |
 | H18 | Implementada | «Mis ventas» del vendedor y actividad de cada vendedor para administración, por fecha de compra. |
@@ -572,7 +572,7 @@ El script delega en `ServicioCatalogo.registrar_guia()`, que utiliza `Guia.norma
 5. En modo vinculado, consultar la opción 4 hasta que el resultado sea confirmado o requiera revisión.
 6. Tras la primera confirmación, volver a consultar la oferta. La salida agotada debe desaparecer. El rechazo de una segunda confirmación sobre el mismo cupo se comprueba también en las pruebas automatizadas.
 
-**Medición de la [#27](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/27).** Diego o Francisco debe empezar con un clon nuevo en otra carpeta y cronometrar desde el inicio del clonado hasta recibir el primer código de reserva. Utilizar el modo local, completar los pasos 1 a 6 de instalación, generar los datos de ejemplo y seguir el flujo de consola anterior. La meta es menos de cinco minutos. Anotar en la issue quién hizo la prueba, fecha, equipo, commit, tiempo real, resultado del último cupo y dificultades. El registro de instalación del 16/12 cubre el acceso a la aplicación. La primera venta cronometrada sigue pendiente.
+**Medición de la [#27](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/27).** Diego o Francisco debe empezar con un clon nuevo en otra carpeta y cronometrar desde el inicio del clonado hasta recibir el primer código de reserva. Utilizar el modo local, completar los pasos 1 a 6 de instalación, generar los datos de ejemplo y seguir el flujo de consola anterior. La meta es menos de cinco minutos. Anotar en la issue quién hizo la prueba, fecha, equipo, commit, tiempo real, resultado del último cupo y dificultades. El registro de instalación del 16/12 cubre el acceso a la aplicación. El resultado de la primera medición está en la [evidencia del 18/12/2026](#evidencia-del-18122026).
 
 ### Filtrar salidas y comprobar el precio
 
@@ -788,6 +788,12 @@ El commit `c4ab908` superó las 70 pruebas en una copia limpia con entorno virtu
 | Suite con el aviso de bloqueo corregido | 120 de 120 pruebas aprobadas en 123,3 s, ninguna omitida (Python 3.14 con Tk 8.6, CachyOS, equipo de Diego) | 17/12/2026 | [`4ed21bb`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4ed21bb) |
 | Ventana con los tres roles | Ventana real en el escritorio de Diego (CachyOS, Python 3.14 con Tk 8.6) con una base temporal de datos ficticios: superadministrador, administrador y vendedor entran, ven solo sus mosaicos, abren cada sección sin errores y cierran sesión. Se aprobó una cancelación, se consultó un reporte, se buscaron una reserva y un cliente, y el tercer intento fallido mostró la cuenta regresiva: 45 comprobaciones correctas. La revisión encontró que el inicio del superadministrador no cabía en el alto inicial de 680 px; se corrigió en [`c51333a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/c51333a) y la suite volvió a aprobar las 120 pruebas | 17/12/2026 | [`c51333a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/c51333a) |
 
+### Evidencia del 18/12/2026
+
+| Criterio | Resultado observado | Fecha | Commit de referencia |
+|---|---|---|---|
+| Primera reserva desde un clon nuevo (#27) | Diego clonó en una carpeta nueva, instaló, configuró el superadministrador, generó los datos de ejemplo y, en la consola, creó un vendedor, registró un cliente y confirmó una reserva de 1 cupo con pago de $20.000 en modo local (CachyOS, Python 3.14). **Tiempo total: 11 min 30 s, sobre la meta de cinco minutos.** El clonado tardó hasta 2 min 20 s por internet móvil (el repositorio pesa unos 15 MB con las imágenes y los archivos del informe); instalación, configuración y datos de ejemplo, cerca de 1 min 30 s; la consola, 7 min 30 s, casi todo en volver a ingresar datos mal escritos. La aplicación no se detuvo y su registro de errores quedó vacío. La reserva se hizo en la salida de 10 cupos; el rechazo del último cupo lo cubre `test_dos_vendedores_ultimo_cupo` | 18/12/2026 | [`cd604a6`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/cd604a6) |
+
 Las [evidencias de H14](docs/evidencias/README.md) documentan la desconexión, la reconexión y el reintento de la función remota. Quedan por comprobar el reenvío HTTP completo tras perder una respuesta y la competencia por el último cupo en Supabase. La demostración de la clase abstracta y el ensayo de defensa corresponden al equipo.
 
 Para verificar la persistencia remota sin mostrar datos personales, usar consultas de solo lectura en el proyecto de pruebas:
@@ -807,7 +813,7 @@ Utilizar exclusivamente datos ficticios. No modificar la base habitual ni compar
 | RF07 y RN06 | Publicar, vender, cotizar de nuevo, retirar un destino e intentar confirmar. Revisar oferta, historial, pagos y cupos en ambos modos. | Pendiente |
 | H13 | Probar alta de cliente, venta, filtro, gestión del catálogo, confirmación de clave y posventa local. Revisar solicitudes en modo vinculado. | Pendiente |
 | RNF08 | Comprobar el rechazo tras sincronizar el retiro, sin duplicar una venta ya confirmada. | Pendiente |
-| H15 | Ejecutar la suite, registrar el commit y medir el tiempo hasta la primera venta desde un clon limpio. | Pendiente |
+| H15 | Ejecutar la suite, registrar el commit y medir el tiempo hasta la primera venta desde un clon limpio. | Registrado: 120 pruebas en `c51333a` y primera venta en 11 min 30 s desde un clon de `cd604a6`, sobre la meta de cinco minutos ([evidencia del 18/12](#evidencia-del-18122026)) |
 
 ## Aceptación por criterio
 
@@ -855,6 +861,7 @@ Las filas con `ad9df6f` corresponden a la revisión de la integración. La prueb
 | H14 | Revalidación de cupos y precio | Ambos conflictos devolvieron `requiere_revision`. [Figuras 12 a 14](docs/evidencias/README.md#revalidación-de-cupos-y-precio) | 15/12/2026 | Evidencia manual |
 | H14 | Instalación exclusivamente local | Se confirmó una reserva con un pago. La primera salida pasó de diez a nueve cupos y la segunda conservó el suyo. [Figuras 15 a 18](docs/evidencias/README.md#venta-en-una-instalación-exclusivamente-local) | 15/12/2026 | Evidencia manual |
 | H15 | Instalación limpia y secretos | Se instaló desde un clon limpio, se configuró la cuenta y se inició y cerró sesión en Linux. El archivo `.env` quedó fuera de Git. [Evidencia del 16/12](#evidencia-del-16122026). La prueba cronometrada se registra por separado en #27. | 16/12/2026 | `df4f28f` |
+| H15 | Primera reserva cronometrada (#27) | Desde el inicio del clonado hasta el código de reserva: 11 min 30 s, sobre la meta de cinco minutos, sin errores de la aplicación. [Evidencia del 18/12](#evidencia-del-18122026) | 18/12/2026 | `cd604a6` |
 | H15 | Rendimiento | RNF11 pendiente de medición en el equipo de demostración. El tiempo total de la suite no mide la latencia del sistema. | 15/12/2026 | `ad9df6f` |
 | H16 | Reutilización | La nueva salida revalida guía, fechas y destinos. La anterior y sus ventas se conservan. | 15/12/2026 | `ad9df6f` |
 | H16 | Filtros | Se comprueban fecha y cupos en el servicio del vendedor. El administrador filtra y reutiliza desde consola. | 15/12/2026 | `ad9df6f` |

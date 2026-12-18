@@ -89,7 +89,7 @@ Cada sprint parte con una clase y termina justo antes de la siguiente.
 | **Hito:** clase del miércoles · integración en la interfaz | Todos | 16/12 | 16/12 | — | — |
 | H16 Reutilizar recorrido y filtros | Francisco | 16/12 | 16/12 | H06 | Implementados en consola. Se conserva el recorrido anterior. |
 | H12 Reportes por período | Diego | 16/12 | 17/12 | H09 y H11 | Implementados por período con información de SQLite. |
-| H15 Pruebas de aceptación y README de ejecución | Todos | 16/12 | 17/12 | Historias terminadas | Parcial. Pendientes la venta cronometrada, la verificación del último cambio y el ensayo. |
+| H15 Pruebas de aceptación y README de ejecución | Todos | 16/12 | 17/12 | Historias terminadas | Parcial. Venta cronometrada el 18/12 (11 min 30 s, #27). Pendientes la verificación del último cambio y el ensayo. |
 | Trazabilidad y revisión de calidad (#10) | Diego | 17/12 | 17/12 | Correcciones, historias y pruebas terminadas | Matriz actualizada, revisión final pendiente |
 | **Hito:** clase del jueves · ensayo de defensas | Todos | 17/12 | 17/12 | Pruebas | — |
 | Revisión final del informe y del código, y subida al AAI | Diego | 18/12 | 18/12 (hasta las 23:00) | Informe y pruebas | Por hacer |
