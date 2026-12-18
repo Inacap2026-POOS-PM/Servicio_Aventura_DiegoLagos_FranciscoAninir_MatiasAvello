@@ -22,6 +22,7 @@ from infraestructura.repositorio_sincronizacion import RepositorioSincronizacion
 
 LOG = logging.getLogger(__name__)
 
+INTERVALO_SONDEO = 15
 INTERVALO_CICLO = 30
 INTERVALO_CATALOGO = 300
 
@@ -48,6 +49,16 @@ class SincronizadorSupabase:
         self._proximo = 0
         self._fallos = 0
         self._estado = ("sin_vincular", None)
+        self._red = ("comprobando", None)
+        self._enviando = False
+        self._ultima_confirmacion = None
+        self._reservas_pendientes = None
+        self._catalogo_pendiente = None
+        self._vinculada = None
+        self._monitor = None
+        self._pausa_sondeo = 0
+        self._revision_cuentas = self._revision_enviada = object()
+        self._revision_leida = None
 
         self._ultima_huella = None
         self._ultimo_envio_catalogo = None
@@ -155,6 +166,10 @@ class SincronizadorSupabase:
             self._ultimo_envio_catalogo = None
             self._recuperacion_401 = None
 
+            self._red = ("comprobando", None)
+            self._ultima_confirmacion = None
+            self._catalogo_pendiente = None
+            self._pausa_sondeo = 0
             self._actualizar_estado("listo")
 
     def _acceso_remoto(self, cfg):
@@ -395,6 +410,7 @@ class SincronizadorSupabase:
                 self.repo.configuracion(con)
             )
 
+            self._vinculada = bool(cfg["vinculada"])
             if not cfg["vinculada"]:
 
                 self._actualizar_estado(
@@ -403,6 +419,7 @@ class SincronizadorSupabase:
 
                 return None
 
+            self._reservas_pendientes = self.repo.contar_pendientes(con)
             catalogo = self.repo.catalogo(con)
 
             limite = (
@@ -451,6 +468,9 @@ class SincronizadorSupabase:
                 "No se pudo comprobar la sincronización."
             )
 
+        self._confirmar_envio()
+        self._revision_enviada = self._revision_leida
+        self._catalogo_pendiente = False
         self._ultima_huella = huella
         self._ultimo_envio_catalogo = self.reloj()
 
@@ -488,6 +508,7 @@ class SincronizadorSupabase:
             respuesta,
         )
 
+        self._confirmar_envio()
         self._limpiar_recuperacion(
             ("reserva", fila["codigo"])
         )
@@ -522,6 +543,13 @@ class SincronizadorSupabase:
 
     def _manejar_error_http(self, exc, operacion=None):
         """Gestiona los errores HTTP y actualiza la sincronización."""
+
+        if exc.espera_segundos:
+            self._pausa_sondeo = max(self._pausa_sondeo, self.reloj() + exc.espera_segundos)
+        if exc.codigo is None:
+            self._red = ("sin_conexion", self.reloj())
+        elif exc.codigo >= 400:
+            self._red = ("no_verificado", self.reloj())
 
         if exc.codigo == 401:
 
@@ -644,6 +672,9 @@ class SincronizadorSupabase:
         ):
             return False
 
+        # Capturar antes de abrir SQLite. Un cambio durante la petición
+        # pertenece al ciclo siguiente, aunque el servidor acepte este envío.
+        self._revision_leida = self._revision_cuentas
         instantanea = self._leer_ciclo(forzar)
 
         if instantanea is None:
@@ -655,6 +686,7 @@ class SincronizadorSupabase:
             catalogo
         )
 
+        self._catalogo_pendiente = huella != self._ultima_huella
         enviar_catalogo = (
             self._requiere_envio_catalogo(
                 huella,
@@ -664,6 +696,8 @@ class SincronizadorSupabase:
 
         if not enviar_catalogo and not pendientes:
 
+            # Una instantánea idéntica ya fue aceptada previamente.
+            self._revision_enviada = self._revision_leida
             # No hubo comunicación remota.
             # Se conserva el último estado real.
 
@@ -673,6 +707,7 @@ class SincronizadorSupabase:
 
             return True
 
+        self._enviando = True
         token = self._acceso_remoto(cfg)
 
         return self._ejecutar_envios(
@@ -738,9 +773,69 @@ class SincronizadorSupabase:
 
         finally:
 
+            self._enviando = False
             self._lock.release()
 
-    def iniciar(self):
+    def _confirmar_envio(self):
+        self._ultima_confirmacion = self.reloj()
+        self._red = ("disponible", self._ultima_confirmacion)
+
+    def avisar_cambio_cuenta(self):
+        """Aviso posterior al commit local. No toma el bloqueo de red."""
+        self._revision_cuentas = object()
+
+    def _revisar_indicador(self):
+        """Solo en el hilo de fondo. El sondeo nunca fuerza una escritura."""
+        if not self._vinculada:
+            return
+        try:
+            with self.base.transaccion(False) as con:
+                self._reservas_pendientes = self.repo.contar_pendientes(con)
+        except Almacenamiento:
+            self._reservas_pendientes = None
+        if self.estado in ("requiere_vinculacion", "revisar_configuracion"):
+            return
+        anterior = self._red
+        instante = anterior[1]
+        if instante is not None and 0 <= self.reloj() - instante < INTERVALO_SONDEO:
+            return
+        if self._enviando or self._parar.is_set() or self.reloj() < self._pausa_sondeo:
+            return
+        resultado, espera = self.remoto.comprobar_disponibilidad()
+        # Descartar una respuesta tardía. Nunca esperar a una venta o a un reintento.
+        if self._lock.acquire(blocking=False):
+            try:
+                if anterior is self._red:
+                    self._red = (resultado, self.reloj())
+                    self._pausa_sondeo = max(self._pausa_sondeo, self.reloj() + espera)
+            finally:
+                self._lock.release()
+
+    def resumen_conexion(self):
+        """Lectura para la ventana, sin bloquear Tk ni consultar SQLite."""
+        red, instante = self._red
+        if instante is not None and not 0 <= self.reloj() - instante < 45:
+            red = "no_verificado"
+        estado = self.estado
+        catalogo = self._catalogo_pendiente
+        if self._revision_enviada is not self._revision_cuentas:
+            catalogo = True
+        if estado == "requiere_vinculacion":
+            red = "configuracion"
+        elif estado == "revisar_configuracion":
+            red = "error"
+        elif self._vinculada is False:
+            red = "sin_vincular"
+        elif self._enviando:
+            red = "enviando"
+        elif red == "disponible":
+            if estado == "pendiente" or self._reservas_pendientes or catalogo:
+                red = "pendiente"
+            elif self._reservas_pendientes is None or catalogo is None or estado != "al_dia":
+                red = "no_verificado"
+        return red, self._ultima_confirmacion, self._reservas_pendientes, catalogo
+
+    def iniciar(self, monitor=False):
 
         if (
             self._hilo is not None
@@ -757,6 +852,15 @@ class SincronizadorSupabase:
         )
 
         self._hilo.start()
+        if monitor and not (self._monitor and self._monitor.is_alive()):
+            self._monitor = threading.Thread(
+                target=self._vigilar, name="estado_supabase", daemon=True
+            )
+            self._monitor.start()
+
+    def _vigilar(self):
+        while not self._parar.wait(5):
+            self._revisar_indicador()
 
     def _trabajar(self):
 
@@ -773,3 +877,5 @@ class SincronizadorSupabase:
         if self._hilo is not None:
 
             self._hilo.join(timeout=1)
+        if self._monitor is not None:
+            self._monitor.join(timeout=1)

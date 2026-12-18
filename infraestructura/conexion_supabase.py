@@ -238,6 +238,27 @@ class ConexionSupabase:
 
     
 
+    def comprobar_disponibilidad(self):
+        """Sondeo de Auth sin credenciales personales ni cambios de sesión."""
+        try:
+            with self._cliente() as cliente:
+                respuesta = cliente.get(
+                    self.url + "/auth/v1/health",
+                    headers={"apikey": self._clave}, timeout=3.0,
+                )
+        except httpx.RequestError as exc:
+            return ("certificado" if fallo_certificado(exc) else "sin_conexion"), 0
+        if respuesta.status_code == 200:
+            try:
+                datos = respuesta.json()
+            except (ValueError, UnicodeError):
+                return "no_verificado", 0
+            if isinstance(datos, dict) and datos.get("name") and datos.get("version"):
+                return "disponible", 0
+        if respuesta.status_code in (401, 403):
+            return "configuracion", 0
+        return "no_verificado", self._espera_servidor(respuesta) or 0
+
     def _cliente(self):
         return httpx.Client(timeout=self.timeout, verify=self._tls,
                             follow_redirects=False, trust_env=False,

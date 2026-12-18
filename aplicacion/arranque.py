@@ -202,7 +202,8 @@ def iniciar(
         sincronizador,
     )
 
-    sincronizador.iniciar()
+    usuarios.al_cambiar_cuenta = sincronizador.avisar_cambio_cuenta
+    sincronizador.iniciar(monitor=abrir_menu is not ejecutar)
 
     try:
 

@@ -3,6 +3,7 @@ import customtkinter as ctk
 
 from dominio.errores import AccesoDenegado, Almacenamiento
 from dominio.usuario import Rol
+from presentacion.indicador_conexion import indicador
 from presentacion.inicio_sesion import InicioSesion
 from presentacion.mensajes import mensaje_error
 from presentacion.tema import C, SECUNDARIO, aplicar_tema, elegir_fuente, mezclar
@@ -115,14 +116,49 @@ class VentanaPrincipal(ctk.CTk):
         ctk.CTkLabel(circulo, text=self.usuario.nombre_usuario[:2].upper(), width=0, height=0,
                      text_color=C["primario_texto"], font=ctk.CTkFont(weight="bold")).place(
             relx=0.5, rely=0.5, anchor="center")
-        texto, color = (("● Modo local", C["exito"]) if self.local
-                        else ("● Vinculado a Supabase", "#60A5FA"))
-        ctk.CTkLabel(barra, text=texto, text_color=color, corner_radius=10, height=24, padx=10,
-                     fg_color=mezclar(color, C["superficie"], 0.2),
-                     font=ctk.CTkFont(size=12, weight="bold")).pack(side="right", padx=16)
+        self._mostrar_conexion(barra, marco)
         self.area = ctk.CTkFrame(marco, fg_color="transparent")
         self.area.pack(fill="both", expand=True, padx=28, pady=(14, 20))
         return marco
+
+    def _mostrar_conexion(self, barra, marco):
+        sincronizador = getattr(self.reservas, "sincronizador", None)
+        etiqueta = ctk.CTkLabel(barra, text="", corner_radius=10, height=24, padx=10,
+                                font=ctk.CTkFont(size=12, weight="bold"))
+        etiqueta.pack(side="right", padx=16)
+        self.etiqueta_conexion = etiqueta
+        ayuda = ctk.CTkLabel(marco, text="", justify="left", padx=12, pady=8,
+                             fg_color=C["superficie"], corner_radius=8)
+        anterior = None
+        temporizador = None
+
+        def mostrar(_evento):
+            ayuda.place(relx=0.65, y=58, anchor="n")
+            ayuda.lift()
+
+        def actualizar():
+            nonlocal anterior, temporizador
+            actual = indicador(sincronizador)
+            if actual != anterior:
+                texto, color, detalle = actual
+                etiqueta.configure(text="● " + texto, text_color=color,
+                                   fg_color=mezclar(color, C["superficie"], 0.2))
+                ayuda.configure(text=detalle)
+                anterior = actual
+            if sincronizador is not None:
+                # Cancelar el temporizador cuando se destruye la página.
+                temporizador = self.after(1000, actualizar)
+
+        def cancelar(evento):
+            if evento.widget is marco and temporizador is not None:
+                self.after_cancel(temporizador)
+
+        # CTkFrame delega bind al lienzo interno. Usar el marco Tk real.
+        import tkinter as tk
+        tk.Misc.bind(marco, "<Destroy>", cancelar, add="+")
+        etiqueta.bind("<Enter>", mostrar)
+        etiqueta.bind("<Leave>", lambda _e: ayuda.place_forget())
+        actualizar()
 
     def mostrar_menu(self, usuario):
         """Inicio con un mosaico por cada opción del rol."""

@@ -11,6 +11,12 @@ class ServicioUsuarios:
         self.base = acceso.base
         self.seguridad = seguridad
         self.repo = RepositorioUsuarios()
+        # El arranque remoto conecta este aviso en memoria después de vincular.
+        self.al_cambiar_cuenta = None
+
+    def _avisar_cambio(self):
+        if self.al_cambiar_cuenta is not None:
+            self.al_cambiar_cuenta()
 
     def revisar_instalacion(self):
         """Verifica las dos claves contra un registro existente antes de operar."""
@@ -66,7 +72,10 @@ class ServicioUsuarios:
     def crear_usuario(self, datos, rol, clave):
         with self.base.transaccion() as con:
             self._autorizar(con)
-            return self.repo.crear(con, self._proteger(datos), self._rol_asignable(rol), self.seguridad.hashear(clave))
+            resultado = self.repo.crear(con, self._proteger(datos), self._rol_asignable(rol),
+                                        self.seguridad.hashear(clave))
+        self._avisar_cambio()
+        return resultado
 
     def modificar(self, identificador, datos, rol, clave_nueva=None):
         with self.base.transaccion() as con:
@@ -74,12 +83,14 @@ class ServicioUsuarios:
             self._cuenta_editable(con, identificador)
             hash_nuevo = None if clave_nueva is None else self.seguridad.hashear(clave_nueva)
             self.repo.actualizar(con, identificador, self._proteger(datos), self._rol_asignable(rol), hash_nuevo)
+        self._avisar_cambio()
 
     def desactivar(self, identificador):
         with self.base.transaccion() as con:
             self._autorizar(con)
             self._cuenta_editable(con, identificador)
             self.repo.desactivar(con, identificador)
+        self._avisar_cambio()
 
     def listar(self):
         with self.base.transaccion(escritura=False) as con:
@@ -116,4 +127,5 @@ class ServicioUsuarios:
             if not isinstance(nueva, str) or nueva != confirmacion:
                 raise DatosInvalidos("Las contraseñas no coinciden.")
             self.repo.cambiar_clave(con, usuario.id_usuario, self.seguridad.hashear(nueva))
+        self._avisar_cambio()
         self.acceso.cerrar_sesion()

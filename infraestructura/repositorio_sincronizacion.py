@@ -71,6 +71,13 @@ class RepositorioSincronizacion:
             ORDER BY rowid LIMIT ?""", (ahora, limite)).fetchall()
 
     @staticmethod
+    def contar_pendientes(con):
+        # Incluye también los reintentos aplazados y las filas fuera del lote.
+        return con.execute(
+            "SELECT COUNT(*) FROM solicitud_remota WHERE estado = 'pendiente'"
+        ).fetchone()[0]
+
+    @staticmethod
     def catalogo(con):
         return {tabla: [dict(fila) for fila in con.execute(sql).fetchall()]
                 for tabla, sql in CONSULTAS_CATALOGO.items()}
