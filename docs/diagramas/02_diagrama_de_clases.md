@@ -1,6 +1,6 @@
 # 02 · Diagrama de clases
 
-La actualización del 17/12/2026 amplía el código de [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La validación de estos cambios sigue pendiente. Francisco registró la revisión del diagrama el 16/12 en [`693d113`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/693d113). Las pruebas se detallan en el [README](../../README.md#pruebas-del-sistema).
+Describe la versión de `main` del 17/12/2026, cuya suite completa de 120 pruebas se aprobó en [`4ed21bb`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4ed21bb). Francisco registró la revisión del diagrama el 16/12 en [`693d113`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/693d113). Las pruebas se detallan en el [README](../../README.md#pruebas-del-sistema).
 
 El diagrama distingue el **dominio**, los **servicios e infraestructura** y la **jerarquía de excepciones**. Representa las clases relevantes y sus relaciones, diferenciando el código implementado del diseño pendiente.
 

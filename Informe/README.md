@@ -11,7 +11,7 @@
 | Matías Avello | `K1ngScode` | Responsable de seguridad · Responsable de datos |
 | Francisco Aniñir | `franciscosan75223-sys` | Responsable de datos · Responsable de calidad |
 
-> Este informe reúne el documento teórico (#10) y el informe técnico grupal (#25). La actualización del 17/12/2026 amplía el código de [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La validación de estos cambios sigue pendiente. Las secciones enlazan a los requerimientos, los diagramas, la planificación y las evidencias del repositorio.
+> Este informe reúne el documento teórico (#10) y el informe técnico grupal (#25). Describe la versión de `main` del 17/12/2026, cuya suite completa de 120 pruebas se aprobó en [`4ed21bb`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4ed21bb). Las secciones enlazan a los requerimientos, los diagramas, la planificación y las evidencias del repositorio.
 
 ## Índice
 
@@ -66,7 +66,7 @@ Los criterios de aceptación, el origen y el problema que resuelve cada requerim
 | RF20 | Confirmar solo con pago completo y cupos suficientes. La operación registra el pago y la reserva juntos, revalida el saldo y revierte los cambios si falla. | Debe | H09, H14 | Implementado · confirmación según el modo |
 | RF21 | La reserva debe conservar la identidad del vendedor que registró la venta. Si interviene otro empleado, se conserva también el responsable de esa operación. | Debe | H09, H14 | Implementado |
 | RF22 | El sistema debe permitir buscar una reserva por RUT del cliente o por código de reserva. | Debe | H10 | Implementado |
-| RF23 | En modo local el vendedor puede corregir observaciones, cancelar parte de los cupos a petición del cliente o solicitar la cancelación total. El administrador resuelve la total. Al aprobar, se liberan los cupos correspondientes y se registra la devolución al medio original. | Debe | H11 | Implementado en SQLite · se corrigen observaciones |
+| RF23 | En modo local el vendedor puede corregir observaciones, cancelar parte de los cupos a petición del cliente o solicitar la cancelación total. El administrador resuelve la total y la parcial pedida con menos de 48 horas de anticipación; si la salida ya comenzó, solo puede rechazar la solicitud. Al aprobar, se liberan los cupos correspondientes y se registra la devolución al medio original. | Debe | H11 | Implementado en SQLite · se corrigen observaciones |
 | RF24 | El historial muestra fecha de compra, salida, vendedor y cupos comprados, devueltos y vigentes. Permite filtrar por vendedor o paquete. El administrador consulta por período cupos vendidos, ocupación, devoluciones, ingresos y resultado de las salidas. | Debe | H10, H12 | Implementado · registros locales |
 | RF25 | El sistema debe ofrecer una interfaz gráfica de escritorio en Python que muestre a cada usuario las operaciones autorizadas para su rol. | Debe | H13 | Implementada · pendiente de validación en escritorio |
 
@@ -202,7 +202,7 @@ La [carta Gantt](../docs/planificacion/carta_gantt.md) recoge las fechas previst
 | Supabase como sincronización opcional («Debería») | Así lo recomendó la revisión docente del 04/12. Las operaciones remotas usan funciones RPC con permisos restringidos y la aplicación no necesita la clave administrativa. En modo vinculado la venta se confirma cuando Supabase la acepta. |
 | Solo el personal tiene cuenta; el cliente se registra sin cuenta | La guía pide que los usuarios se registren y autentiquen. Quienes usan el sistema son los empleados: el superadministrador crea sus cuentas (RF03) y cada uno se autentica con usuario y contraseña. El cliente no opera el sistema; el vendedor lo registra con su RUT validado y sus datos cifrados (RF19). Así no existe un registro abierto a cualquiera. |
 | bcrypt con sal y factor 12 para las contraseñas | Es lento a propósito, lo que encarece los ataques de fuerza bruta. Dos cuentas con la misma contraseña tienen hashes distintos. |
-| Bloqueo de 5 minutos al tercer intento y aviso genérico | Frena los intentos repetidos. El mismo aviso para usuario inexistente, clave incorrecta o cuenta bloqueada impide averiguar qué usuarios existen. Para un usuario inexistente se compara igual un hash, así la respuesta tarda lo mismo. |
+| Bloqueo de 5 minutos al tercer intento y aviso genérico | Frena los intentos repetidos. El mismo aviso para usuario inexistente, clave incorrecta o cuenta bloqueada impide averiguar qué usuarios existen. Para un usuario inexistente se compara igual un hash, así la respuesta tarda lo mismo. La cuenta regresiva de la ventana cuenta solo los intentos de esa ejecución, igual para cualquier nombre, así tampoco revela qué cuentas están bloqueadas. |
 | Fernet (`cryptography`) para los datos personales e índice HMAC-SHA256 para buscar | El RUT, el nombre, el teléfono y el correo se guardan cifrados. Para buscar un RUT se compara su índice HMAC, nunca el texto plano. |
 | Consultas parametrizadas y validación en el dominio | Un nombre como `x'); DROP TABLE destino;--` se guarda como dato y no altera la base. RUT con dígito verificador, teléfono chileno y correo se validan antes de guardar. |
 | Mensajes de error centralizados (RNF10) | El usuario ve el texto de `ErrorAgencia`, nunca SQL, rutas ni trazas. Los fallos técnicos quedan en un registro local. |
@@ -221,7 +221,7 @@ La [carta Gantt](../docs/planificacion/carta_gantt.md) recoge las fechas previst
 | `infraestructura/` | Repositorios con consultas parametrizadas, `Seguridad` (bcrypt, Fernet, HMAC) y la conexión con Supabase |
 | `sqlite/` | Conexión, `esquema_local.sql` y `sincronizacion_local.sql` |
 | `presentacion/` | Consola por rol y ventana gráfica |
-| `tests/` | 119 métodos de prueba en la versión actual, aprobados el 17/12/2026 en `98903f6`. |
+| `tests/` | 120 métodos de prueba en la versión actual, aprobados el 17/12/2026 en `4ed21bb`. |
 | `supabase/sql/` | Seis scripts de instalación y funciones remotas |
 | `scripts/datos_ejemplo.py` | Preparación de una demostración repetible |
 | `docs/` | Requerimientos, planificación, diagramas y evidencias |
@@ -248,11 +248,12 @@ Los pasos completos, la configuración de Supabase y la solución de problemas e
 
 - **Autenticación:** `ServicioAcceso.iniciar_sesion()` verifica el hash bcrypt, cuenta los fallos y bloquea la cuenta 5 minutos al tercero. La sesión vence tras 15 minutos de inactividad y cada operación protegida la vuelve a exigir.
 - **Persistencia:** SQLite guarda cuentas, clientes, destinos, guías, paquetes, salidas, reservas, pagos, cancelaciones y devoluciones ([modelo relacional](../docs/diagramas/05_modelo_relacional.md)).
+- **Indicador de conexión.** La barra superior de la ventana muestra el estado de la conexión: «Modo local» en una instalación sin Supabase; en modo vinculado, si Supabase responde, si hay una sincronización en curso o pendiente, o si no hay conexión. Al pasar el cursor muestra la hora del último envío confirmado y las reservas pendientes. Solo lee el estado del sincronizador en memoria y no abre conexiones (`presentacion/indicador_conexion.py`, 14 pruebas).
 - **Operaciones por rol.** El superadministrador gestiona cuentas. Administración mantiene el catálogo, registra y lista guías, programa salidas y consulta reportes. Ventas registra clientes, confirma pagos completos y consulta reservas. En modo local también gestiona cambios y cancelaciones de cupos.
 
 ### 6.4 Pruebas y evidencias
 
-El 16/12/2026 se registraron 82 pruebas aprobadas con Tk en `73778af`. Se comprobaron bloqueo al tercer intento, hashes distintos para la misma contraseña, RUT cifrado y encontrado con o sin puntos, texto con comillas guardado como dato, un solo cupo vendido ante dos confirmaciones simultáneas, reversión completa ante un fallo, precio de $20.000 por persona con entradas de $12.000, gastos de $3.000 y margen del 25 %, y menú distinto por rol en la ventana. El 17/12/2026 se aprobaron las 100 pruebas de `185a648`, que cubren la ampliación (clientes, comprobante, perfil, 48 horas, reportes de ventas, filtros y estados de salida), las 114 de `de3b8c6`, que suma el indicador de conexión, y las 119 de `98903f6`, que suma los plazos de cancelación. El resultado de cada criterio, con fecha y commit, está en la [tabla de aceptación](../README.md#aceptación-por-criterio) del README, y las capturas en [docs/evidencias](../docs/evidencias/README.md).
+El 16/12/2026 se registraron 82 pruebas aprobadas con Tk en `73778af`. Se comprobaron bloqueo al tercer intento, hashes distintos para la misma contraseña, RUT cifrado y encontrado con o sin puntos, texto con comillas guardado como dato, un solo cupo vendido ante dos confirmaciones simultáneas, reversión completa ante un fallo, precio de $20.000 por persona con entradas de $12.000, gastos de $3.000 y margen del 25 %, y menú distinto por rol en la ventana. El 17/12/2026 se aprobaron las 100 pruebas de `185a648`, que cubren la ampliación (clientes, comprobante, perfil, 48 horas, reportes de ventas, filtros y estados de salida), las 114 de `de3b8c6`, que suma el indicador de conexión, las 119 de `98903f6`, que suma los plazos de cancelación, y las 120 de `4ed21bb`, que suma la prueba del aviso de bloqueo. El resultado de cada criterio, con fecha y commit, está en la [tabla de aceptación](../README.md#aceptación-por-criterio) del README, y las capturas en [docs/evidencias](../docs/evidencias/README.md).
 
 La instalación desde un clon limpio se documentó para `df4f28f`. Queda por medir la primera reserva desde un clon nuevo (#27). Las ejecuciones del 17/12 son posteriores al cambio de arranque de `4b05fd2`. La ejecución anterior acredita la versión indicada en su registro.
 
@@ -280,7 +281,7 @@ La tabla separa las funciones disponibles de las validaciones y tareas de cierre
 | Rendimiento (RNF11) | Sin medir | Falta medirlo en el equipo de la demostración. |
 | Indicador de movilización (RF19) | Opcional | Se mantiene opcional hasta que el docente precise su significado. |
 | Revisión cruzada y ensayo (#29) | Parcial | Francisco revisó las guías, los menús y el UML. Queda registrar el ensayo individual de los tres integrantes y las preguntas del equipo. |
-| Ampliación del 17/12 (RF26–RF31, RN09–RN13, H17–H20) | Implementada en su mayoría | Clientes, comprobante TXT, Mi perfil, Mis ventas y actividad de vendedores, filtros por destino y precio, regla de 48 horas y estados derivados de las salidas, con 100 pruebas aprobadas. Es un cambio de alcance del equipo, sin aprobación docente. |
+| Ampliación del 17/12 (RF26–RF31, RN09–RN13, H17–H20) | Implementada en su mayoría | Clientes, comprobante TXT, Mi perfil, Mis ventas y actividad de vendedores, filtros por destino y precio, regla de 48 horas y estados derivados de las salidas, con sus pruebas aprobadas (120 en la versión final). Es un cambio de alcance del equipo, sin aprobación docente. |
 | Transporte por salida y ampliación de guías (RF19, RN10, RF09, RF10) | Trabajo futuro | Cambian tablas que también existen en Supabase y obligarían a cada integrante a volver a ejecutar los scripts SQL de su proyecto; en la víspera de la entrega se priorizó la estabilidad. |
 | Cancelación por la agencia, excepciones para salidas iniciadas, comparación de períodos, destinos populares y CSV | Trabajo futuro | No alcanzaron para el 18/12; se priorizó el núcleo obligatorio. |
 

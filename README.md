@@ -52,11 +52,13 @@ El detalle está disponible en [roles y responsabilidades](docs/planificacion/ro
 
 ## Estado del desarrollo
 
-La actualización del 17/12/2026 amplía el código de [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La validación de estos cambios sigue pendiente. La integración de servicios se registró en [`ad9df6f`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/ad9df6f), la ventana en [`73778af`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/73778af) y el cambio de arranque en [`4b05fd2`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4b05fd2). La [ejecución de 82 pruebas con Tk](#evidencia-del-16122026) corresponde a `73778af`. Las ejecuciones del 17/12 (100 pruebas en `185a648` y 114 en `de3b8c6`) son posteriores al cambio de arranque.
+Describe la versión de `main` del 17/12/2026, cuya suite completa de 120 pruebas se aprobó en [`4ed21bb`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4ed21bb). La integración de servicios se registró en [`ad9df6f`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/ad9df6f), la ventana en [`73778af`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/73778af) y el cambio de arranque en [`4b05fd2`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4b05fd2). La [ejecución de 82 pruebas con Tk](#evidencia-del-16122026) corresponde a `73778af`. Las ejecuciones del 17/12 (100 pruebas en `185a648`, 114 en `de3b8c6`, 119 en `98903f6` y 120 en `4ed21bb`) son posteriores al cambio de arranque.
 
 El vendedor puede filtrar salidas por fecha y cupos desde la ventana o con la opción 8 de la consola. Las consultas distinguen las tarifas vigentes de los importes fijados al publicar. Las cuatro pruebas anteriores de consola y precios figuran en la [tabla de aceptación](#aceptación-por-criterio) con la referencia `df4f28f`.
 
 «Implementada» indica que existe código y una vía para usar la función. La validación del equipo y el cierre de cada issue se registran por separado. En modo local, SQLite confirma la venta. En modo vinculado, la solicitud queda pendiente hasta que Supabase responda.
+
+La barra superior de la ventana muestra el estado de la conexión: «Modo local» en una instalación sin Supabase; en modo vinculado, si Supabase responde, si hay una sincronización en curso o pendiente, o si no hay conexión. Al pasar el cursor muestra la hora del último envío confirmado y las reservas pendientes. Solo lee el estado del sincronizador en memoria y no abre conexiones (`presentacion/indicador_conexion.py`, 14 pruebas).
 
 | Historia | Estado | Alcance |
 |---|---|---|
@@ -705,11 +707,11 @@ Las pruebas automatizadas utilizan servicios reales y, cuando corresponde, SQLit
 
 ### Archivos de pruebas
 
-La versión actual contiene **119 métodos de prueba**. Quince requieren Tk, CustomTkinter y una pantalla. Los resultados de `73778af` corresponden a las 82 pruebas de aquel commit. El 17/12/2026 se ejecutaron las 100 de `185a648`, las 114 de `de3b8c6`, que suma las pruebas del indicador de conexión, y las 119 de `98903f6`, que suma las de los plazos de cancelación (ver evidencia de esa fecha). Entre los cambios están la prueba de retiro de destinos, dos pruebas de controladores gráficos y la validación de la segunda entrada de contraseña.
+La versión actual contiene **120 métodos de prueba**. Quince requieren Tk, CustomTkinter y una pantalla. Los resultados de `73778af` corresponden a las 82 pruebas de aquel commit. El 17/12/2026 se ejecutaron las 100 de `185a648`, las 114 de `de3b8c6`, que suma las pruebas del indicador de conexión, las 119 de `98903f6`, que suma las de los plazos de cancelación, y las 120 de `4ed21bb`, que suma la del aviso de bloqueo (ver evidencia de esa fecha). Entre los cambios están la prueba de retiro de destinos, dos pruebas de controladores gráficos y la validación de la segunda entrada de contraseña.
 
 | Archivo | Métodos |
 |---|---:|
-| [test_acceso.py](tests/test_acceso.py) | 5 |
+| [test_acceso.py](tests/test_acceso.py) | 6 |
 | [test_atencion_cliente.py](tests/test_atencion_cliente.py) | 7 |
 | [test_cifrado.py](tests/test_cifrado.py) | 4 |
 | [test_concurrencia.py](tests/test_concurrencia.py) | 1 |
@@ -728,7 +730,7 @@ La versión actual contiene **119 métodos de prueba**. Quince requieren Tk, Cus
 | [test_salidas_vigentes.py](tests/test_salidas_vigentes.py) | 14 |
 | [test_solicitudes.py](tests/test_solicitudes.py) | 3 |
 | [test_ventana.py](tests/test_ventana.py) | 15 |
-| **Total** | **119** |
+| **Total** | **120** |
 
 ### Ejecutar las pruebas
 
@@ -783,6 +785,7 @@ El commit `c4ab908` superó las 70 pruebas en una copia limpia con entorno virtu
 | Suite con la ampliación del 17/12 | 100 de 100 pruebas aprobadas en 104,0 s (Python 3.14 con Tk 8.6, CachyOS): clientes, comprobante, perfil, 48 horas, reportes de ventas, filtros y estados de salida | 17/12/2026 | [`185a648`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/185a648) |
 | Suite con el indicador de conexión | 114 de 114 pruebas aprobadas en 128,9 s, ninguna omitida (Python 3.12 con Tk 8.6, Linux con pantalla virtual Xvfb). Ejecución de revisión con IA, registrada en la [bitácora de Francisco](bitacora-ia/bitacora_francisco_parte_3.md) | 17/12/2026 | [`de3b8c6`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/de3b8c6) |
 | Suite con los plazos de cancelación | 119 de 119 pruebas aprobadas en 140,8 s, ninguna omitida (Python 3.12 con Tk 8.6, Linux con pantalla virtual Xvfb). Ejecución de revisión con IA, registrada en la [bitácora de Francisco](bitacora-ia/bitacora_francisco_parte_3.md) | 17/12/2026 | [`98903f6`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/98903f6) |
+| Suite con el aviso de bloqueo corregido | 120 de 120 pruebas aprobadas en 123,3 s, ninguna omitida (Python 3.14 con Tk 8.6, CachyOS, equipo de Diego) | 17/12/2026 | [`4ed21bb`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4ed21bb) |
 
 Las [evidencias de H14](docs/evidencias/README.md) documentan la desconexión, la reconexión y el reintento de la función remota. Quedan por comprobar el reenvío HTTP completo tras perder una respuesta y la competencia por el último cupo en Supabase. La demostración de la clase abstracta y el ensayo de defensa corresponden al equipo.
 

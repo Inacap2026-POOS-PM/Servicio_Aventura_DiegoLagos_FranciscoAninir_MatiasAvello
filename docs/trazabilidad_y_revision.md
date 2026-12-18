@@ -2,7 +2,7 @@
 
 **TI3021 · Programación Orientada a Objeto Seguro · ES4** · Issue #10 · Responsable de calidad: Diego Lagos
 
-La matriz relaciona los [diagramas](diagramas/README.md), la [planificación](planificacion/backlog_y_sprints.md) y el [informe técnico único](../Informe/README.md). La actualización del 17/12/2026 amplía el código de [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La validación de estos cambios sigue pendiente.
+La matriz relaciona los [diagramas](diagramas/README.md), la [planificación](planificacion/backlog_y_sprints.md) y el [informe técnico único](../Informe/README.md). Describe la versión de `main` del 17/12/2026, cuya suite completa de 120 pruebas se aprobó en [`4ed21bb`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4ed21bb).
 
 ## Matriz de trazabilidad
 
@@ -96,5 +96,6 @@ Se comprobó el reintento en la función remota con el mismo identificador. Qued
 | `185a648` | 100 pruebas aprobadas en el equipo de Diego (Python 3.14 con Tk 8.6), con la ampliación del 17/12. |
 | `de3b8c6` | Matías agregó el indicador de conexión con 14 pruebas. Francisco revisó la versión: 114 pruebas aprobadas con Tk (Python 3.12, Linux con pantalla virtual), según su [bitácora](../bitacora-ia/bitacora_francisco_parte_3.md). |
 | `98903f6` | Matías agregó la validación de plazos de cancelación con 5 pruebas. Revisión de Francisco: 119 pruebas aprobadas con Tk, según su [bitácora](../bitacora-ia/bitacora_francisco_parte_3.md). |
+| `4ed21bb` | Diego igualó el aviso de bloqueo de la ventana para cuentas reales e inexistentes, con 1 prueba: 120 pruebas aprobadas con Tk (Python 3.14, CachyOS). |
 
 Los comentarios de Francisco en [#8](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/8#issuecomment-7785225566), [#14](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/14#issuecomment-7785234045), [#30](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/30#issuecomment-7785240783) y [#31](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/31#issuecomment-7785245440) documentan la revisión del UML, las guías y los menús. El ensayo de defensa de [#29](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/29) sigue pendiente de registro.

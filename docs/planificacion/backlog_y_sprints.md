@@ -9,7 +9,7 @@ El backlog parte de los requerimientos del informe base (02/12/2026), actualizad
 1. Cada ítem es una historia: *como [rol] quiero [acción] para [beneficio]*.
 2. Cada historia tiene criterios de aceptación, o sea, cómo se sabe que está terminada.
 3. Cada historia tiene un responsable y un sprint. El responsable responde por la historia, pero cualquiera del equipo puede ayudar.
-4. La actualización del 17/12/2026 amplía el código de [`5f6dc7a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/5f6dc7ab4a6f382b09522b81682d8f4f78d8ae21). La validación de estos cambios sigue pendiente. La prioridad MoSCoW conserva el orden de trabajo acordado. La evidencia de prueba y el cierre de cada issue se registran por separado.
+4. Describe la versión de `main` del 17/12/2026, cuya suite completa de 120 pruebas se aprobó en [`4ed21bb`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/4ed21bb). La prioridad MoSCoW conserva el orden de trabajo acordado. La evidencia de prueba y el cierre de cada issue se registran por separado.
 
 ## Plan de sprints
 
