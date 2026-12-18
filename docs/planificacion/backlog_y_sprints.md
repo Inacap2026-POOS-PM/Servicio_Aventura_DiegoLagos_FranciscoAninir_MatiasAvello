@@ -28,13 +28,47 @@ Las fechas detalladas y sus dependencias están en la [carta Gantt](carta_gantt.
 | #1 | Requerimientos funcionales | Francisco | [RF01–RF25 publicados](../requerimientos/01_requerimientos_funcionales.md) · issue cerrada |
 | #2 | Requerimientos no funcionales | Matías | [RNF01–RNF12 y RN01–RN08](../requerimientos/02_requerimientos_no_funcionales.md) · issue cerrada |
 | #3 | Roles y responsabilidades | Diego | [Roles y responsabilidades](roles.md) · issue cerrada. Revisiones registradas por tarea. |
-| #4 | Backlog | Diego | Backlog aprobado el 11/12. Los dos sprints tienen resumen de cierre. Faltan los registros completos de seguimiento solicitados por el docente. |
+| #4 | Backlog | Diego | Backlog aprobado el 11/12, Sprint Backlog de cada iteración y [registro de reuniones](registro_reuniones.md) · issue cerrada el 18/12 |
 | #5 | Carta Gantt | Diego | [carta_gantt.md](carta_gantt.md), actualizada al nuevo calendario (09/12), terminada |
 | #6 | Diagrama de casos de uso | Francisco | [Casos de uso](../diagramas/01_casos_de_uso.md) · issue cerrada |
 | #7 | Diagramas BPMN | Matías | [Gestión de paquetes](../diagramas/03_gestion_de_paquetes_bpmn.md) y [reserva y pago](../diagramas/04_reserva_y_pago_bpmn.md) · issue cerrada |
-| #8 | Clases | Francisco y Matías | Francisco revisó el UML el 16/12, según el commit [`693d113`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/693d113) y el comentario de [#8](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/8#issuecomment-7785225566). Cierre en GitHub pendiente. |
+| #8 | Clases | Francisco y Matías | Francisco revisó el UML el 16/12, según el commit [`693d113`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/693d113) y el comentario de [#8](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/8#issuecomment-7785225566) · issue cerrada el 18/12 |
 | #9 | Modelo de datos | Matías | [Modelo relacional](../diagramas/05_modelo_relacional.md) · issue cerrada |
-| #10 | Matriz e informe único | Diego | [Borrador conjunto de #10 y #25](../../Informe/README.md) con la matriz vinculada. Falta revisión final |
+| #10 | Matriz e informe único | Diego | [Informe conjunto de #10 y #25](../../Informe/README.md) con la [matriz](../trazabilidad_y_revision.md) vinculada · issue cerrada el 18/12 |
+
+## Sprint Backlog · Sprint 2 (núcleo, 04/12 al 10/12)
+
+El Sprint 2 planificó las historias con «2» en la columna Sprint del Product Backlog, más las correcciones que dejó la revisión docente del 04/12. Al cerrar el sprint, el 10/12, estaban terminados el acceso seguro y el registro de clientes; lo demás pasó a la etapa de cierre.
+
+| Historia o issue | Tarea | Responsable | Resultado al 10/12 | Dónde terminó |
+|---|---|---|---|---|
+| H01–H03 | Base SQLite, cuentas por rol e inicio de sesión con bcrypt y bloqueo | Matías | Terminada: [`7e8f44a`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/7e8f44a) del 06/12 | Sprint 2 |
+| H09 (1/2) · #19 | Registro y búsqueda de clientes con RUT validado y datos cifrados | Matías | Terminada: [`d18b256`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/d18b256) y [`11a50c2`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/11a50c2) del 10/12 | Sprint 2 · issue cerrada el 10/12 |
+| #5 y #6 | Correcciones del 04/12: carta Gantt al nuevo calendario y casos de uso | Diego y Francisco | Commits del 09/12 y del 10/12; #5 cerrada el 09/12 y #6 el 12/12 | Sprint 2 |
+| H04 · #13 | Registrar, modificar, retirar y listar destinos | Matías | Sin terminar | Cierre: [`732dd24`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/732dd24) del 12/12, issue cerrada el 14/12 |
+| H09 (2/2) · #20 | Confirmar la reserva con pago completo | Matías | Sin terminar | Cierre: [`17e05f8`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/17e05f8) del 11/12, issue cerrada el 14/12 |
+| H13 (1/2) · #11 | Ventana de inicio de sesión y menú según el rol | Diego | Sin terminar | Cierre: [`73778af`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/73778af) del 16/12, issue cerrada el 17/12 |
+| H05–H08 y H10 · #14 a #17 y #21 | Guías, paquetes y salidas, precio, oferta vendible y búsqueda de reservas | Matías, Francisco y Diego | Sin terminar | Cierre (ver la tabla siguiente) |
+
+## Sprint Backlog · Cierre (11/12 al 18/12)
+
+Incluye lo que pasó del Sprint 2, las historias previstas para el cierre y las issues que se abrieron después de las revisiones del 11/12 y el 14/12. Estado según GitHub al 18/12.
+
+| Historia o issue | Tarea | Responsable | Estado al 18/12 |
+|---|---|---|---|
+| H04 · #13 | Destinos (viene del Sprint 2) | Matías | Cerrada el 14/12 |
+| H05 · #14 y #31 | Guías con datos cifrados y bloqueo de salidas que se cruzan | Matías (guías) y Francisco (agenda y revisión) | Cerradas el 17/12 y el 18/12 |
+| H06 a H08 y H16 · #15 a #18 | Paquetes y salidas, precio por persona, oferta vendible, reutilización y filtros | Francisco | Cerradas el 14/12 |
+| H09 (2/2) · #20 | Reserva con pago completo (viene del Sprint 2) | Matías | Cerrada el 14/12 |
+| H10 a H12 · #21 a #23 | Búsqueda e historial, cancelaciones y devoluciones, reportes por período | Diego | Cerradas el 17/12 |
+| H13 · #11, #12 y #30 | Ventana por rol y menús de consola | Diego (ventana) y Matías (consola) | Cerradas el 17/12 |
+| H14 · #26 | Sincronización con Supabase («Debería») | Matías | Cerrada el 18/12 |
+| H15 · #24, #32 y #33 | Pruebas de aceptación, pruebas de seguridad, README y alcance final | Diego | Cerradas el 17/12 y el 18/12 |
+| #27 y #28 | Datos de ejemplo y correspondencia del código con el diagrama de clases | Matías | Cerradas el 17/12 |
+| H17, H19 y H20 · #35 | Clientes, comprobante TXT y perfil (cambio de alcance del 17/12) | Diego | Cerrada el 17/12 |
+| #34 | Gestión de paquetes y salidas: transporte, capacidad, estados y precios históricos | Diego | Abierta · parcial: estados derivados de las salidas y precio contratado; transporte y ampliación de guías quedan como trabajo futuro |
+| #25 | Informe técnico grupal | Diego (todos aportan) | Abierta hasta subir la entrega al AAI |
+| #29 | Revisión cruzada y ensayo de la defensa | Los tres | Abierta |
 
 ## Product Backlog (implementación)
 

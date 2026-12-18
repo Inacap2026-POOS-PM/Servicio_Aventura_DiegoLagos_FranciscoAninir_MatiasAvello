@@ -28,8 +28,8 @@ Cada requerimiento se sigue hasta su caso de uso, su proceso BPMN, sus clases, s
 | RF19 | Confirmar reserva («include» Validar datos del cliente) | 04 · Entregar datos del cliente | `Cliente`, `ServicioClientes`, `Seguridad` | `cliente`, `reserva` | H09 |
 | RF20 | Confirmar reserva («include» Registrar pago completo) | 04 · Recibir pago y confirmar cupos | `ServicioReservas.confirmar()`, `ServicioReservasRemotas.confirmar()`, `SincronizadorSupabase` | `reserva`, `pago`, `operacion_sincronizada`, `solicitud_remota` | H09, H14 |
 | RF21 | Confirmar reserva | 04 | `Reserva` (vende `Usuario`) | `reserva.id_vendedor`, `solicitud_remota.id_vendedor` | H09, H14 |
-| RF22 | Consultar historial | — | `ServicioReservas.buscar()`, `RepositorioReservas.historial()` | `cliente.rut_idx`, `reserva.codigo` | H10 |
-| RF23 | Modificar reserva o cancelar parte de los cupos, Solicitar cancelación total, Resolver cancelación total | — | `Cancelacion`, `Devolucion`, `ServicioCancelaciones` | `cancelacion`, `devolucion` | H11 |
+| RF22 | Consultar historial | 06 · Buscar la reserva | `ServicioReservas.buscar()`, `RepositorioReservas.historial()` | `cliente.rut_idx`, `reserva.codigo` | H10 |
+| RF23 | Modificar reserva o cancelar parte de los cupos, Solicitar cancelación total, Resolver cancelación total | 06 · ¿Parcial con 48 h o más? y ¿Aprueba? | `Cancelacion`, `Devolucion`, `ServicioCancelaciones` | `cancelacion`, `devolucion` | H11 |
 | RF24 | Consultar historial, Consultar reservas y rendimiento | — | `RepositorioReservas.historial()`, `ServicioReportes.por_periodo()` | `reserva`, `pago`, `devolucion` | H10, H12 |
 | RF25 | Operaciones por rol | 03 y 04 | `VentanaPrincipal`, `InicioSesion`, `Vista`, `VistaCuentas`, `VistaBuscarReserva`, `VistaCancelaciones`, `VistaReportes` y funciones de `presentacion/formularios_ventana.py` | Las de cada servicio | H13 |
 | RF26 | Gestionar clientes | — | `ServicioClientes.actualizar_contacto()`, `VistaClientes` | `cliente` | H17 |

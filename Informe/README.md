@@ -147,6 +147,17 @@ Ajustes del 17/12 a requerimientos existentes: RF17 suma en la ventana los filtr
 | RN12 | El RUT del cliente es único y no se edita libremente. | RF26 |
 | RN13 | Solo hay comprobante de reservas confirmadas, cancelaciones aprobadas y devoluciones registradas; nunca de solicitudes pendientes. | RF29 |
 
+### 4.4 De la problemática a los requerimientos
+
+Cada grupo de problemas de la sección 2 tiene requerimientos que lo resuelven y pruebas automatizadas que lo comprueban.
+
+| Problema | Requerimientos y reglas que lo resuelven | Cómo se comprueba |
+|---|---|---|
+| Acceso y control del personal | RF01–RF04, RF21, RF30 · RNF01–RNF03, RNF06 | `test_acceso`: bloqueo de 5 minutos al tercer fallo, aviso genérico, un vendedor no puede crear administradores y la sesión vencida exige volver a entrar. Cada reserva guarda al vendedor que la registró. |
+| Catálogo y cálculo manual | RF05–RF18, RF27 · RN01, RN02, RN06, RN07, RN09 | `test_precio`: $20.000 por persona con entradas de $12.000, gastos de $3.000 y margen del 25 %. `test_paquetes_salidas`: un guía no puede tener salidas que se cruzan. `test_destinos`: un destino con referencias se retira, no se borra. |
+| Ventas y cupos | RF19–RF22, RF26, RF28, RF29, RF31 · RN03, RN04, RN08, RN12, RN13 · RNF07, RNF08 | `test_concurrencia`: de dos vendedores que compiten por el último cupo, solo uno lo obtiene. `test_rollback`: un fallo al registrar el pago no deja nada guardado. `test_cifrado`: el RUT se guarda cifrado y se encuentra con o sin puntos. |
+| Postventa y gestión | RF23, RF24 · RN05, RN11 | `test_postventa`: cancelar 1 de 3 cupos de $20.000 devuelve $20.000 por el mismo medio; la total queda pendiente con los cupos vigentes; la ocupación del reporte baja al 20 %; la parcial con menos de 48 horas requiere aprobación y nada se aprueba después del inicio. |
+
 ## 5. Diagramas UML y BPMN
 
 Los diagramas están escritos en Mermaid y GitHub los dibuja al abrir cada archivo.
@@ -158,10 +169,11 @@ Los diagramas están escritos en Mermaid y GitHub los dibuja al abrir cada archi
 | BPMN · gestión de paquetes | Desde crear el paquete con sus destinos hasta publicar una salida con guía y precio | [03_gestion_de_paquetes_bpmn.md](../docs/diagramas/03_gestion_de_paquetes_bpmn.md) |
 | BPMN · reserva y pago | Desde la consulta del cliente hasta la reserva confirmada con pago completo | [04_reserva_y_pago_bpmn.md](../docs/diagramas/04_reserva_y_pago_bpmn.md) |
 | Modelo relacional | Tablas de SQLite, claves y restricciones | [05_modelo_relacional.md](../docs/diagramas/05_modelo_relacional.md) |
+| BPMN · cancelación y devolución | Desde la petición del cliente hasta la devolución o el rechazo, con la regla de 48 horas y la aprobación del administrador | [06_cancelacion_y_devolucion_bpmn.md](../docs/diagramas/06_cancelacion_y_devolucion_bpmn.md) |
 
 La [matriz de trazabilidad](../docs/trazabilidad_y_revision.md) une cada requerimiento con su caso de uso, su proceso BPMN, la clase o método que lo implementa, la tabla donde se guarda y su historia del backlog.
 
-Las imágenes siguientes se generaron el 17/12/2026 a partir del Mermaid de cada archivo; si alguna difiere, vale el archivo del repositorio. En el Word se pueden ampliar para leer los detalles.
+Las imágenes siguientes se generaron el 17/12/2026 (la de cancelación y la carta Gantt, el 18/12) a partir del Mermaid de cada archivo; si alguna difiere, vale el archivo del repositorio. En el Word se pueden ampliar para leer los detalles.
 
 ### 5.1 Casos de uso
 
@@ -185,6 +197,8 @@ Las imágenes siguientes se generaron el 17/12/2026 a partir del Mermaid de cada
 
 ![BPMN: reserva y pago completo](imagenes/04_bpmn_reserva_pago.png)
 
+![BPMN: cancelación y devolución](imagenes/07_bpmn_cancelacion_devolucion.png)
+
 ### 5.4 Modelo relacional
 
 ![Modelo relacional de SQLite](imagenes/05_modelo_relacional.png)
@@ -200,7 +214,9 @@ Las imágenes siguientes se generaron el 17/12/2026 a partir del Mermaid de cada
 | **Responsable de seguridad** | Hash de contraseñas con bcrypt y sal, manejo de secretos (`.env`), validación de datos, consultas parametrizadas y cifrado de datos personales. | Los demás no revisen seguridad: todos la revisan. |
 | **Responsable de calidad** | Que el sistema corra, que se pruebe y que se documente (README, pruebas de aceptación, registro del uso de IA). | Sea quien arregla todo al final. |
 
-Detalle de la revisión cruzada y del trabajo en GitHub en [roles.md](../docs/planificacion/roles.md).
+**Equivalencia con Scrum.** El docente cumplió el papel de **Product Owner** en representación de la agencia: presentó el caso, aprobó el backlog el 11/12 y fijó las prioridades (Supabase como «Debería» el 04/12; búsqueda, cancelación y menú por rol primero en #33). Diego, como líder de proyecto, hizo de **Scrum Master**: mantuvo el backlog, la carta Gantt y las issues y coordinó las sesiones de seguimiento. Los tres integrantes formaron el **equipo de desarrollo**.
+
+Detalle de la equivalencia, la revisión cruzada y el trabajo en GitHub en [roles.md](../docs/planificacion/roles.md).
 
 ### 6.2 Cómo organizamos el trabajo
 
@@ -256,7 +272,7 @@ Cada historia tiene el formato «como [rol] quiero [acción] para [beneficio]»,
 | Sprint 2 | 04/12 al 10/12 | Núcleo: base SQLite, cuentas, inicio de sesión con hash y bloqueo, registro de clientes |
 | Cierre | 11/12 al 18/12 | Catálogo, ventas, postventa, reportes, interfaz por rol, pruebas, informe y defensa |
 
-La [carta Gantt](../docs/planificacion/carta_gantt.md) recoge las fechas previstas y el avance. El [backlog](../docs/planificacion/backlog_y_sprints.md#reuniones-de-seguimiento) conserva el cierre de los dos sprints y el resumen de las sesiones de clase; el [registro de reuniones](../docs/planificacion/registro_reuniones.md) las detalla con las bitácoras de IA, las issues y los commits. Matías confirmó la asistencia de los tres integrantes el 04/12 y el 11/12. Los [roles](../docs/planificacion/roles.md) distinguen quién implementó cada parte y quién la revisó.
+El [backlog](../docs/planificacion/backlog_y_sprints.md) tiene el Sprint Backlog de cada iteración: qué se planificó, qué se terminó dentro del sprint y qué pasó a la siguiente etapa. En el Sprint 2 se terminaron el acceso seguro (H01–H03) y el registro de clientes; los destinos, la reserva con pago y la ventana pasaron al cierre. La [carta Gantt](../docs/planificacion/carta_gantt.md) recoge las fechas previstas, el entregable de cada actividad y el avance. El [backlog](../docs/planificacion/backlog_y_sprints.md#reuniones-de-seguimiento) conserva el cierre de los dos sprints y el resumen de las sesiones de clase; el [registro de reuniones](../docs/planificacion/registro_reuniones.md) las detalla con las bitácoras de IA, las issues y los commits. Matías confirmó la asistencia de los tres integrantes el 04/12 y el 11/12. Los [roles](../docs/planificacion/roles.md) distinguen quién implementó cada parte y quién la revisó.
 
 ![Carta Gantt del proyecto](imagenes/06_carta_gantt.png)
 
@@ -290,6 +306,22 @@ Las reuniones de seguimiento fueron las clases: los viernes hasta el 11/12 y, en
 | Ventana de escritorio y consola | Al iniciar, la aplicación intenta abrir CustomTkinter y, si el entorno gráfico no está disponible, utiliza la consola. Ambas interfaces reutilizan los servicios y la autorización por rol. El vendedor puede registrar una venta en ambas interfaces. |
 | Librerías de PyPI con versiones acotadas | `bcrypt`, `cryptography`, `python-dotenv`, `httpx` y `customtkinter`, declaradas en `requirements.txt`. Los secretos se guardan en `.env`, que no entra al repositorio. |
 | Pruebas con `unittest`, SQLite temporal y reloj inyectado | Cada prueba usa una base nueva y nunca la del equipo. El reloj inyectado permite probar el bloqueo de 5 minutos sin esperar. |
+
+### 7.1 Evaluación de seguridad con apoyo de IA
+
+El equipo revisó los riesgos de seguridad del sistema en cuatro frentes: el acceso del personal, los datos personales, las entradas y las ventas, y los secretos de la conexión remota. Cada riesgo tiene un control en el código y una prueba o evidencia que lo comprueba. La última columna indica qué aportó la IA y cómo lo validó el equipo, según las [bitácoras](../bitacora-ia/bitacora_ia.md).
+
+| Riesgo | Control implementado | Prueba o evidencia | Aporte de la IA y validación del equipo |
+|---|---|---|---|
+| Adivinar contraseñas por fuerza bruta | bcrypt con sal y factor 12, bloqueo de 5 minutos al tercer fallo y claves de 8 caracteres con letras y números | `test_acceso`: bloqueo al tercer fallo y claves débiles. `test_cifrado`: hashes distintos para la misma clave | Matías revisó con IA el acceso y las consultas de H01–H03 y ejecutó 15 pruebas en un entorno virtual ([parte 2](../bitacora-ia/bitacora_matias_parte_2.md)). La issue #32 pidió las pruebas de bloqueo, hash, cifrado e inyección porque ninguna las cubría. |
+| Averiguar qué cuentas existen | Un solo aviso para usuario inexistente, clave incorrecta o cuenta bloqueada; hash neutro que iguala el tiempo de respuesta | `test_acceso`: aviso genérico y aviso de bloqueo que no revela cuentas | Francisco detectó que la cuenta regresiva revelaba las cuentas bloqueadas. Con apoyo de IA se corrigió y se agregó la prueba en `4ed21bb`; la suite completa (120) se volvió a aprobar ([Diego, parte 4](../bitacora-ia/bitacora_diego_parte_4.md)). |
+| Usar funciones de otro rol | Permisos revisados en los servicios y no solo en la pantalla; la sesión vence tras 15 minutos de inactividad | `test_acceso`: un vendedor no crea administradores y la sesión vence. `test_destinos` y `test_ventana`: permisos y menú por rol | La ventana se programó con IA sobre los servicios existentes, así la autorización sigue en un solo lugar; se validó con los tres roles en escritorio ([Diego, parte 3](../bitacora-ia/bitacora_diego_parte_3.md)). |
+| Exposición de datos personales | RUT, nombre, teléfono y correo cifrados con Fernet; búsqueda del RUT por índice HMAC; el comprobante no muestra RUT, teléfono ni correo | `test_cifrado`, `test_guias` y `test_solicitudes`: RUT, contacto del guía y solicitud pendiente guardados cifrados | Matías descartó agregar datos personales innecesarios a `Usuario` y usó `dataclass(frozen=True, repr=False)` en `Guia` para que sus datos no aparezcan al imprimir el objeto ([parte 3](../bitacora-ia/bitacora_matias_parte_3.md)). |
+| Inyección SQL y datos inválidos | Consultas parametrizadas; validación de RUT, teléfono, correo, fechas y montos en el dominio; la capa de presentación no contiene SQL | `test_cifrado`: texto con comillas guardado como dato y RUT o correo inválidos rechazados. `test_ventana`: la presentación no contiene SQL | La revisión asistida de Matías ajustó la creación de tablas a la sintaxis de SQLite y revisó que las consultas fueran parametrizadas ([parte 2](../bitacora-ia/bitacora_matias_parte_2.md)). |
+| Vender dos veces el último cupo o dejar ventas a medias | `BEGIN IMMEDIATE` revalida los cupos y guarda reserva y pago en una sola transacción; un fallo revierte todo; los reintentos usan el mismo código | `test_concurrencia`, `test_rollback` y `test_idempotencia` | Matías distinguió con IA el reintento de una venta de una venta nueva, para no duplicar pagos ([parte 3](../bitacora-ia/bitacora_matias_parte_3.md)). |
+| Filtrar secretos o credenciales de la base remota | Cada instalación genera sus claves en un `.env` con permisos 0600 que no entra a Git; Supabase se usa con la clave publicable, RLS y funciones RPC con `search_path` vacío; TLS verificado y renovación de la sesión ante un 401 | `.gitignore`, `test_http_401` (3 pruebas) y las [evidencias de H14](../docs/evidencias/README.md) | Matías mantuvo REST sobre HTTPS en vez de una conexión directa a PostgreSQL, para no distribuir credenciales administrativas ([parte 3](../bitacora-ia/bitacora_matias_parte_3.md)). |
+
+**Riesgos que quedan.** Quien obtenga el `.env` y la base de un equipo puede leer sus datos: por eso el `.env` queda fuera del repositorio y con permisos solo para su dueño. En modo vinculado se rechazan las cancelaciones para que SQLite y Supabase no queden distintos. El rendimiento (RNF11) no se ha medido en el equipo de la demostración.
 
 ## 8. Código fuente y aplicación funcional
 
@@ -355,6 +387,35 @@ La instalación desde un clon limpio se documentó para `df4f28f`. El 18/12/2026
 ## 9. Uso de inteligencia artificial
 
 Cada integrante registró en [bitacora-ia/](../bitacora-ia/) para qué usó la IA, qué propuso, qué se aceptó o se descartó y cómo se comprobó. La [bitácora consolidada](../bitacora-ia/bitacora_ia.md) lo resume en una línea por parte. El criterio del equipo fue que la IA propone y el equipo valida: ningún cambio se dio por bueno sin ejecutar las pruebas o revisar el resultado, y varias propuestas se corrigieron o se descartaron (por ejemplo, cerrar issues antes de cumplir sus criterios o reasignar tareas sin acuerdo del equipo).
+
+### 9.1 Herramientas y usos
+
+| Herramienta | Quién la usó | Para qué |
+|---|---|---|
+| Claude Code y Claude, modelo Claude Opus 5.5 (Anthropic) | Diego y Francisco | Revisar los requerimientos y los diagramas contra el informe base, programar la ventana gráfica y la ampliación del 17/12, revisar la documentación antes de subirla y redactar evidencias. |
+| ChatGPT (OpenAI) | Matías | Definir quién registra la reserva, ajustar el esquema a SQLite, revisar el acceso seguro, las consultas parametrizadas, la sincronización y la jerarquía de `Persona`. |
+| TurboScribe | Francisco | Transcribir el audio de la entrevista con el cliente para escribir los requerimientos. |
+
+### 9.2 Decisiones y comprobaciones por registro
+
+| Registro | Ajuste realizado o decisión tomada | Cómo se revisó |
+|---|---|---|
+| [Diego · Parte 1](../bitacora-ia/bitacora_diego_parte_1.md) | Se separó al cliente del personal con acceso y se corrigieron la numeración de los requisitos y las fechas del proyecto. | Seis observaciones registradas en la [matriz](../docs/trazabilidad_y_revision.md) al comparar el informe base con los diagramas y el plan. |
+| [Diego · Parte 2](../bitacora-ia/bitacora_diego_parte_2.md) | Se revisaron los responsables y se descartó cerrar tareas antes de comprobar sus criterios. | Creación del superadministrador, inicio de sesión y alta de un vendedor en una copia aislada. |
+| [Diego · Parte 3](../bitacora-ia/bitacora_diego_parte_3.md) | La ventana gráfica se programó sobre los servicios existentes, sin rehacer lo ya hecho. | 82 pruebas aprobadas con Tk, clon limpio siguiendo el README y capturas de la ventana real. |
+| [Diego · Parte 4](../bitacora-ia/bitacora_diego_parte_4.md) | Diseño final y ampliación del 17/12; se corrigieron la contraseña visible, el RUT sin guion, la hora UTC del comprobante y el aviso de bloqueo que revelaba cuentas. | 120 de 120 pruebas, ventana validada con los tres roles y prueba cronometrada desde un clon nuevo (#27). |
+| [Francisco · Parte 1](../bitacora-ia/bitacora_francisco_parte_1.md) | Se separaron las acciones del usuario de los controles de autenticación y se precisó el margen sobre el precio final. | Revisión del Mermaid y ejemplo de RN02: costo de $15.000, margen del 25 % y precio de $20.000. |
+| [Francisco · Parte 2](../bitacora-ia/bitacora_francisco_parte_2.md) | Se integraron el cálculo del precio, la agenda y la oferta de salidas; se corrigió un dato de correo en las pruebas. | Pruebas repetidas después de la corrección y comprobaciones de vigencia y disponibilidad. |
+| [Francisco · Parte 3](../bitacora-ia/bitacora_francisco_parte_3.md) | Revisión de la ampliación antes de subirla: cifras de pruebas, redacción de la regla de 48 horas y requisitos que faltaban en el informe. | 119 pruebas aprobadas con Tk sobre una copia nueva de `main` (hasta `98903f6`). |
+| [Matías · Parte 1](../bitacora-ia/bitacora_matias_parte_1.md) | Se distinguió al vendedor que registra la operación del cliente que compra. | Revisión documental de los casos de uso con una reserva de dos cupos. |
+| [Matías · Parte 2](../bitacora-ia/bitacora_matias_parte_2.md) | Se ajustó el esquema a SQLite y se revisaron el acceso y las consultas parametrizadas. | 15 pruebas automatizadas en un entorno virtual para H01–H03. |
+| [Matías · Parte 3](../bitacora-ia/bitacora_matias_parte_3.md) | Se distinguió el reintento de una venta nueva y se compartieron validaciones con la jerarquía de `Persona`. | Disputa por el último cupo, reversión de la operación, reintentos y cuatro pruebas de `Persona`. |
+
+### 9.3 Reflexión del equipo
+
+- **Dónde ayudó.** Acortó el paso de la idea al código y a la documentación, y al probar encontró errores que una lectura rápida no ve: el RUT sin guion que llegaba a los servicios, la hora UTC del comprobante mostrada como local o una frase de la regla de 48 horas que se podía leer de dos maneras.
+- **Dónde no bastó.** Propuso cerrar issues sin evidencia y reasignar tareas sin acuerdo del equipo, y la documentación llegó a tener cifras de pruebas desactualizadas que la revisión de Francisco corrigió. La transcripción de la entrevista no se contrastó completa con el audio, por lo que los requerimientos se apoyaron también en los apuntes de la clase y en la revisión del docente. Por eso cada cifra del informe cita su commit y su fecha.
+- **Cómo se controló.** Nada pasó a `main` sin ejecutar la suite de pruebas o revisar el resultado en la aplicación. Las bitácoras distinguen lo que propuso la IA de lo que decidió cada integrante, y en la defensa cada uno explica qué aceptó, qué descartó y cómo lo verificó.
 
 ## 10. Alcance y trabajo futuro
 
