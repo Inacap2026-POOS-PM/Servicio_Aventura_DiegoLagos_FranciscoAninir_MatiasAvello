@@ -214,7 +214,7 @@ El orden del proyecto siguió las dependencias entre las partes del sistema: no 
 
 **Prioridades.** Las historias se clasificaron con MoSCoW: primero las «Debe», que forman el núcleo, y las «Debería» solo con el núcleo terminado. Las revisiones del docente ajustaron el plan: el 04/12 la entrega y las defensas pasaron al 18/12 y la sincronización con Supabase (H14) bajó a «Debería»; el 11/12 recomendó hacer de H05 solo lo obligatorio, dejar H16 para el final y probar con datos de ejemplo; el 14/12 pidió priorizar la búsqueda, la cancelación y el menú por rol (#33).
 
-**Seguimiento.** Cada historia tiene su issue con responsable, hito y criterios de aceptación, y se cierra con la evidencia de sus pruebas. El docente revisó el avance en GitHub el 04, el 11 y el 14/12. Las reuniones del equipo están en el [backlog](../docs/planificacion/backlog_y_sprints.md#reuniones-de-seguimiento).
+**Seguimiento.** Cada historia tiene su issue con responsable, hito y criterios de aceptación, y se cierra con la evidencia de sus pruebas. El seguimiento se hizo en las clases de los viernes 27/11, 04/12 y 11/12 y en las del 16 y 17/12, y el docente revisó el avance en GitHub el 04, el 11 y el 14/12. El detalle de cada sesión está en el [registro de reuniones](../docs/planificacion/registro_reuniones.md).
 
 ### 6.3 Product Backlog
 
@@ -256,7 +256,7 @@ Cada historia tiene el formato «como [rol] quiero [acción] para [beneficio]»,
 | Sprint 2 | 04/12 al 10/12 | Núcleo: base SQLite, cuentas, inicio de sesión con hash y bloqueo, registro de clientes |
 | Cierre | 11/12 al 18/12 | Catálogo, ventas, postventa, reportes, interfaz por rol, pruebas, informe y defensa |
 
-La [carta Gantt](../docs/planificacion/carta_gantt.md) recoge las fechas previstas y el avance. El [backlog](../docs/planificacion/backlog_y_sprints.md#reuniones-de-seguimiento) conserva el cierre de los dos sprints y los resúmenes de tres reuniones internas. Las revisiones de clase del 04, 11, 14 y 16 de diciembre tienen evidencia en GitHub. Queda confirmar la asistencia y los acuerdos efectivos de cada jornada. Los [roles](../docs/planificacion/roles.md) distinguen quién implementó cada parte y quién la revisó.
+La [carta Gantt](../docs/planificacion/carta_gantt.md) recoge las fechas previstas y el avance. El [backlog](../docs/planificacion/backlog_y_sprints.md#reuniones-de-seguimiento) conserva el cierre de los dos sprints y el resumen de las sesiones de clase; el [registro de reuniones](../docs/planificacion/registro_reuniones.md) las detalla con las bitácoras de IA, las issues y los commits. Matías confirmó la asistencia de los tres integrantes el 04/12 y el 11/12. Los [roles](../docs/planificacion/roles.md) distinguen quién implementó cada parte y quién la revisó.
 
 ![Carta Gantt del proyecto](imagenes/06_carta_gantt.png)
 
