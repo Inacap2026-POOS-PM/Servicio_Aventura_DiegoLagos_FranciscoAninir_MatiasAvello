@@ -32,7 +32,7 @@ El detalle está disponible en [roles y responsabilidades](docs/planificacion/ro
 | Roles y responsabilidades | [Roles](docs/planificacion/roles.md) |
 | Product Backlog y plan de sprints | [Backlog](docs/planificacion/backlog_y_sprints.md) |
 | Carta Gantt | [Carta Gantt](docs/planificacion/carta_gantt.md) |
-| Informe técnico grupal · borrador | [Informe y anexos](Informe/README.md) |
+| Informe técnico grupal | [Informe y anexos](Informe/README.md) · [Word](Informe/Informe_Tecnico_Grupal_Viajes_Aventura.docx) · [PDF](Informe/Informe_Tecnico_Grupal_Viajes_Aventura.pdf) |
 | Trazabilidad y revisión de calidad | [Trazabilidad](docs/trazabilidad_y_revision.md) |
 
 ## Planificación
