@@ -35,19 +35,19 @@ class ServicioAcceso:
         _, hasta = self._intentos_visuales.get(self._nombre(usuario), (0, 0))
         return min(BLOQUEO_SEGUNDOS, max(0, math.ceil(hasta - self._reloj())))
 
-    def _anotar_rechazo(self, nombre, ahora, hasta):
+    def _anotar_rechazo(self, nombre, ahora):
         if not nombre:
             return
-        # Reproducir la espera también para nombres desconocidos o inactivos.
+        # Solo cuenta los intentos de esta ejecución, igual para cualquier nombre:
+        # usar el bloqueo guardado en SQLite revelaría qué cuentas existen.
         fallos, anterior = self._intentos_visuales.pop(nombre, (0, 0))
         if anterior and anterior <= ahora:
             fallos = 0
         if anterior <= ahora:
             fallos += 1
-        if not hasta:
-            hasta = anterior if anterior > ahora else 0
-            if not hasta and fallos >= LIMITE_FALLOS:
-                hasta = math.ceil(ahora + BLOQUEO_SEGUNDOS)
+        hasta = anterior if anterior > ahora else 0
+        if not hasta and fallos >= LIMITE_FALLOS:
+            hasta = math.ceil(ahora + BLOQUEO_SEGUNDOS)
         self._intentos_visuales[nombre] = (fallos, hasta)
         if len(self._intentos_visuales) > 256:
             self._intentos_visuales.popitem(last=False)
@@ -60,7 +60,6 @@ class ServicioAcceso:
             fila = RepositorioUsuarios.por_nombre(con, nombre)
             ahora = self._reloj()
             bloqueada = bool(fila and (fila["bloqueo_hasta"] or 0) > ahora)
-            hasta = fila["bloqueo_hasta"] if bloqueada else None
             habilitada = bool(fila and fila["activo"] and not bloqueada)
             hash_guardado = fila["hash_clave"] if habilitada else self._hash_neutro
             coincide = Seguridad.verificar(clave, hash_guardado)
@@ -75,7 +74,7 @@ class ServicioAcceso:
                     RepositorioUsuarios.registrar_intentos(con, fila["id_usuario"], fallos, hasta)
         # Los fallos deben quedar guardados antes de devolver el rechazo.
         if exito is None:
-            self._anotar_rechazo(nombre, ahora, hasta)
+            self._anotar_rechazo(nombre, ahora)
             raise AccesoDenegado(AVISO_ACCESO)
         self._intentos_visuales.pop(nombre, None)
         persona, version = exito
