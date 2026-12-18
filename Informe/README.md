@@ -260,6 +260,19 @@ La [carta Gantt](../docs/planificacion/carta_gantt.md) recoge las fechas previst
 
 ![Carta Gantt del proyecto](imagenes/06_carta_gantt.png)
 
+### 6.5 Reuniones de seguimiento
+
+Las reuniones de seguimiento fueron las clases: los viernes hasta el 11/12 y, en la semana de cierre, también el miércoles 16/12 y el jueves 17/12. En cada sesión el docente revisó el avance en GitHub y el equipo se repartió sus observaciones; el trabajo entre sesiones fue individual y consta en las bitácoras de IA. El [registro de reuniones](../docs/planificacion/registro_reuniones.md) detalla los avances de cada integrante, las decisiones, los acuerdos y sus evidencias.
+
+| Sesión | Asistencia | Revisión y avance | Acuerdo principal |
+|---|---|---|---|
+| Viernes 27/11 · C15 | No registrada | Caso y entrevista al cliente | Primero la parte teórica: issues #1 a #10 repartidas por rol |
+| Viernes 04/12 · C16 | 3 de 3 | El docente aprobó #3 y #9 y reabrió el resto | Corregir el diseño y empezar el núcleo seguro (H01–H03) |
+| Viernes 11/12 · C17 | 3 de 3 | El docente aprobó el backlog y pidió ajustar el diagrama de clases | Completar reservas y pagos, catálogo y precio; Supabase como «Debería» |
+| Miércoles 16/12 | No registrada | Integración, ventana por rol y clon limpio | Ventana sobre los servicios existentes y consola completa |
+| Jueves 17/12 | No registrada | Acuerdo de mejoras y 120 pruebas aprobadas | RF26–RF31, RN09–RN13 y H17–H20 como cambio de alcance; transporte y guías ampliadas, trabajo futuro |
+| Viernes 18/12 | Por confirmar | Primera reserva cronometrada (#27) y prueba con Supabase en un segundo equipo | Mantener el alcance, revisar evidencias y ensayar la defensa (#29) |
+
 ## 7. Justificación técnica
 
 | Decisión | Por qué |
