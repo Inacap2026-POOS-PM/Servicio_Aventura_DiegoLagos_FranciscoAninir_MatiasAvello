@@ -101,6 +101,9 @@ class TestVentana(BaseAgencia):
             with self.subTest(nombre=nombre):
                 self.assertIsNone(self.ingresar(nombre, self.clave))
                 self.assertEqual(list(self.ventana.botones), secciones)
+                # Una tercera fila de mosaicos no cabe en el alto inicial de la ventana (680 px).
+                filas = {m.grid_info()["row"] for m in self.ventana.botones.values()}
+                self.assertLessEqual(len(filas), 2)
                 self.ventana.cerrar.invoke()
 
     def test_cerrar_sesion_exige_volver_a_entrar(self):
