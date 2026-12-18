@@ -774,7 +774,7 @@ Las pruebas de `test_guias.py` cubren cifrado, permisos, menú e idempotencia de
 | Persona sin método abstracto | `tipo()` abstracto | Corregido |
 | Falta de polimorfismo | Usuario, Cliente y Guia implementan `tipo()` | Implementado en código y UML |
 | Falta de composición | Reserva–Pago y Cancelacion–Devolucion | Corregido en el modelo de negocio |
-| Alcance | Dominio, servicios, infraestructura y presentación | Atención por ventana o consola. La ampliación de RF25 espera validación en escritorio. |
+| Alcance | Dominio, servicios, infraestructura y presentación | Atención por ventana o consola. La ampliación de RF25 se validó en escritorio el 17/12. |
 | Diferencias UML y código | Clases, atributos, métodos y relaciones actualizados | Francisco registró la revisión del 16/12 en [#8](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/8#issuecomment-7785225566). Las propiedades calculadas, como `total_clp`, se representan como atributos. |
 | Herencia no implementada | Las tres clases heredan de Persona | Implementada |
 | Regresión | Pruebas de servicios, menú y POO | Ver README |
