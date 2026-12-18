@@ -147,6 +147,21 @@ python -m unittest tests.test_solicitudes -v
 
 La prueba usa SQLite temporal y respuestas controladas. La ejecución general de 69 pruebas es anterior a la incorporación del caso de cifrado. Las capturas no identifican el commit probado ni miden el tiempo de sincronización.
 
+## Segunda instalación vinculada (18/12/2026)
+
+Diego repitió la prueba en su equipo, con **su propio proyecto de Supabase** y una instalación limpia del commit [`1346cf0`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/1346cf0) (CachyOS, Python 3.14.10). La ejecutó con un script de prueba escrito con IA que usa los mismos servicios que la consola (`ServicioReservasRemotas` y `SincronizadorSupabase`) y apaga y vuelve a prender el WiFi con `nmcli`. Resultado: **12 de 12 comprobaciones correctas**. No hay capturas; el resultado queda en el registro del script, con hora y código de cada venta.
+
+| Comprobación | 15/12 · consola con capturas (evidencia registrada por Matías en `ba09dfb`) | 18/12 · script en el equipo de Diego, con otro proyecto |
+| --- | --- | --- |
+| Venta con conexión | Tres reservas confirmadas antes de la prueba (figura 01) | Supabase la confirmó en 1 s; cupos de 10 a 9 |
+| Solicitud sin red | Pendiente, sin descontar cupos (5 y 5) | Pendiente, sin descontar cupos (9 y 9) ni registrar la venta en el equipo |
+| Reconexión | Confirmada; 4 cupos y una venta adicional en Supabase | Supabase la confirmó en 1 s; cupos de 9 a 8 |
+| Sin duplicar | Reintento con el mismo identificador en la función remota: misma respuesta y mismos totales (figuras 09–11) | Una reserva y un pago por venta en la base local (de 1 a 2). El total del proyecto remoto no se anotó |
+| Revalidación por cupos o precio | `requiere_revision` (figuras 12–14) | No se probó |
+| Instalación exclusivamente local | 10 cupos al inicio y 9 al final (figuras 15–18) | Medida aparte en la #27: primera reserva en 11 min 30 s |
+
+El primer intento de vincular respondió HTTP 403 porque la sentencia del SQL 06 seguía comentada: Supabase la ejecuta sin error, pero no autoriza la cuenta. Tras insertar la autorización, la vinculación funcionó. Siguen pendientes la pérdida de la respuesta HTTP y dos confirmaciones simultáneas por el último cupo en Supabase.
+
 ## Issues #11 y #12 · Ventana gráfica por rol (H13)
 
 **Alcance de las capturas.** Estas imágenes documentan la versión del 16/12. Falta capturar y validar las operaciones gráficas agregadas el 17/12, incluida la confirmación de contraseña.
