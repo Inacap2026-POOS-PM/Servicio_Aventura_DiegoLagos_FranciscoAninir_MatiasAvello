@@ -39,7 +39,7 @@ Cada requerimiento se sigue hasta su caso de uso, su proceso BPMN, sus clases, s
 | RF30 | Mi perfil | — | `ServicioUsuarios.mi_perfil()`, `ServicioUsuarios.cambiar_clave()`, `VistaPerfil` | `usuario` | H20 |
 | RF31 | Consultar solicitudes | 04 | `ServicioReservasRemotas.listar_solicitudes()` | `solicitud_remota` | H14 |
 
-La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las cancelaciones totales locales y consulta reportes. En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta. La consola se inicia con `python main.py --consola`.
+La ventana permite gestionar cuentas, destinos, guías, paquetes y salidas según el rol. El vendedor registra clientes, filtra salidas, confirma ventas y consulta el historial. En modo local puede corregir observaciones y cancelar cupos. Administración resuelve las solicitudes pendientes (cancelación total o parcial a menos de 48 horas del inicio) y consulta los reportes y la actividad de los vendedores. El vendedor además actualiza el contacto de sus clientes, guarda comprobantes en TXT y consulta sus ventas. Cada usuario cambia su contraseña en «Mi perfil». En modo vinculado el vendedor consulta sus solicitudes. Solo la respuesta de Supabase confirma la venta. La consola se inicia con `python main.py --consola`.
 
 ### Verificación de RF07 y RN06
 

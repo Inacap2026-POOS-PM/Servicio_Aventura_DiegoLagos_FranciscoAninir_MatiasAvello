@@ -309,7 +309,7 @@ classDiagram
         +programar_salida(id_paquete, id_guia, salida) int
         +reutilizar_salida(id_salida, inicio, termino, id_guia) int
         -_publicar(con, id_paquete, id_guia, salida)
-        +listar_salidas_vigentes(desde, hasta, cupos) list~SalidaCatalogo~
+        +listar_salidas_vigentes(desde, hasta, cupos, destino, precio_max) list~SalidaCatalogo~
         +historial_salidas() list~SalidaCatalogo~
         +listar_paquetes() list~Paquete~
         +filtrar_salidas(desde, hasta, cupos) list~SalidaCatalogo~
