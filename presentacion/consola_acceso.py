@@ -410,7 +410,7 @@ def _mostrar_menu(
             n = 7 if actual.puede_administrar_cuentas() else 3
             print(f"{n}. Paquetes y salidas")
             if local:
-                print(f"{n+1}. Resolver cancelaciones totales")
+                print(f"{n+1}. Gestionar solicitudes de cancelación")
             print(f"{n+2}. Reporte por período")
     print("0. Cerrar sesión")
     print("-" * 45)

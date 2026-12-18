@@ -140,6 +140,37 @@ class TestVentana(BaseAgencia):
         vista.buscar()
         self.assertEqual(len(vista.tabla.get_children()), 1)
 
+    def test_fuera_de_plazo_solo_rechazo(self):
+        self.ingresar("administrador", self.clave)
+        vista = self.ventana.abrir("Cancelaciones")
+        vista.servicio.hoy = lambda: self.inicio_salida
+        vista.refrescar()
+        item = vista.tabla.get_children()[0]
+        vista.tabla.selection_set(item)
+        vista.tabla.event_generate("<<TreeviewSelect>>")
+        self.assertEqual(vista.tabla.set(item, "Plazo"), "Fuera de plazo")
+        self.assertEqual(vista.aprobar.cget("state"), "disabled")
+        self.assertEqual(vista.rechazar.cget("state"), "normal")
+        with patch("presentacion.vista_administrador.messagebox.askyesno", return_value=True) as aviso:
+            vista.resolver(True)
+            aviso.assert_not_called()
+            vista.rechazar.invoke()
+        self.assertFalse(vista.servicio.pendientes())
+
+    def test_vendedor_salida_iniciada_conserva_consulta(self):
+        self.ingresar("vendedor", self.clave)
+        vista = self.ventana.abrir("Buscar reserva")
+        vista._servicio.hoy = lambda: self.inicio_salida
+        vista.valor.insert(0, self.codigo)
+        vista.buscar()
+        vista.tabla.selection_set(vista.tabla.get_children()[0])
+        vista.tabla.event_generate("<<TreeviewSelect>>")
+        self.assertEqual(vista.cancelar.cget("state"), "disabled")
+        self.assertIn("ya comenzó", vista.aviso.cget("text"))
+        with patch("presentacion.vista_agente.ver_texto") as mostrar:
+            vista._comprobante()
+            mostrar.assert_called_once()
+
     def test_administrador_aprueba_cancelacion_y_ve_reporte(self):
         self.ingresar("administrador", self.clave)
         vista = self.ventana.abrir("Cancelaciones")
@@ -266,3 +297,4 @@ class TestVentana(BaseAgencia):
         self.assertEqual(aplicar(datos, None), f"Salidas disponibles encontradas: {total}.")
         self.assertEqual(aplicar(dict(datos, precio="1"), None), "Salidas disponibles encontradas: 0.")
         self.assertEqual(aplicar(dict(datos, destino="no existe"), None), "Salidas disponibles encontradas: 0.")
+

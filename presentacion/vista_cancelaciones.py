@@ -13,6 +13,7 @@ def _mostrar(dato):
 def gestionar_reserva(servicio):
     opcion = leer_opcion("1. Corregir observaciones   2. Cancelar cupos: ", {"1", "2"}, "Usa 1 o 2.")
     codigo = normalizar_codigo(campo("Código de reserva: ", normalizar_codigo))
+    servicio.verificar_gestion(codigo)
     if opcion == "1":
         texto = campo("Nuevas observaciones: ", normalizar_observaciones)
         servicio.corregir_observaciones(codigo, texto)
@@ -36,12 +37,20 @@ def resolver_solicitudes(servicio):
         print("No hay solicitudes pendientes.")
         return
     for i, caso in casos.items():
-        print(f"{i}. {caso['codigo']} · {caso['cantidad']} cupos · {caso['fecha']} · {caso['motivo']}")
+        plazo = "En plazo" if servicio.en_plazo(caso["inicio"]) else "Fuera de plazo"
+        print(f"{i}. {caso['codigo']} · {caso['cantidad']} cupos · Solicitud {caso['fecha']} · "
+              f"Inicio {caso['inicio']} · {plazo} · {caso['motivo']}")
     ident = leer_entero("ID de solicitud: ")
     if ident not in casos:
         print("Elige una solicitud pendiente.")
         return
-    opcion = leer_opcion("1. Aprobar y devolver   2. Rechazar: ", {"1","2"}, "Usa 1 o 2.")
+    if servicio.en_plazo(casos[ident]["inicio"]):
+        opcion = leer_opcion("1. Aprobar y devolver   2. Rechazar: ", {"1","2"}, "Usa 1 o 2.")
+    else:
+        print("La salida ya comenzó. Solo puedes rechazar la solicitud.")
+        opcion = leer_opcion("2. Rechazar   0. Volver: ", {"0", "2"}, "Usa 2 o 0.")
+        if opcion == "0":
+            return
     if leer_opcion("¿Confirmas la decisión? [s/N] ", {"s","n",""}, "Usa s o n.") != "s":
         return
     resultado = servicio.resolver(casos[ident]["codigo"], ident, opcion == "1")

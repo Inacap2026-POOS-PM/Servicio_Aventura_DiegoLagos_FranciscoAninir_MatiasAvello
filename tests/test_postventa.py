@@ -153,3 +153,43 @@ class TestPostventa(BaseAgencia):
         self.usuarios.crear_usuario(cuenta("vendedor2"), Rol.VENDEDOR, self.clave)
         self.entrar("vendedor2")
         self.assertEqual(self.reportes.mis_ventas(hoy, hoy), [])
+
+    def _verificar_aprobacion_fuera_de_plazo(self, cantidad, dias):
+        hoy = self.fecha - timedelta(days=1)
+        servicio = ServicioCancelaciones(self.acceso, self.seguridad, hoy=lambda: hoy)
+        self.assertIsNone(servicio.cancelar(self.codigo, cantidad, "Cambio de planes"))
+        self.entrar("adminprueba")
+        pendiente = servicio.pendientes()[0]
+        identificador = pendiente["id_cancelacion"]
+        hoy = self.fecha + timedelta(days=dias)
+        with self.assertRaises(Conflicto):
+            servicio.resolver(self.codigo, identificador, True)
+        self.assertEqual(servicio.pendientes(), [pendiente])
+        self.assertIsNone(servicio.resolver(self.codigo, identificador, False))
+        self.assertEqual(servicio.pendientes(), [])
+        with self.base.transaccion(False) as con:
+            detalle = servicio.repo.detalle(con, self.codigo)
+            self.assertEqual((detalle["estado"], detalle["activos"]), ("confirmada", 3))
+            self.assertEqual(con.execute("SELECT COUNT(*) FROM devolucion").fetchone()[0], 0)
+            self.assertEqual(servicio.repo.cancelaciones.obtener(con, identificador)["estado"],
+                             "rechazada")
+
+    def test_parcial_no_se_aprueba_el_dia_de_inicio(self):
+        self._verificar_aprobacion_fuera_de_plazo(1, 0)
+
+    def test_total_no_se_aprueba_despues_del_inicio(self):
+        self._verificar_aprobacion_fuera_de_plazo(3, 1)
+
+    def test_consola_fuera_de_plazo_solo_rechaza(self):
+        from unittest.mock import patch
+        from presentacion.vista_cancelaciones import resolver_solicitudes
+        self.atencion.cancelar(self.codigo, 3, "Cambio de planes")
+        self.entrar("adminprueba")
+        self.atencion.hoy = lambda: self.fecha
+        ident = self.atencion.pendientes()[0]["id_cancelacion"]
+        with patch("presentacion.vista_cancelaciones.leer_entero", return_value=ident), \
+                patch("presentacion.vista_cancelaciones.leer_opcion", side_effect=["2", "s"]) as opciones, \
+                patch("builtins.print"):
+            resolver_solicitudes(self.atencion)
+        self.assertEqual(opciones.call_args_list[0].args[1], {"0", "2"})
+        self.assertFalse(self.atencion.pendientes())

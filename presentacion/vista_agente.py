@@ -155,12 +155,34 @@ class VistaBuscarReserva(Vista):
             ctk.CTkButton(busqueda, text=etiqueta, width=85, command=accion).pack(side="left", padx=4)
         if ventana.local:
             self._servicio = ServicioCancelaciones(ventana.reservas.acceso, ventana.reservas.seguridad)
-            for etiqueta, accion in [("Observaciones", self._editar), ("Cancelar cupos", self._cancelar)]:
-                ctk.CTkButton(busqueda, text=etiqueta, width=112, command=accion).pack(side="left", padx=4)
+            self.editar = ctk.CTkButton(busqueda, text="Observaciones", width=112,
+                                        command=self._editar, state="disabled")
+            self.cancelar = ctk.CTkButton(busqueda, text="Cancelar cupos", width=112,
+                                          command=self._cancelar, state="disabled")
+            for boton in (self.editar, self.cancelar):
+                boton.pack(side="left", padx=4)
+            self.tabla.bind("<<TreeviewSelect>>", self._actualizar_acciones)
         self.avisar("Ingresa el RUT con guion o el código de la reserva.")
+
+    def _actualizar_acciones(self, evento=None):
+        seleccion = self.tabla.selection()
+        motivo = ""
+        if seleccion:
+            fila = self.tabla.item(seleccion[0], "values")
+            if not self._servicio.en_plazo(fila[4]):
+                motivo = "La salida ya comenzó. Puedes consultar el detalle y el comprobante."
+            elif fila[2] != "confirmada" or int(fila[5]) < 1:
+                motivo = "La reserva no tiene cupos activos."
+            elif fila[8]:
+                motivo = "Hay una cancelación pendiente de aprobación."
+            self.avisar(motivo)
+        for boton in (self.editar, self.cancelar):
+            boton.configure(state="normal" if seleccion and not motivo else "disabled")
 
     def buscar(self):
         self.tabla.delete(*self.tabla.get_children())
+        if self.ventana.local:
+            self._actualizar_acciones()
 
         def consultar():
             vendedor = self._vendedor.get().strip()

@@ -23,8 +23,8 @@ class RepositorioCancelaciones:
     @staticmethod
     def pendientes(con):
         return con.execute("""
-            SELECT c.id_cancelacion, r.codigo, c.cantidad, c.motivo_cif, c.fecha
-            FROM cancelacion c JOIN reserva r USING(id_reserva)
+            SELECT c.id_cancelacion, r.codigo, c.cantidad, c.motivo_cif, c.fecha, s.inicio
+            FROM cancelacion c JOIN reserva r USING(id_reserva) JOIN salida s USING(id_salida)
             WHERE c.estado='pendiente' ORDER BY c.id_cancelacion
         """).fetchall()
 

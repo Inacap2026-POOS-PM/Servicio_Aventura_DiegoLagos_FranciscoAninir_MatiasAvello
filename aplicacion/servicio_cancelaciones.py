@@ -30,11 +30,21 @@ class ServicioCancelaciones:
             raise Conflicto("La gestión de cancelaciones solo está disponible en modo local.")
         return usuario.id_usuario
 
+    def en_plazo(self, inicio):
+        return inicio > self.hoy().isoformat()
+
+    def verificar_gestion(self, codigo):
+        """Comprobación previa para la consola. Al guardar se vuelve a validar."""
+        with self.base.transaccion(False) as con:
+            self._autorizar(con)
+            if self._venta(con, codigo)["pendiente"]:
+                raise Conflicto("Hay una cancelación pendiente.")
+
     def _venta(self, con, codigo):
         fila = self.repo.detalle(con, normalizar_codigo(codigo))
         if not fila or fila["estado"] != "confirmada" or fila["activos"] < 1:
             raise Conflicto("No se encontró una reserva activa.")
-        if fila["inicio"] <= self.hoy().isoformat():
+        if not self.en_plazo(fila["inicio"]):
             raise Conflicto("La salida ya comenzó.")
         return fila
 
@@ -76,7 +86,7 @@ class ServicioCancelaciones:
         with self.base.transaccion(False) as con:
             self._autorizar(con, administrador=True)
             return [dict(id_cancelacion=f["id_cancelacion"], codigo=f["codigo"],
-                         cantidad=f["cantidad"], fecha=f["fecha"],
+                         cantidad=f["cantidad"], fecha=f["fecha"], inicio=f["inicio"],
                          motivo=self.seguridad.descifrar(f["motivo_cif"]))
                     for f in self.repo.pendientes(con)]
 
@@ -89,6 +99,11 @@ class ServicioCancelaciones:
             fila = self.repo.detalle(con, normalizar_codigo(codigo))
             if not fila or fila["pendiente"] != identificador:
                 raise Conflicto("La solicitud ya no está pendiente.")
+            # Una solicitud creada a tiempo puede resolverse después del inicio.
+            if aprobar and not self.en_plazo(fila["inicio"]):
+                raise Conflicto(
+                    "La salida ya comenzó. Solo puedes rechazar la solicitud."
+                )
             solicitud = self.repo.cancelaciones.obtener(con, identificador)
             # Una parcial pendiente aún cabe si no superan los cupos activos; una total los cubre todos.
             cambio = (solicitud["cantidad"] > fila["activos"] if solicitud["tipo"] == "parcial"

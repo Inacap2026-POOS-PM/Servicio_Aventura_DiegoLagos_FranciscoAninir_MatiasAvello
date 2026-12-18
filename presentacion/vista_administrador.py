@@ -203,21 +203,40 @@ def vista_salidas(padre, ventana):
 class VistaCancelaciones(Vista):
     def __init__(self, padre, ventana):
         super().__init__(padre, ventana, "Cancelaciones pendientes",
-                         ("ID", "Código", "Cupos", "Fecha", "Motivo"))
+                         ("ID", "Código", "Cupos", "Solicitud", "Inicio", "Plazo", "Motivo"))
         self.servicio = ServicioCancelaciones(ventana.reservas.acceso, ventana.reservas.seguridad)
-        for texto, aprobar in (("Aprobar y devolver", True), ("Rechazar", False)):
-            ctk.CTkButton(self.barra, text=texto, width=160,
-                          command=lambda a=aprobar: self.resolver(a)).pack(side="left", padx=(0, 8))
+        self.aprobar = ctk.CTkButton(self.barra, text="Aprobar y devolver", width=160,
+                                     command=lambda: self.resolver(True))
+        self.rechazar = ctk.CTkButton(self.barra, text="Rechazar", width=160,
+                                      command=lambda: self.resolver(False))
+        for boton in (self.aprobar, self.rechazar):
+            boton.pack(side="left", padx=(0, 8))
+        self.tabla.bind("<<TreeviewSelect>>", self._actualizar_acciones)
         self.refrescar()
 
     def refrescar(self):
         self.cargar(self.servicio.pendientes,
                     lambda c: (c["id_cancelacion"], c["codigo"], c["cantidad"], c["fecha"],
-                               c["motivo"]))
+                               c["inicio"], "En plazo" if self.servicio.en_plazo(c["inicio"])
+                               else "Fuera de plazo", c["motivo"]))
+        self._actualizar_acciones()
+
+    def _actualizar_acciones(self, evento=None):
+        seleccion = self.tabla.selection()
+        vigente = False
+        if seleccion:
+            item = seleccion[0]
+            vigente = self.servicio.en_plazo(self.tabla.item(item, "values")[4])
+            self.tabla.set(item, "Plazo", "En plazo" if vigente else "Fuera de plazo")
+            self.avisar("" if vigente else "La salida ya comenzó. Solo puedes rechazar la solicitud.",
+                        error=not vigente)
+        self.aprobar.configure(state="normal" if vigente else "disabled")
+        self.rechazar.configure(state="normal" if seleccion else "disabled")
+        return vigente
 
     def resolver(self, aprobar):
         fila = self.seleccion()
-        if fila is None:
+        if fila is None or (aprobar and not self._actualizar_acciones()):
             return
         decision = "aprobar y devolver" if aprobar else "rechazar"
         if not messagebox.askyesno("Confirmar", f"¿Confirmas {decision} la solicitud de "
