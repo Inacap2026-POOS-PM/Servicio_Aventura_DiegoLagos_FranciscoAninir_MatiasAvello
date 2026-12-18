@@ -15,17 +15,26 @@
 
 ## Índice
 
-1. [Problemática](#1-problemática)
-2. [Requerimientos](#2-requerimientos)
-3. [Diagramas UML y BPMN](#3-diagramas-uml-y-bpmn)
-4. [Planificación ágil](#4-planificación-ágil)
-5. [Justificación técnica](#5-justificación-técnica)
-6. [Código fuente y aplicación funcional](#6-código-fuente-y-aplicación-funcional)
-7. [Uso de inteligencia artificial](#7-uso-de-inteligencia-artificial)
-8. [Alcance y trabajo futuro](#8-alcance-y-trabajo-futuro)
-9. [Anexos](#9-anexos)
+1. [Introducción](#1-introducción)
+2. [Problemática](#2-problemática)
+3. [Objetivos](#3-objetivos)
+4. [Requerimientos](#4-requerimientos)
+5. [Diagramas UML y BPMN](#5-diagramas-uml-y-bpmn)
+6. [Planificación ágil](#6-planificación-ágil)
+7. [Justificación técnica](#7-justificación-técnica)
+8. [Código fuente y aplicación funcional](#8-código-fuente-y-aplicación-funcional)
+9. [Uso de inteligencia artificial](#9-uso-de-inteligencia-artificial)
+10. [Alcance y trabajo futuro](#10-alcance-y-trabajo-futuro)
+11. [Conclusiones](#11-conclusiones)
+12. [Anexos](#12-anexos)
 
-## 1. Problemática
+## 1. Introducción
+
+Este informe presenta **Servicio Aventura**, la aplicación de escritorio en Python que el equipo desarrolló para la agencia Viajes Aventura como Evaluación Sumativa 4 de TI3021. Reúne el análisis de requerimientos, el modelado con UML y BPMN, la planificación ágil, la justificación técnica, el código con autenticación y persistencia, el uso de inteligencia artificial y el alcance logrado al 18/12/2026.
+
+El trabajo duró cuatro semanas (semanas 15 a 18) y se organizó en dos sprints y una etapa de cierre. El repositorio de GitHub sirvió de registro común: cada tarea es una issue con responsable y criterios de aceptación, cada cambio es un commit que cita su issue, y allí quedaron también las revisiones del docente.
+
+## 2. Problemática
 
 Viajes Aventura vende paquetes turísticos que combinan uno o más destinos y se programan en salidas con fecha, punto de encuentro, guía, precio y cupos. Hoy la agencia depende de un cuaderno, lo que le genera estos problemas:
 
@@ -36,11 +45,26 @@ Viajes Aventura vende paquetes turísticos que combinan uno o más destinos y se
 
 El sistema reemplaza el cuaderno por una aplicación de escritorio en Python con base de datos. La usan solo los empleados: el **vendedor** atiende a los clientes y registra sus reservas, el **administrador** gestiona el catálogo y el **superadministrador** administra las cuentas. El cliente no tiene cuenta en el sistema.
 
-## 2. Requerimientos
+## 3. Objetivos
+
+### 3.1 Objetivo general
+
+Desarrollar una aplicación de escritorio en Python, orientada a objetos y con base de datos, que permita a Viajes Aventura gestionar sus destinos, paquetes turísticos, salidas y reservas, con acceso seguro para su personal.
+
+### 3.2 Objetivos específicos
+
+1. Identificar y priorizar los requerimientos funcionales, los no funcionales y las reglas del negocio a partir de la problemática y la entrevista con la agencia.
+2. Modelar la solución con casos de uso, diagrama de clases, procesos BPMN y modelo relacional, trazables con los requerimientos.
+3. Planificar el desarrollo con un enfoque ágil: roles, Product Backlog priorizado con MoSCoW, sprints y carta Gantt.
+4. Implementar en Python el catálogo, las ventas y la postventa con persistencia en SQLite y transacciones que impidan vender más cupos de los disponibles.
+5. Proteger el acceso y los datos: contraseñas con bcrypt, bloqueo por intentos fallidos, permisos por rol, cifrado de los datos personales y consultas parametrizadas.
+6. Verificar el sistema con pruebas automatizadas y registrar de forma crítica el uso de herramientas de inteligencia artificial.
+
+## 4. Requerimientos
 
 Los criterios de aceptación, el origen y el problema que resuelve cada requerimiento están en [docs/requerimientos/](../docs/requerimientos/). Prioridad según MoSCoW.
 
-### 2.1 Requerimientos funcionales (31)
+### 4.1 Requerimientos funcionales (31)
 
 | ID | Requerimiento | Prioridad | Historia | Estado |
 |---|---|---|---|---|
@@ -83,7 +107,7 @@ Los criterios de aceptación, el origen y el problema que resuelve cada requerim
 
 Ajustes del 17/12 a requerimientos existentes: RF17 suma en la ventana los filtros por destino y precio máximo; RF23 exige aprobación administrativa para la cancelación parcial pedida con menos de 48 horas de anticipación; RF24 suma «Mis ventas» y la actividad por vendedor según la fecha de compra; RF25 suma Clientes, Mis ventas, Actividad de vendedores y Mi perfil. El detalle está en los [requerimientos funcionales](../docs/requerimientos/01_requerimientos_funcionales.md).
 
-### 2.2 Requerimientos no funcionales (12)
+### 4.2 Requerimientos no funcionales (12)
 
 | ID | Prioridad | Categoría | Requisito |
 |---|---|---|---|
@@ -100,7 +124,7 @@ Ajustes del 17/12 a requerimientos existentes: RF17 suma en la ventana los filtr
 | RNF11 | Debería | Rendimiento | Listar, buscar y confirmar localmente en menos de dos segundos en el equipo de demostración. En modo vinculado, sincronizar fuera de la interacción. |
 | RNF12 | Debe | Calidad | Mantener el proyecto en Git con instrucciones de ejecución y un registro del apoyo de IA y de la validación realizada por el equipo. |
 
-### 2.3 Reglas de negocio (13)
+### 4.3 Reglas de negocio (13)
 
 | ID | Regla | Relacionado con |
 |---|---|---|
@@ -123,7 +147,7 @@ Ajustes del 17/12 a requerimientos existentes: RF17 suma en la ventana los filtr
 | RN12 | El RUT del cliente es único y no se edita libremente. | RF26 |
 | RN13 | Solo hay comprobante de reservas confirmadas, cancelaciones aprobadas y devoluciones registradas; nunca de solicitudes pendientes. | RF29 |
 
-## 3. Diagramas UML y BPMN
+## 5. Diagramas UML y BPMN
 
 Los diagramas están escritos en Mermaid y GitHub los dibuja al abrir cada archivo.
 
@@ -137,9 +161,37 @@ Los diagramas están escritos en Mermaid y GitHub los dibuja al abrir cada archi
 
 La [matriz de trazabilidad](../docs/trazabilidad_y_revision.md) une cada requerimiento con su caso de uso, su proceso BPMN, la clase o método que lo implementa, la tabla donde se guarda y su historia del backlog.
 
-## 4. Planificación ágil
+Las imágenes siguientes se generaron el 17/12/2026 a partir del Mermaid de cada archivo; si alguna difiere, vale el archivo del repositorio. En el Word se pueden ampliar para leer los detalles.
 
-### 4.1 Roles y responsabilidades
+### 5.1 Casos de uso
+
+![Diagrama de casos de uso](imagenes/01_casos_de_uso.png)
+
+![Generalización entre actores: el superadministrador hereda del administrador](imagenes/01b_generalizacion_actores.png)
+
+### 5.2 Diagrama de clases
+
+![Clases del dominio](imagenes/02a_clases_dominio.png)
+
+![Servicios, repositorios e infraestructura](imagenes/02b_clases_servicios.png)
+
+![Jerarquía de excepciones](imagenes/02c_clases_excepciones.png)
+
+![Capa de presentación: ventana gráfica](imagenes/02d_clases_presentacion.png)
+
+### 5.3 Procesos BPMN
+
+![BPMN: creación de un paquete y su salida](imagenes/03_bpmn_gestion_paquetes.png)
+
+![BPMN: reserva y pago completo](imagenes/04_bpmn_reserva_pago.png)
+
+### 5.4 Modelo relacional
+
+![Modelo relacional de SQLite](imagenes/05_modelo_relacional.png)
+
+## 6. Planificación ágil
+
+### 6.1 Roles y responsabilidades
 
 | Rol | Se hace cargo de | No significa que… |
 |---|---|---|
@@ -150,7 +202,21 @@ La [matriz de trazabilidad](../docs/trazabilidad_y_revision.md) une cada requeri
 
 Detalle de la revisión cruzada y del trabajo en GitHub en [roles.md](../docs/planificacion/roles.md).
 
-### 4.2 Product Backlog
+### 6.2 Cómo organizamos el trabajo
+
+El orden del proyecto siguió las dependencias entre las partes del sistema: no se puede vender sin salidas, no hay salidas sin paquetes ni destinos, y ninguna operación es segura sin cuentas y permisos. Por eso el trabajo avanzó en este orden:
+
+1. **Análisis y diseño (Sprint 1, del 27/11 al 03/12).** Con la guía y la entrevista de la clase del 27/11 se escribieron los requerimientos. Con ellos se dibujaron los casos de uso, los BPMN, las clases y el modelo relacional, y se definieron los roles, el backlog y la carta Gantt. El docente revisó esta parte el 04/12.
+2. **Núcleo seguro (Sprint 2, del 04/12 al 10/12).** Primero la base SQLite, las cuentas y el inicio de sesión con bcrypt y bloqueo (H01–H03), porque todo lo demás depende de saber quién opera y con qué permisos. En paralelo, los destinos (H04) y el registro de clientes (H09).
+3. **Catálogo y ventas (del 11/12 al 15/12).** Guías, paquetes, salidas y precio (H05–H07); después, las salidas que se pueden vender (H08) y la reserva con pago completo (H09). Los datos de ejemplo (#27) permitieron probar las reservas sin esperar a que el catálogo estuviera terminado.
+4. **Postventa, reportes e interfaz (del 14/12 al 17/12).** Búsqueda e historial (H10), cancelaciones y devoluciones (H11), reportes (H12), la ventana por rol (H13) y la sincronización opcional con Supabase (H14).
+5. **Pruebas, documentación y ampliación (del 16/12 al 18/12).** Pruebas de aceptación, README, bitácora de IA y este informe (H15). El 17/12 el equipo agregó H17–H20 como cambio de alcance.
+
+**Prioridades.** Las historias se clasificaron con MoSCoW: primero las «Debe», que forman el núcleo, y las «Debería» solo con el núcleo terminado. Las revisiones del docente ajustaron el plan: el 04/12 la entrega y las defensas pasaron al 18/12 y la sincronización con Supabase (H14) bajó a «Debería»; el 11/12 recomendó hacer de H05 solo lo obligatorio, dejar H16 para el final y probar con datos de ejemplo; el 14/12 pidió priorizar la búsqueda, la cancelación y el menú por rol (#33).
+
+**Seguimiento.** Cada historia tiene su issue con responsable, hito y criterios de aceptación, y se cierra con la evidencia de sus pruebas. El docente revisó el avance en GitHub el 04, el 11 y el 14/12. Las reuniones del equipo están en el [backlog](../docs/planificacion/backlog_y_sprints.md#reuniones-de-seguimiento).
+
+### 6.3 Product Backlog
 
 Cada historia tiene el formato «como [rol] quiero [acción] para [beneficio]», sus criterios de aceptación, un responsable y un sprint. Las historias completas están en [backlog_y_sprints.md](../docs/planificacion/backlog_y_sprints.md).
 
@@ -182,7 +248,7 @@ Cada historia tiene el formato «como [rol] quiero [acción] para [beneficio]»,
 | H19 | Como vendedor quiero ver y guardar en TXT el comprobante de una reserva. | RF29, RN13 | Implementada · [`bca613c`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/bca613c) | Cierre | Diego | Debería |
 | H20 | Como usuario quiero ver mis datos y cambiar mi contraseña. | RF30 | Implementada · [`bca613c`](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/commit/bca613c) | Cierre | Diego | Debería |
 
-### 4.3 Sprints y carta Gantt
+### 6.4 Sprints y carta Gantt
 
 | Iteración | Fechas | Objetivo |
 |---|---|---|
@@ -192,7 +258,9 @@ Cada historia tiene el formato «como [rol] quiero [acción] para [beneficio]»,
 
 La [carta Gantt](../docs/planificacion/carta_gantt.md) recoge las fechas previstas y el avance. El [backlog](../docs/planificacion/backlog_y_sprints.md#reuniones-de-seguimiento) conserva el cierre de los dos sprints y los resúmenes de tres reuniones internas. Las revisiones de clase del 04, 11, 14 y 16 de diciembre tienen evidencia en GitHub. Queda confirmar la asistencia y los acuerdos efectivos de cada jornada. Los [roles](../docs/planificacion/roles.md) distinguen quién implementó cada parte y quién la revisó.
 
-## 5. Justificación técnica
+![Carta Gantt del proyecto](imagenes/06_carta_gantt.png)
+
+## 7. Justificación técnica
 
 | Decisión | Por qué |
 |---|---|
@@ -210,9 +278,9 @@ La [carta Gantt](../docs/planificacion/carta_gantt.md) recoge las fechas previst
 | Librerías de PyPI con versiones acotadas | `bcrypt`, `cryptography`, `python-dotenv`, `httpx` y `customtkinter`, declaradas en `requirements.txt`. Los secretos se guardan en `.env`, que no entra al repositorio. |
 | Pruebas con `unittest`, SQLite temporal y reloj inyectado | Cada prueba usa una base nueva y nunca la del equipo. El reloj inyectado permite probar el bloqueo de 5 minutos sin esperar. |
 
-## 6. Código fuente y aplicación funcional
+## 8. Código fuente y aplicación funcional
 
-### 6.1 Estructura principal
+### 8.1 Estructura principal
 
 | Carpeta | Contenido |
 |---|---|
@@ -231,7 +299,7 @@ La [carta Gantt](../docs/planificacion/carta_gantt.md) recoge las fechas previst
 
 [Ver la estructura del proyecto](../README.md#estructura-del-proyecto).
 
-### 6.2 Cómo se ejecuta
+### 8.2 Cómo se ejecuta
 
 ```powershell
 py -3.13 -m venv .venv
@@ -244,32 +312,38 @@ py -3.13 -m venv .venv
 
 Los pasos completos, la configuración de Supabase y la solución de problemas están en el [README](../README.md#cómo-ejecutar).
 
-### 6.3 Autenticación y persistencia
+### 8.3 Autenticación y persistencia
 
 - **Autenticación:** `ServicioAcceso.iniciar_sesion()` verifica el hash bcrypt, cuenta los fallos y bloquea la cuenta 5 minutos al tercero. La sesión vence tras 15 minutos de inactividad y cada operación protegida la vuelve a exigir.
 - **Persistencia:** SQLite guarda cuentas, clientes, destinos, guías, paquetes, salidas, reservas, pagos, cancelaciones y devoluciones ([modelo relacional](../docs/diagramas/05_modelo_relacional.md)).
 - **Indicador de conexión.** La barra superior de la ventana muestra el estado de la conexión: «Modo local» en una instalación sin Supabase; en modo vinculado, si Supabase responde, si hay una sincronización en curso o pendiente, o si no hay conexión. Al pasar el cursor muestra la hora del último envío confirmado y las reservas pendientes. Solo lee el estado del sincronizador en memoria y no abre conexiones (`presentacion/indicador_conexion.py`, 14 pruebas).
 - **Operaciones por rol.** El superadministrador gestiona cuentas. Administración mantiene el catálogo, registra y lista guías, programa salidas y consulta reportes. Ventas registra clientes, confirma pagos completos y consulta reservas. En modo local también gestiona cambios y cancelaciones de cupos.
 
-### 6.4 Pruebas y evidencias
+### 8.4 Pruebas y evidencias
 
 El 16/12/2026 se registraron 82 pruebas aprobadas con Tk en `73778af`. Se comprobaron bloqueo al tercer intento, hashes distintos para la misma contraseña, RUT cifrado y encontrado con o sin puntos, texto con comillas guardado como dato, un solo cupo vendido ante dos confirmaciones simultáneas, reversión completa ante un fallo, precio de $20.000 por persona con entradas de $12.000, gastos de $3.000 y margen del 25 %, y menú distinto por rol en la ventana. El 17/12/2026 se aprobaron las 100 pruebas de `185a648`, que cubren la ampliación (clientes, comprobante, perfil, 48 horas, reportes de ventas, filtros y estados de salida), las 114 de `de3b8c6`, que suma el indicador de conexión, las 119 de `98903f6`, que suma los plazos de cancelación, y las 120 de `4ed21bb`, que suma la prueba del aviso de bloqueo. El resultado de cada criterio, con fecha y commit, está en la [tabla de aceptación](../README.md#aceptación-por-criterio) del README, y las capturas en [docs/evidencias](../docs/evidencias/README.md).
 
 La instalación desde un clon limpio se documentó para `df4f28f`. Queda por medir la primera reserva desde un clon nuevo (#27). Las ejecuciones del 17/12 son posteriores al cambio de arranque de `4b05fd2`. La ejecución anterior acredita la versión indicada en su registro.
 
-**Ventana gráfica por rol:**
+**Ventana con el diseño final** (17/12/2026, 1100×680, datos ficticios). Las capturas del diseño anterior siguen en las [evidencias](../docs/evidencias/README.md), figuras 22 a 25.
 
-| Inicio de sesión rechazado | Vendedor: búsqueda por RUT |
-|---|---|
-| ![Inicio de sesión rechazado con aviso genérico](../docs/evidencias/22-ventana-inicio-sesion.png) | ![Vendedor buscando una reserva por RUT con puntos](../docs/evidencias/23-ventana-vendedor-busqueda.png) |
-| **Administrador: reporte por período** | **Superadministrador: cuentas** |
-| ![Administrador consultando el reporte por período](../docs/evidencias/24-ventana-administrador-reporte.png) | ![Superadministrador gestionando las cuentas](../docs/evidencias/25-ventana-superadministrador-cuentas.png) |
+![Inicio de sesión rechazado con el aviso genérico](../docs/evidencias/26-final-inicio-sesion-rechazado.png)
 
-## 7. Uso de inteligencia artificial
+![Superadministrador: inicio con una opción por sección](../docs/evidencias/27-final-inicio-superadministrador.png)
+
+![Superadministrador: cuentas del personal](../docs/evidencias/28-final-superadministrador-cuentas.png)
+
+![Administrador: reporte por período](../docs/evidencias/29-final-administrador-reporte.png)
+
+![Vendedor: salidas disponibles para vender](../docs/evidencias/30-final-vendedor-salidas-disponibles.png)
+
+![Vendedor: comprobante interno de una reserva](../docs/evidencias/31-final-vendedor-comprobante.png)
+
+## 9. Uso de inteligencia artificial
 
 Cada integrante registró en [bitacora-ia/](../bitacora-ia/) para qué usó la IA, qué propuso, qué se aceptó o se descartó y cómo se comprobó. La [bitácora consolidada](../bitacora-ia/bitacora_ia.md) lo resume en una línea por parte. El criterio del equipo fue que la IA propone y el equipo valida: ningún cambio se dio por bueno sin ejecutar las pruebas o revisar el resultado, y varias propuestas se corrigieron o se descartaron (por ejemplo, cerrar issues antes de cumplir sus criterios o reasignar tareas sin acuerdo del equipo).
 
-## 8. Alcance y trabajo futuro
+## 10. Alcance y trabajo futuro
 
 La tabla separa las funciones disponibles de las validaciones y tareas de cierre pendientes.
 
@@ -285,7 +359,15 @@ La tabla separa las funciones disponibles de las validaciones y tareas de cierre
 | Transporte por salida y ampliación de guías (RF19, RN10, RF09, RF10) | Trabajo futuro | Cambian tablas que también existen en Supabase y obligarían a cada integrante a volver a ejecutar los scripts SQL de su proyecto; en la víspera de la entrega se priorizó la estabilidad. |
 | Cancelación por la agencia, excepciones para salidas iniciadas, comparación de períodos, destinos populares y CSV | Trabajo futuro | No alcanzaron para el 18/12; se priorizó el núcleo obligatorio. |
 
-## 9. Anexos
+## 11. Conclusiones
+
+- La aplicación cumple lo que pide la guía: gestiona destinos, paquetes, salidas y reservas, autentica al personal con contraseñas protegidas, valida los datos y guarda todo en SQLite con transacciones. La suite de 120 pruebas automatizadas se aprobó el 17/12/2026.
+- Ordenar el trabajo por dependencias y prioridades permitió terminar primero el núcleo y ampliar después: la ventana gráfica y la sincronización con Supabase llegaron cuando las operaciones básicas ya estaban probadas.
+- Las revisiones del docente en GitHub corrigieron el enfoque de los modelos, por ejemplo que el BPMN describa el negocio y no la aplicación, y ayudaron a que el código y los diagramas coincidan.
+- La inteligencia artificial apoyó la programación y la documentación, pero cada propuesta se revisó y se probó; la bitácora registra lo que se corrigió o descartó.
+- Quedan como trabajo futuro el transporte por salida, la ampliación de los guías, la cancelación por la agencia y las demás mejoras de la sección 10.
+
+## 12. Anexos
 
 - Requerimientos completos: [funcionales](../docs/requerimientos/01_requerimientos_funcionales.md) y [no funcionales con reglas de negocio](../docs/requerimientos/02_requerimientos_no_funcionales.md).
 - Diagramas: [índice](../docs/diagramas/README.md).

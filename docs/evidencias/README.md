@@ -177,3 +177,31 @@ La prueba usa SQLite temporal y respuestas controladas. La ejecución general de
 ![Superadministrador: cuentas del personal](25-ventana-superadministrador-cuentas.png)
 
 Las capturas se tomaron en Linux con un Python que trae su propio Tk. Por eso la letra se ve pixelada; en Windows se ve con la fuente del sistema.
+
+## Ventana con el diseño final (17/12/2026)
+
+Capturas de la ventana real con el diseño negro con naranjo, a 1100×680 (el tamaño con que se abre), en el equipo de Diego (CachyOS, Python 3.14 con Tk 8.6) y con una base temporal de datos ficticios. Corresponden a `main` en `c51333a`. Las figuras 22 a 25 muestran el diseño anterior de `73778af`.
+
+**26 · Inicio de sesión rechazado con el aviso genérico**
+
+![Inicio de sesión rechazado con el aviso genérico](26-final-inicio-sesion-rechazado.png)
+
+**27 · Superadministrador: inicio con una opción por sección**
+
+![Inicio del superadministrador](27-final-inicio-superadministrador.png)
+
+**28 · Superadministrador: cuentas del personal**
+
+![Superadministrador: cuentas del personal](28-final-superadministrador-cuentas.png)
+
+**29 · Administrador: reporte por período**
+
+![Administrador: reporte por período](29-final-administrador-reporte.png)
+
+**30 · Vendedor: salidas disponibles para vender**
+
+![Vendedor: salidas disponibles](30-final-vendedor-salidas-disponibles.png)
+
+**31 · Vendedor: comprobante interno de una reserva**
+
+![Vendedor: comprobante interno](31-final-vendedor-comprobante.png)

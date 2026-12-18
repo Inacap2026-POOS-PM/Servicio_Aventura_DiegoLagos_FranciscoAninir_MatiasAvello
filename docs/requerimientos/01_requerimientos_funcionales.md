@@ -1,7 +1,7 @@
 # Requerimientos funcionales
 
 **Proyecto:** Viajes Aventura · TI3021 · Programación Orientada a Objeto Seguro · ES4  
-**Fuente:** Informe integrado RN02 del 02/12/2026. [Referencia vigente](../../Informe/README.md), apartado 2.1.
+**Fuente:** Informe integrado RN02 del 02/12/2026. [Referencia vigente](../../Informe/README.md), apartado 4.1.
 
 **Responsable:** Francisco Aniñir · [Issue #1](https://github.com/Inacap2026-POOS-PM/Servicio_Aventura_DiegoLagos_FranciscoAninir_MatiasAvello/issues/1) · Criterio ES4 4.1.1
 
