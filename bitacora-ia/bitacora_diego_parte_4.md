@@ -4,7 +4,7 @@
 
 | # | Fecha | Quién | Para qué se usó la IA | Issues | Commits |
 |---|---|---|---|---|---|
-| 8 | 17/12/2026 | Diego Lagos | Aplicar el diseño negro con naranjo a la ventana gráfica y completar lo que quedaba del acuerdo de mejoras | #11, #12, #22, #23, #32, #33, #34, #35 | `98f2d27`, `bca613c`, `a61b5bc`, `f323cdf`, `60e34ac`, `185a648`, `978b09b` |
+| 8 | 17/12/2026 | Diego Lagos | Aplicar el diseño negro con naranjo a la ventana gráfica y completar lo que quedaba del acuerdo de mejoras | #11, #12, #22, #23, #32, #33, #34, #35 | `98f2d27`, `bca613c`, `a61b5bc`, `f323cdf`, `60e34ac`, `185a648`, `978b09b`, `4ed21bb` |
 
 ---
 
@@ -18,10 +18,10 @@
 | **Quién la usó** | Diego Lagos. |
 | **Herramienta y modelo** | Claude Code, modelo Claude Opus 5.5 (Anthropic). |
 | **Qué se le pidió** | Recuperar la prueba del diseño C (negro con naranjo) hecha en una conversación anterior, aplicarlo a la ventana real porque el diseño azul por defecto no nos gustó, revisar el documento de mejoras acordadas, cerrar las issues terminadas y, como Matías y Francisco no podían, hacer lo que quedaba. |
-| **Qué entregó** | `prueba_ventana_c.py` como archivo aparte (`8e0dbe9`). Después, el diseño aplicado a la ventana que abre `main.py` (`98f2d27`): colores en `presentacion/tema.py`, inicio de sesión en tarjeta, inicio con mosaicos por rol y tablas con filas alternadas. Las vistas y formularios no se reprogramaron: toman los colores del tema. Una tabla de lo hecho y lo pendiente del acuerdo. Después, por bloques con sus pruebas: Clientes, comprobante TXT y Mi perfil (#35), regla de 48 horas (#22), Mis ventas y actividad por vendedor (#23), filtros por destino y precio (#12), estados derivados de las salidas (#34) y la documentación de RF26–RF31, RN09–RN13 y H17–H20. |
+| **Qué entregó** | `prueba_ventana_c.py` como archivo aparte (`8e0dbe9`). Después, el diseño aplicado a la ventana que abre `main.py` (`98f2d27`): colores en `presentacion/tema.py`, inicio de sesión en tarjeta, inicio con mosaicos por rol y tablas con filas alternadas. Las vistas y formularios no se reprogramaron: toman los colores del tema. Una tabla de lo hecho y lo pendiente del acuerdo. Después, por bloques con sus pruebas: Clientes, comprobante TXT y Mi perfil (#35), regla de 48 horas (#22), Mis ventas y actividad por vendedor (#23), filtros por destino y precio (#12), estados derivados de las salidas (#34) y la documentación de RF26–RF31, RN09–RN13 y H17–H20. Al final, correcciones de texto para que los documentos describan la ampliación, el indicador de conexión y la regla de 48 horas, y el arreglo del aviso de bloqueo que encontró Francisco: al reabrir la aplicación, una cuenta bloqueada mostraba la cuenta regresiva y un usuario inexistente no, lo que revelaba qué cuentas existen. |
 | **Qué se cambió o descartó, y por qué** | La IA volvió a mostrar la contraseña con `•`; se corrigió a `*`, como se decidió el 16/12. El diseño no cambió ninguna regla ni servicio. Al probar, la IA encontró que pasaba el RUT sin guion a los servicios y que el comprobante mostraba la hora UTC como local; se corrigieron. Transporte por salida y guías ampliadas quedan como trabajo futuro: cambian tablas que también están en Supabase. |
-| **Cómo se probó** | Suite completa tras cada bloque en el equipo de Diego (CachyOS, Python 3.14, Tk 8.6): de 85 a 100 pruebas, todas aprobadas (104 s en `185a648`). Capturas de la ventana real con datos ficticios en una base temporal. |
-| **Issue o commit** | `8e0dbe9`, `98f2d27`, `32ba46c`, `bca613c`, `a61b5bc`, `f323cdf`, `60e34ac`, `185a648` y `978b09b`. |
+| **Cómo se probó** | Suite completa tras cada bloque en el equipo de Diego (CachyOS, Python 3.14, Tk 8.6): de 85 a 100 pruebas, todas aprobadas (104 s en `185a648`) y 120 de 120 tras el arreglo del aviso (123 s en `4ed21bb`); la prueba nueva falló antes del arreglo. Capturas de la ventana real con datos ficticios en una base temporal. |
+| **Issue o commit** | `8e0dbe9`, `98f2d27`, `32ba46c`, `bca613c`, `a61b5bc`, `f323cdf`, `60e34ac`, `185a648`, `978b09b`, `4ed21bb` y el commit de textos que lo acompaña. |
 
 **Validación** (la marca Diego al revisar):
 
