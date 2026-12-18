@@ -29,15 +29,6 @@ La guía permite usar IA, con tres condiciones: entender lo que entrega, validar
 | **Qué se descartó** | La numeración vieja de RF del issue #4 se cambió por la del informe (RF01–RF25). El plan anterior, con persistencia en la C16, se cambió por el del equipo. Se descartó la versión de la Gantt con cuadros de colores. No se exportó la Gantt como imagen. |
 | **Qué encontró la IA** | Seis inconsistencias en el informe base, como la carrera de la portada, nombres de casos de uso distintos al diagrama y el uso de "DAO" en vez de repositorios. Están en `docs/trazabilidad_y_revision.md`. |
 
-
-**Validación del equipo** (la marca Diego al revisar):
-
-- [ ] Leí cada documento y lo puedo explicar en la defensa.
-- [ ] Las fechas de la Gantt coinciden con el calendario real.
-- [ ] La Gantt se ve bien en GitHub o en mermaid.live.
-- [ ] Los RF del backlog coinciden con el informe.
-- [ ] El equipo aprobó el reparto de historias.
-
 ---
 
 ## Plantilla para el próximo uso
