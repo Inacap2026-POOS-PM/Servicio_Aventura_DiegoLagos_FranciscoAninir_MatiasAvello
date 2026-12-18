@@ -2,7 +2,7 @@
 
 **TI3021 · Evaluación Sumativa 4 · Corte del 17/12/2026**
 
-Los nueve registros individuales reúnen las consultas, las propuestas recibidas, las decisiones de cada integrante y el alcance de las comprobaciones. La tabla resume los cambios y enlaza los registros originales. Las pruebas de versiones anteriores se conservan en su contexto y no se suman a la ejecución completa de 82 pruebas del 16/12/2026.
+Los diez registros individuales reúnen las consultas, las propuestas recibidas, las decisiones de cada integrante y el alcance de las comprobaciones. La tabla resume los cambios y enlaza los registros originales. Las pruebas de versiones anteriores se conservan en su contexto y no se suman a la ejecución completa más reciente, de 119 pruebas, del 17/12/2026.
 
 ## Decisiones y comprobaciones
 
@@ -14,6 +14,7 @@ Los nueve registros individuales reúnen las consultas, las propuestas recibidas
 | [Diego Lagos · Parte 4](bitacora_diego_parte_4.md) | Diseño negro con naranjo sin reprogramar las vistas y ampliación del 17/12 (clientes, comprobante, perfil, 48 horas, reportes de ventas, filtros y estados). Se corrigieron la contraseña con `•`, el RUT sin guion y la hora UTC del comprobante; transporte y guías ampliadas quedan como trabajo futuro. | 100 de 100 pruebas en el equipo de Diego (Python 3.14 con Tk 8.6) y capturas de la ventana real con datos ficticios. |
 | [Francisco Aniñir · Parte 1](bitacora_francisco_parte_1.md) | Se separaron las acciones del usuario de los controles de autenticación y disponibilidad. Se precisó el margen sobre el precio final. | El registro consigna la revisión de Mermaid y el ejemplo de RN02 con costo de $15.000, margen del 25 % y precio de $20.000. |
 | [Francisco Aniñir · Parte 2](bitacora_francisco_parte_2.md) | Se integraron el cálculo del precio, la agenda y la oferta de salidas. Se corrigió un dato de correo en las pruebas de esa versión. | El registro documenta la repetición de las pruebas después de corregir el dato y las comprobaciones de vigencia y disponibilidad. |
+| [Francisco Aniñir · Parte 3](bitacora_francisco_parte_3.md) | Revisión de la documentación de la ampliación antes de subirla y corrección de cifras de pruebas, la redacción de la regla de 48 horas y los requisitos e historias que faltaban en el informe. | Se aplicaron los commits sobre una copia nueva de `main` (hasta `98903f6`) y se ejecutaron las 119 pruebas con Tk: todas aprobadas. |
 | [Matías Avello · Parte 1](bitacora_matias_parte_1.md) | Se distinguió al vendedor que registra la operación del cliente que compra. | Se contrastaron los casos de uso con un ejemplo de una reserva de dos cupos. Fue una revisión documental. |
 | [Matías Avello · Parte 2](bitacora_matias_parte_2.md) | Se ajustó la creación de tablas e índices a la sintaxis de SQLite y se revisaron el acceso y las consultas parametrizadas. | El registro atribuye a la revisión asistida 15 pruebas automatizadas en un entorno virtual para la versión inicial de H01–H03. |
 | [Matías Avello · Parte 3](bitacora_matias_parte_3.md) | Se distinguió el reintento de una nueva venta y se compartieron validaciones mediante la jerarquía de Persona. | Se documentaron la disputa local por el último cupo, la reversión de la operación, los reintentos y cuatro pruebas de Persona. |
